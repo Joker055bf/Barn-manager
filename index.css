@@ -159,6 +159,10 @@
   .dark .nav-tab { color: rgb(var(--night-400)); }
   .dark .nav-tab.is-active { color: rgb(var(--caramel-400)); background-color: rgb(var(--caramel-400) / 0.12); }
 
+  /* Scroll reveal (LandingPage sets data-visible via IntersectionObserver) */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out), box-shadow var(--dur-base), translate var(--dur-base); }
+  .reveal[data-visible] { opacity: 1; transform: none; }
+
   /* Sign-in backdrop */
   .auth-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
     background: radial-gradient(140% 90% at 50% 0%, rgb(var(--brand-700)) 0%, rgb(var(--brand-900)) 55%, rgb(var(--brand-950)) 100%); }
@@ -237,6 +241,7 @@
     scroll-behavior: auto !important;
   }
   .hover-glow:hover { transform: none; }
+  .reveal { opacity: 1; transform: none; }
   /* Loading indicators keep turning (slowly) so the app never looks frozen. */
   .animate-spin, .spinner { animation-duration: 1.4s !important; animation-iteration-count: infinite !important; }
 }

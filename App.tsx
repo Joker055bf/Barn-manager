@@ -16,6 +16,7 @@ import { FinanceManager } from './components/FinanceManager';
 
 
 import { AuthScreen } from './components/AuthScreen';
+import { LandingPage } from './components/LandingPage';
 
 import { SwipeableBarnCard } from './components/SwipeableBarnCard';
 import { DeathsModal } from './components/DeathsModal';
@@ -538,6 +539,15 @@ function App() {
 
   // Settings State
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // Signed-out screens: first visit opens the intro page; after that, straight to sign-in.
+  const [publicScreen, setPublicScreen] = useState<'intro' | 'login' | 'register'>(
+    () => (safeStorage.getItem('rai_seen_intro') ? 'login' : 'intro'),
+  );
+  const leaveIntro = (next: 'login' | 'register') => {
+    safeStorage.setItem('rai_seen_intro', '1');
+    setPublicScreen(next);
+    window.scrollTo(0, 0);
+  };
   const [appLanguage, setAppLanguage] = useState<'ar' | 'en'>(() => (safeStorage.getItem('rai_lang') as 'ar' | 'en') || 'ar');
   const [appTheme, setAppTheme] = useState<'light' | 'dark'>(() => (safeStorage.getItem('rai_theme') as 'light' | 'dark') || 'light');
 
@@ -2452,11 +2462,22 @@ function App() {
     );
   }
   if (!currentUser) {
+    if (publicScreen === 'intro') {
+      return (
+        <LandingPage
+          onLogin={() => leaveIntro('login')}
+          onRegister={() => leaveIntro('register')}
+        />
+      );
+    }
     return (
       <AuthScreen
+        key={publicScreen}
+        initialMode={publicScreen === 'register' ? 'register' : 'login'}
         onLogin={handleLogin}
         onRegisterOwner={handleRegisterOwner}
         onSendPasswordReset={handleSendPasswordReset}
+        onShowIntro={() => { setPublicScreen('intro'); window.scrollTo(0, 0); }}
       />
     );
   }

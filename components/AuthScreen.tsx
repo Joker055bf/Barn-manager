@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Warehouse, Eye, EyeOff, UserPlus, LogIn, Mail, Lock, User as UserIcon } from 'lucide-react';
+import { Warehouse, Eye, EyeOff, UserPlus, LogIn, Mail, Lock, User as UserIcon, Info } from 'lucide-react';
 
 import { tr, isEnglish } from '../constants/i18n';
 
@@ -8,10 +8,14 @@ interface AuthScreenProps {
   onLogin: (identifier: string, password: string) => Promise<void>;
   onRegisterOwner: (username: string, password: string, name: string, email: string) => Promise<void>;
   onSendPasswordReset: (email: string) => Promise<void>;
+  /** Which form to open on (the intro page's "create account" opens register). */
+  initialMode?: 'login' | 'register';
+  /** Back to the intro page ("about Rai"). */
+  onShowIntro?: () => void;
 }
 
-export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onRegisterOwner, onSendPasswordReset }) => {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onRegisterOwner, onSendPasswordReset, initialMode = 'login', onShowIntro }) => {
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [isBusy, setIsBusy] = useState(false);
 
   // Login state
@@ -361,7 +365,20 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onRegisterOwner
 
         </div>
 
-        <p className="text-center text-white/30 text-xs mt-6 font-mono tracking-widest">
+        {onShowIntro && (
+          <div className="text-center mt-6">
+            <button
+              type="button"
+              onClick={onShowIntro}
+              className="inline-flex items-center gap-1.5 text-white/60 hover:text-white text-xs font-bold transition cursor-pointer"
+            >
+              <Info size={14} />
+              {tr("تعرّف على راعي")}
+            </button>
+          </div>
+        )}
+
+        <p className="text-center text-white/30 text-xs mt-4 font-mono tracking-widest">
           {tr("JokeR_B : تطوير وبرمجة")}
         </p>
       </div>
