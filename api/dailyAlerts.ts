@@ -6,11 +6,17 @@
 // weekly owner summary on any day (normally Saturdays only).
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { getFirestore } from 'firebase-admin/firestore';
+import { expectedBarnId } from '../utils/barnScope.js';
 import { adminReady, lastSendErrors, sendToUser, userTokens } from './_firebaseAdmin.js';
 import { alertsForUser, buildMessages, computeFarmAlerts, isSummaryDay, pushKindEnabled, weeklySummary } from '../utils/alertRules.js';
 import type { Death, Expense, FeedItem, Pen, Sale, Sheep, User } from '../types.js';
 
 const SITE_URL = process.env.SITE_URL || 'https://barn-manager-eight.vercel.app/';
+
+// Farms are processed a few at a time instead of one by one, so a growing number of farms
+// stays inside the function's time limit.
+export const config = { maxDuration: 60 };
+const FARM_CONCURRENCY = 5;
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const secret = process.env.CRON_SECRET;
@@ -28,9 +34,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const onlyFarm = typeof req.query.farm === 'string' ? req.query.farm : '';
   const owners = await db.collection('users').where('role', '==', 'owner').get();
-  for (const ownerDoc of owners.docs) {
+  const processFarm = async (ownerDoc: FirebaseFirestore.QueryDocumentSnapshot) => {
     const farmId = ownerDoc.id;
-    if (onlyFarm && !farmId.startsWith(onlyFarm)) continue;
+    if (onlyFarm && !farmId.startsWith(onlyFarm)) return;
     try {
       const members = await db.collection('users').where('ownerId', '==', farmId).get();
       const recipients = members.docs
@@ -39,7 +45,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!members.docs.some(d => d.id === farmId) && userTokens(ownerDoc.data()).length > 0) {
         recipients.push({ id: farmId, data: ownerDoc.data() as User }); // owner doc without ownerId field
       }
-      if (recipients.length === 0 && !dryRun) continue;
 
       const farm = db.collection('farms').doc(farmId);
       const [pens, sheep, feed] = await Promise.all([
@@ -47,6 +52,24 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       ]);
       const pensList = pens.docs.map(d => ({ id: d.id, ...d.data() } as Pen));
       const sheepList = sheep.docs.map(d => ({ id: d.id, ...d.data() } as Sheep));
+
+      // Workers only load records tagged with one of their barns (barnId); fill in / correct the tag
+      // for every farm daily, so a farm whose owner hasn't opened the app since isn't left empty.
+      if (!dryRun) {
+        const [salesSnap, expensesSnap] = await Promise.all([farm.collection('sales').get(), farm.collection('expenses').get()]);
+        let batch = db.batch(), pending = 0, fixedTags = 0;
+        for (const d of [...sheep.docs, ...salesSnap.docs, ...expensesSnap.docs]) {
+          const data = d.data() as { penId?: string; barnId?: string };
+          const want = expectedBarnId(data, pensList);
+          if (!want || want === data.barnId) continue;
+          batch.update(d.ref, { barnId: want });
+          fixedTags++;
+          if (++pending === 400) { await batch.commit(); batch = db.batch(); pending = 0; }
+        }
+        if (pending) await batch.commit();
+        if (fixedTags) console.log(`dailyAlerts: tagged ${fixedTags} records with barnId in farm ${farmId.slice(0, 6)}`);
+      }
+      if (recipients.length === 0 && !dryRun) return;
       const alerts = computeFarmAlerts({
         pens: pensList,
         sheep: sheepList,
@@ -76,16 +99,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           if (!dryRun) sent += await sendToUser(owner.id, owner.data, { ...summary, tag: `summary-${farmId}`, link: SITE_URL });
         }
       }
-      if (alerts.length === 0) continue;
+      if (alerts.length === 0) return;
 
       for (const r of recipients) {
         const mine = alertsForUser(r.data, alerts, pensList).filter(a => pushKindEnabled(r.data.pushPrefs, a.kind));
         for (const msg of buildMessages(mine, farmId)) {
-          report.push({ farm: farmId.slice(0, 6), user: r.data.name, role: r.data.role, ...msg });
+          const entry: any = { farm: farmId.slice(0, 6), user: r.data.name, role: r.data.role, ...msg };
+          report.push(entry);
           if (!dryRun) {
             const n = await sendToUser(r.id, r.data, { title: msg.title, body: msg.body, tag: msg.tag, link: SITE_URL });
             sent += n;
-            if (!n) report[report.length - 1].errors = lastSendErrors.get(r.id);
+            if (!n) entry.errors = lastSendErrors.get(r.id);
           }
         }
       }
@@ -93,6 +117,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       console.error(`dailyAlerts failed for farm ${farmId}:`, e);
       report.push({ farm: farmId.slice(0, 6), error: e?.message || String(e) });
     }
-  }
+  };
+  const queue = [...owners.docs];
+  await Promise.all(Array.from({ length: Math.min(FARM_CONCURRENCY, queue.length) }, async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) await processFarm(next);
+  }));
   res.status(200).json({ dryRun, farms: owners.size, messages: report.length, delivered: sent, report, ...(dryRun ? { farmsInfo } : {}) });
 }

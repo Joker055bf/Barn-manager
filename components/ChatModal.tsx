@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Send, Mic, Square, Loader2, Play, Pause, User, MessageCircle } from 'lucide-react';
 import { collection, addDoc, query, where, onSnapshot, updateDoc } from 'firebase/firestore';
 import { sendPush } from '../services/pushService';
-import { db } from '../firebase';
+import { app, db } from '../firebase';
+import { generateId } from '../utils/animalHelpers';
 import { User as UserType, UserMessage } from '../types';
 
 import { tr, isEnglish, appLocale } from '../constants/i18n';
@@ -215,10 +216,11 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
       setTimeout(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
       }, 100);
-    });
+    }, (err) => console.error('Chat sync error:', err));
 
     return () => unsubscribe();
-  }, [isOpen, chatId, currentUser]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, chatId, currentUser?.id]);
 
   useEffect(() => {
     if (isRecording) {
@@ -346,7 +348,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
       mediaRecorder.onstop = async () => {
         const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
         stream.getTracks().forEach(track => track.stop());
-        await uploadAudioBase64(audioBlob, [...recordedPeaksRef.current]);
+        await uploadAudio(audioBlob, [...recordedPeaksRef.current]);
       };
 
       mediaRecorder.start();
@@ -373,39 +375,51 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
     }
   };
 
-  // Convert Blob directly to base64 Data URL and save to Firestore
-  // Bypasses Firebase Storage entirely to fix CORS/Storage rules issues
-  const uploadAudioBase64 = async (blob: Blob, peaks: number[]) => {
-    if (!chatId || !selectedUserId) return;
-    
+  // Voice messages go to Firebase Storage (storage.rules: only the two chat members); the message
+  // stores the download URL. Inline base64 in Firestore is kept only as a fallback for short clips
+  // when Storage is unavailable, because a Firestore document is capped at 1 MiB.
+  const blobToDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+
+  const uploadAudio = async (blob: Blob, peaks: number[]) => {
+    if (!chatId || !selectedUserId || !currentUser) return;
     setIsUploading(true);
     try {
-      const reader = new FileReader();
-      reader.readAsDataURL(blob);
-      reader.onloadend = async () => {
-        const base64data = reader.result as string;
-        try {
-          await addDoc(collection(db, 'chat_messages'), {
-            chatId,
-            senderId: currentUser.id,
-            receiverId: selectedUserId,
-            type: 'audio',
-            content: base64data,
-            peaks: peaks,
-            timestamp: new Date().toISOString(),
-            read: false
-          });
-          notifyUser(selectedUserId, tr('رسالة صوتية 🎤'));
-        } catch (dbError) {
-          console.error("Error saving audio base64 to firestore:", dbError);
-          alert(tr("فشل في حفظ المقطع الصوتي في قاعدة البيانات."));
-        } finally {
-          setIsUploading(false);
+      let content: string;
+      try {
+        const { getStorage, ref, uploadBytes, getDownloadURL } = await import('firebase/storage');
+        const type = blob.type || 'audio/webm';
+        const ext = type.includes('mp4') || type.includes('aac') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm';
+        const fileRef = ref(getStorage(app), `chat_audio/${chatId}/${generateId()}.${ext}`);
+        await uploadBytes(fileRef, blob, { contentType: type });
+        content = await getDownloadURL(fileRef);
+      } catch (storageError) {
+        console.warn('Voice upload to Storage failed, sending inline instead:', storageError);
+        content = await blobToDataUrl(blob);
+        if (content.length > 900_000) {
+          alert(tr("المقطع الصوتي طويل جداً. سجّل رسالة أقصر وأعد المحاولة."));
+          return;
         }
-      };
+      }
+      await addDoc(collection(db, 'chat_messages'), {
+        chatId,
+        senderId: currentUser.id,
+        receiverId: selectedUserId,
+        type: 'audio',
+        content,
+        peaks,
+        timestamp: new Date().toISOString(),
+        read: false
+      });
+      notifyUser(selectedUserId, tr('رسالة صوتية 🎤'));
     } catch (error) {
-      console.error("Error converting audio to base64:", error);
-      alert(tr("فشل في معالجة المقطع الصوتي."));
+      console.error("Error sending voice message:", error);
+      alert(tr("فشل في حفظ المقطع الصوتي في قاعدة البيانات."));
+    } finally {
       setIsUploading(false);
     }
   };

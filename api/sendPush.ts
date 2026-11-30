@@ -17,6 +17,16 @@ const resolveCaller = async (idToken: string) => {
   return { userId, farmId: data.role === 'owner' ? userId : data.ownerId as string };
 };
 
+// Per-caller throttle (best effort per serverless instance) so one member can't flood colleagues.
+const sentBy = new Map<string, number[]>();
+const overLimit = (userId: string, max = 30, windowMs = 60_000) => {
+  const now = Date.now();
+  const recent = (sentBy.get(userId) || []).filter(t => now - t < windowMs);
+  recent.push(now);
+  sentBy.set(userId, recent);
+  return recent.length > max;
+};
+
 const clip = (v: unknown, max: number) => String(v ?? '').slice(0, max);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -51,6 +61,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     const caller = await resolveCaller(idToken).catch(() => null);
     if (!caller) return res.status(401).json({ error: 'Invalid session' });
+    if (overLimit(caller.userId)) return res.status(429).json({ error: 'Too many notifications, slow down' });
 
     const receiverSnap = await getFirestore().collection('users').doc(String(receiverId)).get();
     if (!receiverSnap.exists) return res.status(404).json({ error: 'Receiver not found' });

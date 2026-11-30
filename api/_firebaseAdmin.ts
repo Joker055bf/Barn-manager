@@ -68,7 +68,7 @@ if (!getApps().length) {
       clientEmailPrefix: clientEmail ? `${clientEmail.substring(0, 6)}...` : 'undefined',
       hasPrivateKey: !!rawPrivateKey,
       rawPrivateKeyLength: rawPrivateKey ? rawPrivateKey.length : 0,
-      rawPrivateKeyPrefix: rawPrivateKey ? `${rawPrivateKey.trim().substring(0, 25)}...` : 'undefined',
+      // never log any part of the key itself
     });
 
     const privateKey = parsePrivateKey(rawPrivateKey);

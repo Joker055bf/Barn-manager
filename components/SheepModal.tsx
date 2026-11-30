@@ -786,6 +786,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                                   const exactMatches = existingSheep.filter(s =>
                                     s.serialNumber === val &&
                                     s.gender === 'female' &&
+                                    s.type === type &&
                                     !s.penId.includes('mortality')
                                   );
                                   if (exactMatches.length === 1) {
@@ -878,6 +879,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                                   const exactMatches = existingSheep.filter(s =>
                                     s.serialNumber === val &&
                                     s.gender === 'male' &&
+                                    s.type === type &&
                                     !s.penId.includes('mortality')
                                   );
                                   if (exactMatches.length === 1) {

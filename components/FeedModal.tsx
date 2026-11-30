@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { generateId } from '../utils/animalHelpers';
 import { X, Wheat, Layers, Save, Check, Plus } from 'lucide-react';
 import { CustomSelect } from './CustomSelect';
 import { FeedItem, FeedLogEntry } from '../types';
@@ -115,7 +116,7 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
     const finalQuantity = isUpdate ? initialData.quantity + actualQtyToAdd : actualQtyToAdd;
 
     const logEntry: FeedLogEntry = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       date: new Date().toISOString(),
       amount: actualQtyToAdd,
       type: 'add',
@@ -128,7 +129,7 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
     }
 
     const finalItem: FeedItem = {
-      id: initialData?.id || crypto.randomUUID(),
+      id: initialData?.id || generateId(),
       name: name.trim(),
       category: category,
       unit: unitLabel,

@@ -62,6 +62,7 @@ export interface FeedItem {
 export interface Expense {
   id: string;
   penId: string;
+  barnId?: string; // see utils/barnScope.ts
   title: string;
   amount: number;
   date: string;
@@ -76,6 +77,7 @@ export interface Expense {
 export interface Sale {
   id: string;
   penId: string;
+  barnId?: string; // see utils/barnScope.ts
   title: string;
   amount: number;
   date: string;
@@ -104,6 +106,7 @@ export interface Death {
 export interface Sheep {
   id: string;
   penId: string;
+  barnId?: string; // see utils/barnScope.ts
   serialNumber: string;
   type: SheepType;
   gender: 'male' | 'female';

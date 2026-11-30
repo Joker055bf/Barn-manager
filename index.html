@@ -91,7 +91,15 @@
           }
         }
 
+        // Only a failure that stops the app from rendering gets the full-screen overlay. Once the app
+        // is on screen, a passing error (e.g. a dropped network request) is logged, not shown.
+        function appIsRunning() {
+          var root = document.getElementById('root');
+          return !!(root && root.childElementCount > 0);
+        }
+
         window.addEventListener('error', function(event) {
+          if (appIsRunning()) { console.error(event.error || event.message); return; }
           var msg = "Error: " + event.message + "\nFile: " + event.filename + "\nLine: " + event.lineno + ":" + event.colno;
           if (event.error && event.error.stack) {
             msg += "\nStack: " + event.error.stack;
@@ -100,6 +108,7 @@
         });
 
         window.addEventListener('unhandledrejection', function(event) {
+          if (appIsRunning()) { console.error('Unhandled rejection:', event.reason); return; }
           var msg = "Unhandled Rejection: " + event.reason;
           if (event.reason && event.reason.stack) {
             msg += "\nStack: " + event.reason.stack;

@@ -13,7 +13,7 @@ interface WorkerManageModalProps {
   isOpen: boolean;
   onClose: () => void;
   users: User[];
-  onAddWorker: (username: string, password: string, name: string, permissions: WorkerPermissions, settingsPin: string, accessiblePens: string[], avatar?: string, permissionsPerBarn?: { [barnId: string]: WorkerPermissions }) => Promise<void>;
+  onAddWorker: (username: string, password: string, name: string, permissions: WorkerPermissions, accessiblePens: string[], avatar?: string, permissionsPerBarn?: { [barnId: string]: WorkerPermissions }) => Promise<void>;
   onUpdateWorker: (userId: string, permissions: WorkerPermissions, accessiblePens: string[], avatar?: string, permissionsPerBarn?: { [barnId: string]: WorkerPermissions }) => void;
   onDeleteWorker: (userId: string) => void;
   onResetWorkerPassword: (userId: string, newPassword: string) => Promise<void>;
@@ -160,7 +160,6 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
   const [showPass, setShowPass] = useState(false);
   const [newPerms, setNewPerms] = useState<WorkerPermissions>({ ...DEFAULT_WORKER_PERMISSIONS });
   const [newAccessiblePens, setNewAccessiblePens] = useState<string[]>([]);
-  const [newSettingsPin, setNewSettingsPin] = useState('');
   const [newAvatar, setNewAvatar] = useState<string>('');
   const [newPermsPerBarn, setNewPermsPerBarn] = useState<Record<string, WorkerPermissions>>({});
   const [selectedConfigBarnId, setSelectedConfigBarnId] = useState<string | 'global'>('global');
@@ -242,8 +241,8 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
   const handleAddWorker = async (e: React.FormEvent) => {
     e.preventDefault();
     setAddError('');
-    if (!newName.trim() || !newUsername.trim() || !newPassword || !newSettingsPin) {
-      setAddError(tr("يرجى تعبئة جميع الحقول بما في ذلك الرمز السري للإعدادات"));
+    if (!newName.trim() || !newUsername.trim() || !newPassword) {
+      setAddError(tr("يرجى تعبئة جميع الحقول"));
       return;
     }
     if (newPassword.length < 4) {
@@ -262,13 +261,12 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
         newPassword,
         newName.trim(),
         { ...newPerms },
-        newSettingsPin,
         newAccessiblePens,
         newAvatar,
         newPermsPerBarn
       );
 
-      setNewName(''); setNewUsername(''); setNewPassword(''); setNewSettingsPin('');
+      setNewName(''); setNewUsername(''); setNewPassword('');
       setNewPerms({ ...DEFAULT_WORKER_PERMISSIONS });
       setNewAccessiblePens([]);
       setNewAvatar('');
@@ -481,19 +479,6 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="group">
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1.5 px-1">{tr("رمز الإعدادات (PIN)")}</label>
-                    <div className="relative">
-                      <input
-                        type="text" value={newSettingsPin}
-                        onChange={e => setNewSettingsPin(e.target.value)}
-                        placeholder="0000"
-                        maxLength={4}
-                        className="w-full border border-gray-200 rounded-xl px-4 py-3.5 text-xs font-black outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 bg-gray-50/50 dark:bg-slate-900 dark:border-slate-800 dark:text-white tracking-[0.25em] text-center"
-                      />
-                      <Lock size={16} className="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                    </div>
-                  </div>
                 </div>
               </div>
 

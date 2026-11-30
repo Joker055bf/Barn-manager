@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Syringe, Plus, Calendar, Activity, Info, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { Sheep, MedicalRecord } from '../types';
-import { getAnimalMetadata } from '../utils/animalHelpers';
+import { getAnimalMetadata, generateId } from '../utils/animalHelpers';
 
 import { tr, isEnglish } from '../constants/i18n';
 import { parseVaccineAgeToDays } from '../constants/vaccines';
@@ -86,7 +86,7 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const newRecord: MedicalRecord = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       type: recordType,
       name: name.trim() || (recordType === 'vaccine' ? 'تطعيم' : (recordType === 'treatment' ? 'علاج' : 'فحص')),
       date,
@@ -101,7 +101,7 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
 
   const handleQuickRegister = (vaccineName: string) => {
     const newRecord: MedicalRecord = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       type: 'vaccine',
       name: vaccineName,
       date: new Date().toISOString().split('T')[0],

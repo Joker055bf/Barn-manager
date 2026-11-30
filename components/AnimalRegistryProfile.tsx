@@ -67,7 +67,10 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
   // Helpers
   const getPenName = (penId: string) => {
     const pen = pens.find(p => p.id === penId);
-    return pen ? pen.name : 'غير محدد';
+    if (pen) return pen.name;
+    if (penId?.includes('sold')) return tr('مباع');
+    if (penId?.includes('mortality') || penId?.startsWith('death')) return tr('مستبعد');
+    return tr('غير محدد');
   };
 
   const isPregnancyOverdue = () => {
@@ -90,9 +93,10 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
   // 1. Offspring calculation
   const offspring = useMemo(() => {
     if (sheep.gender !== 'female') return [];
+    // Every birth counts, including offspring since moved to another barn, sold or dead
     return allSheep.filter(s =>
-      (s.motherId === sheep.id || s.motherId === sheep.serialNumber) &&
-      !s.penId.includes('mortality') && !s.penId.includes('sold')
+      !!s.motherId && s.id !== sheep.id &&
+      (s.motherId === sheep.id || (s.motherId === sheep.serialNumber && s.type === sheep.type))
     ).sort((a, b) => new Date(b.birthDate || 0).getTime() - new Date(a.birthDate || 0).getTime());
   }, [allSheep, sheep]);
 

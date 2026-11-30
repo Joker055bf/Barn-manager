@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Firebase Storage rules. Deploy:  firebase deploy --only storage
+// (or Firebase Console -> Storage -> Rules -> paste -> Publish)
+//
+// Voice messages: chat_audio/{chatId}/{file}, chatId = the two members' user ids sorted and joined
+// with '_' (components/ChatModal.tsx). Only those two accounts may read or upload there.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function myUserId() {
+      return firestore.get(/databases/(default)/documents/auth_links/$(request.auth.uid)).data.userId;
+    }
+
+    match /chat_audio/{chatId}/{fileName} {
+      allow read: if request.auth != null && myUserId() in chatId.split('_');
+      allow create: if request.auth != null
+        && myUserId() in chatId.split('_')
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('audio/.*');
+      allow update, delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

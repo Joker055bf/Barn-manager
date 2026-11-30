@@ -27,15 +27,19 @@ service cloud.firestore {
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     // ---------- accounts ----------
+    function usernamePath(name) { return /databases/$(database)/documents/usernames/$(name); }
+    // A username may only be changed to one nobody else has claimed.
+    function usernameFree(userId) {
+      return !('username' in changed())
+        || !exists(usernamePath(request.resource.data.username.lower()))
+        || get(usernamePath(request.resource.data.username.lower())).data.userId == userId;
+    }
     match /users/{userId} {
       allow get: if valid() && (myId() == userId || resource.data.ownerId == myFarm() || userId == myFarm());
 
-      // Farm members list their farm's accounts.
-      // TEMPORARY (migration): signed-out single-document lookups by username, used to move
-      // accounts that still hold a plaintext password to Firebase Auth. Remove the second line
-      // once every account has signed in once (no users doc has a `password` field any more).
-      allow list: if (valid() && resource.data.ownerId == myFarm())
-                  || request.query.limit <= 1;
+      // Farm members list their farm's accounts. Legacy (plaintext-password) accounts are
+      // migrated server-side by api/legacyLogin, so signed-out visitors can never list users.
+      allow list: if valid() && resource.data.ownerId == myFarm();
 
       allow create: if signedIn() && !('password' in request.resource.data) && (
         // owner self-registration
@@ -46,7 +50,7 @@ service cloud.firestore {
         || (request.resource.data.role == 'worker' && isOwnerOf(request.resource.data.ownerId))
       );
 
-      allow update: if
+      allow update: if usernameFree(userId) && (
         // a user editing their own profile: no role, farm, identity or permission changes
         (valid() && myId() == userId
           && !changed().hasAny(['role', 'ownerId', 'authUid', 'permissions', 'permissionsPerBarn',
@@ -55,13 +59,7 @@ service cloud.firestore {
         || (resource.data.role == 'worker' && isOwnerOf(resource.data.ownerId)
           && request.resource.data.role == 'worker'
           && request.resource.data.ownerId == resource.data.ownerId
-          && !('password' in request.resource.data))
-        // MIGRATION: a legacy account claims an Auth identity by proving its stored password
-        || (signedIn() && !('authUid' in resource.data) && ('password' in resource.data)
-          && request.resource.data.legacyClaim == resource.data.password
-          && request.resource.data.authUid == request.auth.uid
-          && !('password' in request.resource.data)
-          && changed().hasOnly(['authUid', 'authEmail', 'legacyClaim', 'password']));
+          && !('password' in request.resource.data)));
 
       allow delete: if resource.data.role == 'worker' && isOwnerOf(resource.data.ownerId);
     }
@@ -79,7 +77,9 @@ service cloud.firestore {
     match /usernames/{name} {
       allow get: if true;
       allow list: if false;
+      // create only while the name is free; update never hands a name to a different account
       allow create, update: if valid()
+        && (resource == null || resource.data.userId == request.resource.data.userId)
         && userDoc(request.resource.data.userId).username.lower() == name
         && userDoc(request.resource.data.userId).authEmail == request.resource.data.authEmail
         && (request.resource.data.userId == myId()
@@ -102,21 +102,70 @@ service cloud.firestore {
     function barnOf(farmId, penId) {
       return exists(penPath(farmId, penId)) ? get(penPath(farmId, penId)).data.get('parentId', penId) : penId;
     }
+    // Barns a worker was granted (whole barns, see WorkerManageModal).
+    function myBarns() { return me().get('accessiblePens', []); }
+    // Barn of a pen id: 'mortality:<barn>' names it; a section's barn is its parent (sections sit
+    // directly under a barn; one level keeps each request within the rules' 10-lookup limit).
+    function barnOfPen(farmId, penId) {
+      return penId.matches('mortality:.*') ? penId.split(':')[1].trim() : barnOf(farmId, penId);
+    }
+    // Barn of a stored animal/record. Sold animals sit in the bare 'mortality' pen and keep the
+    // barnId they were tagged with (utils/barnScope.ts keeps that tag in step with penId).
+    function recBarn(farmId, data) {
+      let penId = data.get('penId', '');
+      return penId in ['', 'mortality'] ? data.get('barnId', '') : barnOfPen(farmId, penId);
+    }
+    // A worker may move animals only between their own barns, and never from a barn where they
+    // can't delete animals into one where they can (that was a way around the delete permission).
+    // (Values are bound once with `let`: re-evaluating the lookups hit the rules' expression limit.)
+    function permOf(u, key, barnId) {
+      return u.get('permissionsPerBarn', {}).get(barnId, {}).get(key, u.get('permissions', {}).get(key, false));
+    }
+    function workerMoveOk(farmId) {
+      let u = me();
+      let barns = u.get('accessiblePens', []);
+      let from = recBarn(farmId, resource.data);
+      let to = recBarn(farmId, request.resource.data);
+      return from in barns && to in barns
+        && (from == to || !permOf(u, 'canDeleteAnimals', to) || permOf(u, 'canDeleteAnimals', from));
+    }
+    function workerCreateOk(farmId) {
+      let barn = recBarn(farmId, request.resource.data);
+      return barn in myBarns();
+    }
+    function workerDeleteOk(farmId) {
+      let u = me();
+      let barn = recBarn(farmId, resource.data);
+      return barn in u.get('accessiblePens', []) && permOf(u, 'canDeleteAnimals', barn);
+    }
+    // Sales/expenses a worker may see: tagged with one of their barns where they have canViewFinance.
+    function financeVisible(data) {
+      let u = me();
+      let barn = data.get('barnId', '');
+      return barn in u.get('accessiblePens', []) && permOf(u, 'canViewFinance', barn);
+    }
 
     match /farms/{farmId} {
       allow read, write: if inFarm(farmId);
 
+      // Workers query per barn: where('barnId', '==', <one of their barns>) (hooks/useFarmData.ts).
       match /sheep/{id} {
-        allow read, create, update: if inFarm(farmId);
-        allow delete: if inFarm(farmId) && can('canDeleteAnimals', barnOf(farmId, resource.data.penId));
+        allow read: if isOwnerOf(farmId) || (inFarm(farmId) && resource.data.get('barnId', '') in myBarns());
+        allow create: if isOwnerOf(farmId) || (inFarm(farmId) && workerCreateOk(farmId));
+        allow update: if isOwnerOf(farmId) || (inFarm(farmId) && workerMoveOk(farmId));
+        allow delete: if isOwnerOf(farmId) || (inFarm(farmId) && workerDeleteOk(farmId));
       }
       match /expenses/{id} {
-        allow read, create, update: if inFarm(farmId);
-        allow delete: if inFarm(farmId) && can('canDeleteExpenses', resource.data.get('penId', ''));
+        allow read: if isOwnerOf(farmId) || (inFarm(farmId) && financeVisible(resource.data));
+        allow create: if inFarm(farmId);
+        allow update: if isOwnerOf(farmId) || (inFarm(farmId) && financeVisible(resource.data));
+        allow delete: if inFarm(farmId) && can('canDeleteExpenses', recBarn(farmId, resource.data));
       }
       match /sales/{id} {
-        allow read, create, update: if inFarm(farmId);
-        allow delete: if inFarm(farmId) && can('canDeleteExpenses', resource.data.get('penId', ''));
+        allow read: if isOwnerOf(farmId) || (inFarm(farmId) && financeVisible(resource.data));
+        allow create: if inFarm(farmId);
+        allow update: if isOwnerOf(farmId) || (inFarm(farmId) && financeVisible(resource.data));
+        allow delete: if inFarm(farmId) && can('canDeleteExpenses', recBarn(farmId, resource.data));
       }
       match /pens/{id} {
         allow read, create, update: if inFarm(farmId);
@@ -131,11 +180,13 @@ service cloud.firestore {
       }
       // Exclusion/death history and the activity log can't be erased by workers.
       match /deaths/{id} {
-        allow read, create, update: if inFarm(farmId);
-        allow delete: if isOwnerOf(farmId);
+        allow read, create: if inFarm(farmId);
+        allow update, delete: if isOwnerOf(farmId);
       }
       match /activity/{id} {
-        allow read, create: if inFarm(farmId);
+        allow read: if isOwnerOf(farmId)
+                    || (inFarm(farmId) && me().get('permissions', {}).get('canViewActivity', false) == true);
+        allow create: if inFarm(farmId);
         allow update, delete: if isOwnerOf(farmId);
       }
       // Anything else (e.g. meta/push_alerts)
@@ -151,6 +202,9 @@ service cloud.firestore {
                               || resource.data.senderId == myId()
                               || myId() in resource.data.chatId.split('_'));
       allow create: if valid() && request.resource.data.senderId == myId()
+                    && request.resource.data.chatId in [
+                         request.resource.data.senderId + '_' + request.resource.data.receiverId,
+                         request.resource.data.receiverId + '_' + request.resource.data.senderId]
                     && inFarm(userDoc(request.resource.data.receiverId).role == 'owner'
                                ? request.resource.data.receiverId
                                : userDoc(request.resource.data.receiverId).ownerId);

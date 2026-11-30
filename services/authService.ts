@@ -25,7 +25,7 @@ import {
   Auth,
 } from 'firebase/auth';
 import {
-  collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, deleteField, query, where, limit,
+  doc, getDoc, setDoc, updateDoc, deleteDoc, deleteField,
 } from 'firebase/firestore';
 import { auth, db, getSecondaryAuth } from '../firebase';
 import { User, WorkerPermissions, DEFAULT_WORKER_PERMISSIONS } from '../types';
@@ -163,36 +163,27 @@ export const resolveSessionUser = async (fbUser: FirebaseUser): Promise<User | n
   return { ...data, id: userId };
 };
 
-/** Signs a legacy account (plaintext password on its users doc) into a new Auth account. */
-const migrateLegacyAccount = async (userId: string, data: any, password: string) => {
-  const preferred = data.role === 'owner' && looksLikeEmail(data.email) ? data.email.trim().toLowerCase() : syntheticEmail(userId);
-  const tryEmail = async (email: string): Promise<UserCredential> => {
-    try {
-      return await createUserWithEmailAndPassword(auth, email, pad(password));
-    } catch (e: any) {
-      if (e?.code !== 'auth/email-already-in-use') throw e;
-      // A previous attempt may have created it already.
-      return await signInFlexible(auth, email, password);
-    }
-  };
+// Legacy accounts (plaintext password, no Auth identity) are migrated by api/legacyLogin with the
+// Admin SDK, so the Firestore rules never have to expose the users collection to signed-out visitors.
+const LEGACY_API_URL: string = (import.meta as any).env?.VITE_LEGACY_LOGIN_URL
+  || ((import.meta as any).env?.VITE_PUSH_API_URL || '/api/sendPush').replace(/sendPush\/?$/, 'legacyLogin');
 
-  let email = preferred;
-  let cred: UserCredential;
+const migrateLegacyOnServer = async (username: string, password: string): Promise<string | null> => {
+  let res: Response;
   try {
-    cred = await tryEmail(preferred);
-  } catch (e: any) {
-    if (preferred === syntheticEmail(userId)) throw e;
-    // The owner's real email is taken by someone else: fall back to a private address.
-    email = syntheticEmail(userId);
-    cred = await tryEmail(email);
+    res = await fetch(LEGACY_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+  } catch {
+    throw new AuthError(tr('تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.'));
   }
-
-  const ref = doc(db, 'users', userId);
-  // The rules accept this claim only when legacyClaim equals the stored password.
-  await updateDoc(ref, { authUid: cred.user.uid, authEmail: email, legacyClaim: password, password: deleteField() });
-  await setDoc(doc(db, 'auth_links', cred.user.uid), { userId });
-  await updateDoc(ref, { legacyClaim: deleteField() });
-  await ensureUsernameMapping(data.username, userId, email).catch(e => console.warn('username mapping', e));
+  if (res.status === 404 || res.status === 401) return null;
+  if (res.status === 429) throw new AuthError(tr('محاولات كثيرة. انتظر قليلاً ثم حاول مجدداً.'));
+  if (!res.ok) throw new AuthError(tr('تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.'));
+  const body = await res.json().catch(() => ({}));
+  return typeof body.authEmail === 'string' ? body.authEmail : null;
 };
 
 /** Username or email + password. Throws an AuthError / Firebase error on failure. */
@@ -221,22 +212,12 @@ const loginInner = async (identifier: string, password: string): Promise<void> =
     }
   }
 
-  // Legacy lookup. The rules only allow single-document username queries here.
-  let legacy: { id: string; data: any } | null = null;
-  for (const candidate of Array.from(new Set([id, name]))) {
-    const snap = await getDocs(query(collection(db, 'users'), where('username', '==', candidate), limit(1)));
-    if (!snap.empty) { legacy = { id: snap.docs[0].id, data: snap.docs[0].data() }; break; }
-  }
-  if (!legacy) throw new AuthError(tr('اسم المستخدم أو كلمة المرور غير صحيحة'));
-
-  if (legacy.data.authEmail) {
-    // Migrated, but possibly only part-way (no link / mapping yet): sign in and finish it.
-    const cred = await signInFlexible(auth, legacy.data.authEmail, password);
-    await repairAccount(cred.user.uid, legacy.id);
-    return;
-  }
-  if (legacy.data.password !== password) throw new AuthError(tr('اسم المستخدم أو كلمة المرور غير صحيحة'));
-  await migrateLegacyAccount(legacy.id, legacy.data, password);
+  // Not (fully) migrated yet: the server verifies the legacy password and creates the Auth account.
+  const authEmail = await migrateLegacyOnServer(id, password);
+  if (!authEmail) throw new AuthError(tr('اسم المستخدم أو كلمة المرور غير صحيحة'));
+  const cred = await signInFlexible(auth, authEmail, password);
+  const link = await getDoc(doc(db, 'auth_links', cred.user.uid));
+  if (link.exists()) await repairAccount(cred.user.uid, link.data().userId);
 };
 
 export const registerOwner = (username: string, password: string, name: string, email: string) =>
@@ -276,7 +257,7 @@ const provisionAccount = async (email: string, password: string) => {
 export const createWorkerAccount = async (
   ownerId: string,
   fields: {
-    username: string; password: string; name: string; permissions: WorkerPermissions; settingsPin: string;
+    username: string; password: string; name: string; permissions: WorkerPermissions;
     accessiblePens: string[]; avatar?: string; permissionsPerBarn?: { [barnId: string]: WorkerPermissions };
   }
 ) => {
@@ -293,7 +274,6 @@ export const createWorkerAccount = async (
     username: uname,
     role: 'worker',
     permissions: fields.permissions,
-    settingsPin: fields.settingsPin,
     accessiblePens: fields.accessiblePens,
     avatar: fields.avatar || '',
     permissionsPerBarn: fields.permissionsPerBarn || {},

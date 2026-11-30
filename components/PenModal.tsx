@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { generateId } from '../utils/animalHelpers';
 import { X, Save } from 'lucide-react';
 import { CustomSelect } from './CustomSelect';
 import { Pen } from '../types';
@@ -40,7 +41,7 @@ export const PenModal: React.FC<PenModalProps> = ({ isOpen, onClose, onSave, ini
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const penData: Pen = {
-      id: initialData ? initialData.id : crypto.randomUUID(),
+      id: initialData ? initialData.id : generateId(),
       name,
       lastCleaned: initialData?.lastCleaned || new Date().toISOString(),
       isGroup: isGroupMode,

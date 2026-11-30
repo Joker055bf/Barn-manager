@@ -1,6 +1,5 @@
 import { initializeApp, getApp, getApps } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
 import { getAnalytics } from "firebase/analytics";
 import { getAuth } from "firebase/auth";
 import { safeStorage } from "./utils/storage";
@@ -30,9 +29,8 @@ const getFirebaseConfig = () => {
 const firebaseConfig = getFirebaseConfig();
 
 // Initialize Firebase App
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+export const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 export const db = getFirestore(app);
-export const storage = getStorage(app);
 export const auth = getAuth(app);
 
 // A second app instance lets the owner create a worker's Auth account without being signed out.

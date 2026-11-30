@@ -13,7 +13,6 @@ import { VaccinationGuide } from './components/VaccinationGuide';
 import { ReorderPensModal } from './components/ReorderPensModal';
 import { FeedManager } from './components/FeedManager';
 import { FinanceManager } from './components/FinanceManager';
-import { SheepStatsModal } from './components/SheepStatsModal';
 
 
 import { AuthScreen } from './components/AuthScreen';
@@ -26,6 +25,9 @@ import CustomAlert, { AlertType } from './components/CustomAlert';
 import { CustomSelect, Option } from './components/CustomSelect';
 import type { ReportType } from './components/ReportsModal';
 import { getAnimalMetadata, calculateVaccineDueDate, getAnimalAgeLabel, generateId } from './utils/animalHelpers';
+import { projectedFeedQuantity } from './utils/alertRules';
+import { expectedBarnId } from './utils/barnScope';
+import { farmScopeFor } from './hooks/useFarmData';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 
@@ -42,7 +44,7 @@ const colorNames: { [key: string]: string } = {
 import { translations } from './constants/translations';
 import { shareFile } from './utils/shareUtils';
 import { db, auth, getFirebaseMessaging } from './firebase';
-import { collection, doc, getDoc, onSnapshot, setDoc, updateDoc, deleteDoc, query, where, getDocs, addDoc, orderBy, limit } from 'firebase/firestore';
+import { collection, doc, getDoc, onSnapshot, setDoc, updateDoc, deleteDoc, query, where, getDocs, addDoc, orderBy, limit, runTransaction, deleteField } from 'firebase/firestore';
 import {
   loginWithCredentials, registerOwner, resolveSessionUser, createWorkerAccount, deleteWorkerAccount,
   resetWorkerPassword, changeOwnPassword, changeUsername, changeOwnerEmail, verifyCurrentPassword,
@@ -87,7 +89,7 @@ function App() {
 
   const isOwner = currentUser?.role === 'owner';
   const ownerId = isOwner ? currentUser?.id : currentUser?.ownerId;
-  const { pens, setPens, rawSheep, setRawSheep, feedItems, expenses, sales, deaths, activityLog } = useFarmData(ownerId);
+  const { pens, setPens, rawSheep, setRawSheep, feedItems, expenses, sales, deaths, activityLog } = useFarmData(ownerId, farmScopeFor(currentUser));
   
   const can = (permission: keyof WorkerPermissions, specificPenId?: string | null) => {
     if (isOwner) return true;
@@ -198,15 +200,17 @@ function App() {
       }
     });
   };
-  const handleUpdateProfile = async (name: string, username?: string, password?: string, email?: string, vapidKey?: string, firebaseApiKey?: string) => {
+  const handleUpdateProfile = async (name: string, username?: string, password?: string, email?: string) => {
     if (!currentUser) return;
-    await handleUpdateUser(currentUser.id, { name, username, password, email, vapidKey, firebaseApiKey });
+    await handleUpdateUser(currentUser.id, { name, username, password, email });
     if (name) setOwnerName(name);
   };
 
   const handleTestNotifications = async () => {
     try {
       if (Capacitor.getPlatform() !== 'web') {
+        // Each press used to stack another set of listeners (duplicate notifications/alerts).
+        await PushNotifications.removeAllListeners();
         // 1. Add listeners first to guarantee we catch the registration event
         await PushNotifications.addListener('registration', async (token) => {
           console.log('FCM Token الموحد للجهاز:', token.value);
@@ -219,12 +223,6 @@ function App() {
               updatedAt: new Date().toISOString()
             });
             setCurrentUser(prev => prev ? { ...prev, fcmToken: token.value } : null);
-            const saved = safeStorage.getItem('rai_session');
-            if (saved) {
-              const session = JSON.parse(saved);
-              session.fcmToken = token.value;
-              safeStorage.setItem('rai_session', JSON.stringify(session));
-            }
           }
 
           // Trigger a test push notification
@@ -337,12 +335,6 @@ function App() {
         if (currentUser) {
           await saveDeviceToken(currentUser.id, currentToken);
           setCurrentUser(prev => prev ? { ...prev, fcmToken: currentToken } : null);
-          const saved = safeStorage.getItem('rai_session');
-          if (saved) {
-            const session = JSON.parse(saved);
-            session.fcmToken = currentToken;
-            safeStorage.setItem('rai_session', JSON.stringify(session));
-          }
         }
 
         showAlert('warning', tr("جاري إرسال التنبيه"), tr("تم جلب الرمز وتوثيقه بنجاح! جاري طلب إرسال تنبيه تجريبي لهاتفك..."));
@@ -393,13 +385,11 @@ function App() {
 
   // Profile edits for the signed-in user. Password, username and email go through Firebase Auth;
   // the live profile listener picks up the Firestore side.
-  const handleUpdateUser = async (userId: string, updates: { name?: string, username?: string, password?: string, email?: string, vapidKey?: string, firebaseApiKey?: string }) => {
+  const handleUpdateUser = async (userId: string, updates: { name?: string, username?: string, password?: string, email?: string }) => {
     if (!currentUser || currentUser.id !== userId) throw new Error(tr("يمكن تعديل حسابك فقط من هنا"));
     try {
       const plain: any = {};
       if (updates.name !== undefined) plain.name = updates.name;
-      if (updates.vapidKey !== undefined) plain.vapidKey = updates.vapidKey;
-      if (updates.firebaseApiKey !== undefined) plain.firebaseApiKey = updates.firebaseApiKey;
       if (Object.keys(plain).length) await updateDoc(doc(db, 'users', userId), plain);
 
       if (updates.username !== undefined && updates.username !== currentUser.username) {
@@ -474,7 +464,6 @@ function App() {
     password: string, 
     name: string, 
     permissions: WorkerPermissions, 
-    settingsPin: string, 
     accessiblePens: string[], 
     avatar?: string, 
     permissionsPerBarn?: { [barnId: string]: WorkerPermissions }
@@ -484,7 +473,7 @@ function App() {
     }
     
     try {
-      await createWorkerAccount(ownerId, { username, password, name, permissions, settingsPin, accessiblePens, avatar, permissionsPerBarn });
+      await createWorkerAccount(ownerId, { username, password, name, permissions, accessiblePens, avatar, permissionsPerBarn });
       logActivity('إدارة العمال', `تمت إضافة العامل ${name}`);
       showAlert('success', tr("تمت الإضافة"), tr("تم تسجيل العامل {0} بنجاح", name));
     } catch (e: any) {
@@ -782,122 +771,9 @@ function App() {
   // Explicit state for what we are adding (Group/Barn vs Section)
   const [isAddingGroup, setIsAddingGroup] = useState(false);
 
-  // Security / Data Privacy State
-  const [tapCount, setTapCount] = useState(0);
-  const [isDataUnlocked, setIsDataUnlocked] = useState(isOwner);
-
-  // Sync isDataUnlocked with isOwner
-  useEffect(() => {
-    if (isOwner) setIsDataUnlocked(true);
-  }, [isOwner]);
-
-  const handleVersionTap = () => {
-    if (isOwner) return; // Owner doesn't need to unlock
-    const newCount = tapCount + 1;
-    if (newCount >= 5) {
-      const pin = prompt(tr("أدخل الرمز السري لعرض البيانات:"));
-      if (pin === currentUser?.settingsPin) {
-        setIsDataUnlocked(true);
-        setTapCount(0);
-      } else if (pin !== null) {
-        showAlert('error', tr("خطأ في الدخول"), tr("الرمز السري غير صحيح"));
-        setTapCount(0);
-      } else {
-        setTapCount(0);
-      }
-    } else {
-      setTapCount(newCount);
-      // Reset count after 3 seconds of inactivity
-      const timer = setTimeout(() => setTapCount(0), 3000);
-      return () => clearTimeout(timer);
-    }
-  };
 
 
 
-  // --- Logic for Automatic Feed Deduction (Retroactive Check) ---
-  const processAutoFeedDeduction = (items: FeedItem[]): FeedItem[] => {
-    const now = new Date();
-    let hasChanges = false;
-
-    const updatedItems = items.map(item => {
-      // Skip if no daily consumption set or empty stock
-      const hasConsumption = item.consumptionMethod === 'varied'
-        ? (item.variedDailyConsumption && Object.values(item.variedDailyConsumption).some(val => (val || 0) > 0))
-        : (item.dailyConsumption && item.dailyConsumption > 0);
-
-      if (!hasConsumption || item.quantity <= 0) {
-        return item;
-      }
-
-      // Determine when we last checked (or last updated manually)
-      const lastCheckStr = item.lastAutoDeduction || item.lastUpdated;
-      const lastCheck = new Date(lastCheckStr);
-
-      // We want to find how many "8:00 AM" milestones have occurred between lastCheck and now
-      let deductionsCount = 0;
-
-      // Start checking from the day of lastCheck
-      let cursorDate = new Date(lastCheck);
-      // Set cursor to 8:00 AM of that day
-      cursorDate.setHours(8, 0, 0, 0);
-
-      // If the last check was already AFTER 8 AM on that day, move to the next day's 8 AM to start counting
-      if (lastCheck >= cursorDate) {
-        cursorDate.setDate(cursorDate.getDate() + 1);
-      }
-
-      // Loop to count how much we passed until now
-      let totalToDeduct = 0;
-      
-      while (cursorDate <= now) {
-        deductionsCount++;
-        
-        // Calculate amount for this specific day
-        if (item.consumptionMethod === 'varied' && item.variedDailyConsumption) {
-          const dayOfWeek = cursorDate.getDay(); // 0 = Sunday, 1 = Monday, etc.
-          const amountForDay = item.variedDailyConsumption[dayOfWeek] || 0;
-          totalToDeduct += amountForDay;
-        } else {
-          totalToDeduct += (item.dailyConsumption || 0);
-        }
-
-        cursorDate.setDate(cursorDate.getDate() + 1); // Move to next day
-      }
-
-      if (deductionsCount > 0 && totalToDeduct > 0) {
-        hasChanges = true;
-        // Don't go below zero
-        const newQuantity = Math.max(0, item.quantity - totalToDeduct);
-        const actualDeducted = item.quantity - newQuantity;
-
-        if (actualDeducted > 0) {
-          // Create a log entry for this auto deduction
-          const logEntry: FeedLogEntry = {
-            id: crypto.randomUUID(),
-            date: now.toISOString(), // Logged at current time
-            amount: actualDeducted,
-            type: 'consume',
-            isAuto: true // Mark as automatic
-          };
-
-          // Append to logs (keep last 50)
-          const newLogs = [logEntry, ...(item.logs || [])].slice(0, 50);
-
-          return {
-            ...item,
-            quantity: newQuantity,
-            lastAutoDeduction: now.toISOString(), // Update last check time
-            logs: newLogs
-          };
-        }
-      }
-
-      return item;
-    });
-
-    return hasChanges ? updatedItems : items;
-  };
 
   // Support legacy accounts: if ownerId is missing but user is owner, use their ID
   // const ownerId = currentUser?.ownerId || (currentUser?.role === 'owner' ? currentUser?.id : null); // Removed legacy check
@@ -919,9 +795,11 @@ function App() {
         }
       });
       setUnreadChatPerUser(perUser);
-    });
+    }, (err) => console.error('Unread chat sync error:', err));
     return () => unsubscribe();
-  }, [currentUser]);
+    // Keyed on the id: re-subscribing on every profile change (token, prefs) was wasteful.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser?.id]);
 
   // Sync unread messages with PWA App Badge (Home Screen notification dot)
   useEffect(() => {
@@ -954,7 +832,9 @@ function App() {
           console.warn("Push Notifications are not supported by this browser.");
           return;
         }
-        const permission = await Notification.requestPermission();
+        // Never prompt without a user gesture (browsers block/quiet such prompts); the settings
+        // button asks. Here we only refresh the token when permission was already granted.
+        const permission = Notification.permission;
         if (permission === 'granted' && 'serviceWorker' in navigator) {
           navigator.serviceWorker.register(new URL('firebase-messaging-sw.js', document.baseURI).href)
             .then((registration) => {
@@ -967,12 +847,6 @@ function App() {
                     if (currentToken && currentUser.fcmToken !== currentToken) {
                       await saveDeviceToken(currentUser.id, currentToken);
                       setCurrentUser(prev => prev ? { ...prev, fcmToken: currentToken } : null);
-                      const saved = safeStorage.getItem('rai_session');
-                      if (saved) {
-                        const session = JSON.parse(saved);
-                        session.fcmToken = currentToken;
-                        safeStorage.setItem('rai_session', JSON.stringify(session));
-                      }
                     }
                   })
                   .catch((err) => {
@@ -1027,13 +901,42 @@ function App() {
   }, [currentUser?.id, ownerId]);
 
 
-  // Personal Settings Persistence (safeStorage)
-  useEffect(() => { safeStorage.setItem('rai_lang', appLanguage); }, [appLanguage]);
-  useEffect(() => { safeStorage.setItem('rai_theme', appTheme); }, [appTheme]);
-
-  // Auto-restore orphaned sheep sections
+  // Worker settings PINs were readable by the worker and protected nothing: remove the old values.
   useEffect(() => {
-    if (!ownerId || pens.length === 0 || rawSheep.length === 0) return;
+    if (!isOwner) return;
+    users.filter(u => u.role === 'worker' && (u as any).settingsPin !== undefined).forEach(u => {
+      updateDoc(doc(db, 'users', u.id), { settingsPin: deleteField() }).catch(e => console.warn('PIN cleanup', e?.code || e));
+    });
+  }, [isOwner, users]);
+
+  // Keep the denormalised barnId (what worker queries and the rules filter on) in step with penId:
+  // fills it in on older records and follows animals moved to another barn. Workers fix only
+  // what they can see; the owner's device (and the daily server job) covers the rest.
+  const barnSyncInFlightRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!ownerId || pens.length === 0) return;
+    const fix = (coll: 'sheep' | 'sales' | 'expenses', rows: { id: string; penId?: string; barnId?: string }[]) => {
+      rows.forEach(r => {
+        const want = expectedBarnId(r, pens);
+        const key = `${coll}/${r.id}/${want}`;
+        if (!want || want === r.barnId || barnSyncInFlightRef.current.has(key)) return;
+        barnSyncInFlightRef.current.add(key);
+        // On failure the key stays, so a record this account may not tag isn't retried on every snapshot.
+        updateDoc(doc(db, 'farms', ownerId, coll, r.id), { barnId: want })
+          .then(() => barnSyncInFlightRef.current.delete(key))
+          .catch(e => console.warn(`barnId sync ${coll}/${r.id}:`, e?.code || e));
+      });
+    };
+    fix('sheep', rawSheep);
+    fix('sales', sales);
+    fix('expenses', expenses);
+  }, [ownerId, pens, rawSheep, sales, expenses]);
+
+  // Auto-restore orphaned sheep sections. Owner only: a worker's view of pens can be partial,
+  // and running on every open device wrote the same restore (and alert) several times.
+  const restoringPenIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!ownerId || !isOwner || pens.length === 0 || rawSheep.length === 0) return;
 
     // Find all unique invalid penIds used by sheep
     const activePenIds = new Set(pens.map(p => p.id));
@@ -1045,11 +948,12 @@ function App() {
           if (activePenIds.has(penId)) return false;
           if (penId === 'mortality' || penId.startsWith('mortality:')) return false;
           if (penId.startsWith('sold') || penId.startsWith('death')) return false;
-          return true;
+          return !restoringPenIdsRef.current.has(penId);
         })
     ));
 
     if (orphanedPenIds.length === 0) return;
+    orphanedPenIds.forEach(id => restoringPenIdsRef.current.add(id));
 
     // We have orphaned pens. We need to restore them!
     // Find first barn to put them under (since it's a section, it needs a parent barn)
@@ -1085,63 +989,7 @@ function App() {
     };
 
     restorePens();
-  }, [ownerId, pens, rawSheep]);
-
-  // Auto-restore orphaned sheep sections
-  useEffect(() => {
-    if (!ownerId || pens.length === 0 || rawSheep.length === 0) return;
-
-    // Find all unique invalid penIds used by sheep
-    const activePenIds = new Set(pens.map(p => p.id));
-    const orphanedPenIds = Array.from(new Set(
-      rawSheep
-        .map(s => s.penId)
-        .filter(penId => {
-          if (!penId) return false;
-          if (activePenIds.has(penId)) return false;
-          if (penId === 'mortality' || penId.startsWith('mortality:')) return false;
-          if (penId.startsWith('sold') || penId.startsWith('death')) return false;
-          return true;
-        })
-    ));
-
-    if (orphanedPenIds.length === 0) return;
-
-    // We have orphaned pens. We need to restore them!
-    // Find first barn to put them under (since it's a section, it needs a parent barn)
-    const targetBarn = pens.find(p => p.isGroup || !p.parentId);
-    if (!targetBarn) {
-      console.warn("Cannot restore orphaned sections: no parent barn exists.");
-      return;
-    }
-
-    const restorePens = async () => {
-      let restoredCount = 0;
-      for (const penId of orphanedPenIds) {
-        try {
-          const penRef = doc(db, 'farms', ownerId as string, 'pens', penId as string);
-          await setDoc(penRef, {
-            id: penId,
-            name: 'قسم مسترجع',
-            parentId: targetBarn.id,
-            isGroup: false,
-            isMain: false,
-            createdAt: new Date().toISOString(),
-            sortOrder: pens.length + restoredCount
-          });
-          restoredCount++;
-          logActivity('استرجاع قسم', `تم استرجاع قسم مسترجع للحيوانات الضائعة بـ ID: ${penId}`);
-        } catch (error) {
-          console.error(`Failed to restore pen ${penId}:`, error);
-        }
-      }
-      if (restoredCount > 0) {
-        showAlert('success', tr("تم استرجاع الأقسام المفقودة والحيوانات بنجاح!"), tr("تم العثور على حيوانات في أقسام غير موجودة (تم حذفها سابقاً). تم إنشاء قسم \"قسم مسترجع\" لها بنجاح تحت حظيرة ") + targetBarn.name);
-      }
-    };
-
-    restorePens();
-  }, [ownerId, pens, rawSheep]);
+  }, [ownerId, isOwner, pens, rawSheep]);
 
   // Click outside for custom section & barn & color filter dropdowns
   useEffect(() => {
@@ -1173,30 +1021,36 @@ function App() {
     setIsAnimalFilterOpen(false);
   }, [selectedPenId]);
 
-  // Automatic Feed Deduction Trigger (Retroactive)
+  // Automatic feed deduction at 08:00 Saudi time (same schedule as the server alerts).
+  // Each item is deducted inside a transaction that re-reads it, so several open devices (or a
+  // stock addition made at the same moment) can't double-deduct or lose an update.
   useEffect(() => {
     if (!ownerId || feedItems.length === 0) return;
-    const updated = processAutoFeedDeduction(feedItems);
-    const changedItems = updated.filter((item, idx) => {
-      // Find matching original item by ID for safer comparison
-      const original = feedItems.find(f => f.id === item.id);
-      return original && (item.quantity !== original.quantity || item.lastAutoDeduction !== original.lastAutoDeduction);
+    const due = feedItems.filter(item => projectedFeedQuantity(item, Date.now()) < Number(item.quantity || 0));
+    due.forEach(item => {
+      const ref = doc(db, 'farms', ownerId, 'feed', item.id);
+      runTransaction(db, async tx => {
+        const snap = await tx.get(ref);
+        if (!snap.exists()) return;
+        const fresh = { ...snap.data(), id: snap.id } as FeedItem;
+        const now = Date.now();
+        const qty = Number(fresh.quantity || 0);
+        const newQty = projectedFeedQuantity(fresh, now);
+        if (!(newQty < qty)) return; // another device already did it
+        const logEntry: FeedLogEntry = {
+          id: generateId(),
+          date: new Date(now).toISOString(),
+          amount: qty - newQty,
+          type: 'consume',
+          isAuto: true,
+        };
+        tx.update(ref, {
+          quantity: newQty,
+          lastAutoDeduction: new Date(now).toISOString(),
+          logs: [logEntry, ...(fresh.logs || [])].slice(0, 50),
+        });
+      }).catch(e => console.error(`[Auto-Deduction] ${item.name}:`, e));
     });
-
-    if (changedItems.length > 0) {
-      changedItems.forEach(async (item) => {
-        try {
-          await updateDoc(doc(db, 'farms', ownerId, 'feed', item.id), {
-            quantity: item.quantity,
-            lastAutoDeduction: item.lastAutoDeduction,
-            logs: item.logs
-          });
-          console.log(`[Auto-Deduction] Updated feed item ${item.name}`);
-        } catch (e) {
-          console.error(`[Auto-Deduction] Error updating feed item ${item.name}:`, e);
-        }
-      });
-    }
   }, [feedItems, ownerId]);
 
   // Background Breeding Timer (Revert lactation/mother status to 'empty' after 3 months / 90 days)
@@ -1232,7 +1086,7 @@ function App() {
       return;
     }
     try {
-      await setDoc(doc(db, 'farms', ownerId, 'expenses', expense.id), expense);
+      await setDoc(doc(db, 'farms', ownerId, 'expenses', expense.id), { ...expense, barnId: expectedBarnId(expense, pens) });
       logActivity('إضافة مصروف', `${expense.title}: ${expense.amount} ريال`);
     } catch (e: any) { 
       console.error('Expense Save Error:', e);
@@ -1246,7 +1100,7 @@ function App() {
       return;
     }
     try {
-      await setDoc(doc(db, 'farms', ownerId, 'sales', sale.id), sale);
+      await setDoc(doc(db, 'farms', ownerId, 'sales', sale.id), { ...sale, barnId: expectedBarnId(sale, pens) });
       logActivity('إضافة مبيعات', `${sale.title}: ${sale.amount} ريال`);
     } catch (e: any) { 
       console.error('Sale Save Error:', e);
@@ -1450,38 +1304,55 @@ function App() {
     const requiredPermission = isGroup ? 'canDeleteBarns' : 'canDeletePens';
     if (!ownerId || !can(requiredPermission, id)) return;
     const penToDelete = pens.find(p => p.id === id);
+
+    // Every section below this pen (sections can nest), so nothing is left pointing at a deleted pen.
+    const descendants: string[] = [];
+    const walk = (parent: string) => pens.filter(p => p.parentId === parent).forEach(p => {
+      if (!descendants.includes(p.id) && p.id !== id) { descendants.push(p.id); walk(p.id); }
+    });
+    walk(id);
+    const removedIds = new Set([id, ...descendants]);
+    // rawSheep, not the worker-filtered list: animals the worker can't see must not be orphaned either.
+    const animalsInside = rawSheep.filter(s => s.penId && removedIds.has(s.penId));
+
+    // Where a deleted section's animals go: the barn's main section, else another section of the barn.
+    const barnId = isGroup ? null : penToDelete?.parentId;
+    const moveTarget = barnId
+      ? (pens.find(p => p.parentId === barnId && p.isMain && !removedIds.has(p.id))
+        || pens.find(p => p.parentId === barnId && !removedIds.has(p.id)))
+      : undefined;
+
+    if (animalsInside.length > 0 && (isGroup || !moveTarget)) {
+      // Deleting used to leave these animals on a dead penId, and the auto-restore then
+      // re-created a "recovered section" for them under whichever barn came first.
+      showAlert('error', tr('لا يمكن الحذف'), tr('يوجد {0} حيوان داخلها. انقلها أو بعها أولاً ثم احذف.', animalsInside.length));
+      return;
+    }
     const title = isGroup ? tr('حذف حظيرة') : tr('حذف قسم');
     const msg = isGroup
       ? tr('حذف الحظيرة الرئيسية سيؤدي لحذف جميع الأقسام بداخلها. هل أنت متأكد؟')
       : tr('هل أنت متأكد من حذف هذا القسم؟ سيتم نقل جميع الحيوانات إلى القسم الرئيسي إن وجد.');
 
+
     showConfirm(title, msg, async () => {
       try {
-        if (isGroup) {
-          // Delete children first
-          const children = pens.filter(p => p.parentId === id);
-          for (const child of children) {
-            await deleteDoc(doc(db, 'farms', ownerId, 'pens', child.id));
+        if (moveTarget) {
+          for (const s of animalsInside) {
+            await updateDoc(doc(db, 'farms', ownerId, 'sheep', s.id), { penId: moveTarget.id });
           }
-          await deleteDoc(doc(db, 'farms', ownerId, 'pens', id));
-          logActivity('حذف حظيرة', `تم حذف حظيرة ${penToDelete?.name || ''}`);
-        } else {
-          if (penToDelete && penToDelete.parentId) {
-            const mainPen = pens.find(p => p.parentId === penToDelete.parentId && p.isMain && p.id !== id);
-            if (mainPen) {
-              const animalsToMove = allSheep.filter(s => s.penId === id);
-              for (const s of animalsToMove) {
-                await updateDoc(doc(db, 'farms', ownerId, 'sheep', s.id), { penId: mainPen.id });
-              }
-            }
-          }
-          await deleteDoc(doc(db, 'farms', ownerId, 'pens', id));
-          logActivity('حذف قسم', `تم حذف قسم ${penToDelete?.name || ''}`);
         }
-        if (selectedGroupId === id) setSelectedGroupId(null);
-        if (selectedPenId === id) setSelectedPenId(null);
+        // Children first, so a failure part-way never leaves sections without their parent.
+        for (const childId of [...descendants].reverse()) {
+          await deleteDoc(doc(db, 'farms', ownerId, 'pens', childId));
+        }
+        await deleteDoc(doc(db, 'farms', ownerId, 'pens', id));
+        if (isGroup) logActivity('حذف حظيرة', `تم حذف حظيرة ${penToDelete?.name || ''}`);
+        else logActivity('حذف قسم', `تم حذف قسم ${penToDelete?.name || ''}${moveTarget && animalsInside.length ? ` ونقل ${animalsInside.length} حيوان إلى ${moveTarget.name}` : ''}`);
+        if (selectedGroupId && removedIds.has(selectedGroupId)) setSelectedGroupId(null);
+        if (selectedPenId && removedIds.has(selectedPenId)) setSelectedPenId(null);
       } catch (e) {
         console.error(e);
+        showAlert('error', tr('خطأ'), tr('تعذر إكمال الحذف. حاول مرة أخرى.'));
       }
     });
   };
@@ -1529,6 +1400,7 @@ function App() {
         const isNew = !editingSheep || (Array.isArray(sheepData) && sheepData.length > 1);
         const cleanSheep = JSON.parse(JSON.stringify({
           ...s,
+          barnId: expectedBarnId(s, pens),
           addedBy: isNew ? (currentUser?.name || 'غير معروف') : (s.addedBy || (currentUser?.name || 'غير معروف'))
         }));
         await setDoc(doc(db, 'farms', ownerId, 'sheep', s.id), cleanSheep);
@@ -4173,6 +4045,7 @@ function App() {
           }
         }}
         allSheep={selectedGroupId ? barnSheep : allSheep}
+        lineageSheep={allSheep}
         pens={selectedGroupId ? pens.filter(p => p.parentId === selectedGroupId || p.id === selectedGroupId) : pens}
         initialType={productionStatsInitialType}
       />
@@ -4190,6 +4063,7 @@ function App() {
           }
         }}
         allSheep={selectedGroupId ? barnSheep : allSheep}
+        lineageSheep={allSheep}
         feedItems={selectedGroupId ? feedItems.filter(f => !f.penId || f.penId === selectedGroupId || pens.find(p => p.id === f.penId)?.parentId === selectedGroupId) : feedItems}
         expenses={selectedGroupId ? expenses.filter(e => e.penId === selectedGroupId || pens.find(p => p.id === e.penId)?.parentId === selectedGroupId) : expenses}
         sales={selectedGroupId ? sales.filter(s => s.penId === selectedGroupId || pens.find(p => p.id === s.penId)?.parentId === selectedGroupId) : sales}

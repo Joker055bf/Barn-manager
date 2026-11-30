@@ -15,6 +15,8 @@ interface ReportsModalProps {
     isOpen: boolean;
     onClose: () => void;
     allSheep: Sheep[];
+    // Every animal on the farm (any barn) — used to find a mother's offspring
+    lineageSheep?: Sheep[];
     feedItems: FeedItem[];
     expenses: Expense[];
     sales: Sale[];
@@ -28,7 +30,7 @@ interface ReportsModalProps {
 }
 
 export function ReportsModal({ 
-    isOpen, onClose, allSheep, feedItems, expenses, sales, pens, barnName = 'المزرعة', ownerName = '', canViewFinance = false,
+    isOpen, onClose, allSheep, lineageSheep, feedItems, expenses, sales, pens, barnName = 'المزرعة', ownerName = '', canViewFinance = false,
     onShowAlert, onShowConfirm, initialReport = 'overview'
 }: ReportsModalProps) {
     const [activeReport, setActiveReport] = useState<ReportType>(initialReport);
@@ -115,12 +117,14 @@ export function ReportsModal({
 
     const mothers = allSheep.filter(s => s.gender === 'female' && s.type !== SheepType.CHICKEN && s.type !== SheepType.PIGEON && !isChild(s.birthDate)); // Exclude poultry & children
     const totalMothers = mothers.length;
-    const children = allSheep.filter(s => s.motherId);
+    const familySheep = lineageSheep || allSheep;
+    const isChildOf = (c: Sheep, mother: Sheep) => !!c.motherId && c.id !== mother.id && (c.motherId === mother.id || (c.motherId === mother.serialNumber && c.type === mother.type));
+    const children = familySheep.filter(s => s.motherId && mothers.some(m => isChildOf(s, m)));
     const productionRate = totalMothers > 0 ? ((children.length / totalMothers) * 100).toFixed(1) : '0';
 
     const mothersData = useMemo(() => {
         return mothers.map(female => {
-            const myChildren = allSheep.filter(s => s.motherId === female.id || s.motherId === female.serialNumber);
+            const myChildren = familySheep.filter(s => isChildOf(s, female));
             return {
                 ...female,
                 totalBirths: myChildren.length,
@@ -128,7 +132,7 @@ export function ReportsModal({
                 isProductive: myChildren.length > 0
             };
         }).sort((a, b) => b.totalBirths - a.totalBirths);
-    }, [mothers, allSheep]);
+    }, [mothers, familySheep]);
 
 
     // Health Stats
@@ -925,7 +929,7 @@ export function ReportsModal({
                                                         </thead>
                                                         <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
                                                             {mothers.map(mother => {
-                                                                const motherProduction = children.filter(c => c.motherId === mother.id).length;
+                                                                const motherProduction = children.filter(c => isChildOf(c, mother)).length;
                                                                 return (
                                                                     <tr key={mother.id} className="hover:bg-purple-50/30 transition-colors">
                                                                         <td className="p-2.5 px-3 font-bold text-gray-900 dark:text-white text-xs">#{mother.serialNumber}</td>

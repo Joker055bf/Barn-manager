@@ -19,7 +19,7 @@ interface SettingsModalProps {
     theme: 'light' | 'dark';
     setTheme: (theme: 'light' | 'dark') => void;
     currentUser: UserType | null;
-    onUpdateProfile: (name: string, username?: string, password?: string, email?: string, vapidKey?: string, firebaseApiKey?: string) => Promise<void>;
+    onUpdateProfile: (name: string, username?: string, password?: string, email?: string) => Promise<void>;
     onShowAlert?: (type: 'success' | 'error' | 'warning' | 'info', title: string, message: string | React.ReactNode) => void;
     onTestNotifications?: () => Promise<void>;
     /** Re-authenticates with Firebase; true when the password is correct. */

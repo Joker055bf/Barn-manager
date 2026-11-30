@@ -12,6 +12,8 @@ interface ProductionStatsProps {
     isOpen: boolean;
     onClose: () => void;
     allSheep: Sheep[];
+    // Every animal on the farm (any barn, incl. sold/dead) — used to find a mother's offspring
+    lineageSheep?: Sheep[];
     pens: Pen[];
     ownerId?: string | null;
     onLogActivity?: (action: string, detail: string) => Promise<void>;
@@ -94,7 +96,7 @@ const StatSection = ({ title, total, theme, children }: { title: string, total: 
 };
 
 
-export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClose, allSheep, pens, ownerId, onLogActivity, initialType }) => {
+export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClose, allSheep, lineageSheep, pens, ownerId, onLogActivity, initialType }) => {
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedType, setSelectedType] = useState<string | null>(null);
     const [selectedMotherForDetails, setSelectedMotherForDetails] = useState<any | null>(null);
@@ -195,7 +197,8 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
 
         const data = females.map(female => {
             // Find all children of this female
-            const children = activeSheep.filter(s => s.motherId === female.id || s.motherId === female.serialNumber); // Scoped to barn via props
+            // Offspring may live in another barn or have been sold/died since — they still count as births
+            const children = (lineageSheep || allSheep).filter(s => s.motherId && s.id !== female.id && (s.motherId === female.id || (s.motherId === female.serialNumber && s.type === female.type)));
 
             // Collect birth dates from children's DOB
             const birthDates = children
@@ -214,7 +217,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
 
         // Sort: Productive first, then by max births
         return data.sort((a, b) => b.totalBirths - a.totalBirths);
-    }, [selectedTypeSheep, selectedType, activeSheep]);
+    }, [selectedTypeSheep, selectedType, lineageSheep, allSheep]);
 
     const filteredMothers = mothersData.filter(m =>
         m.serialNumber.includes(searchTerm) ||
@@ -611,7 +614,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                 isOpen={!!viewingRegistryAnimal}
                 onClose={() => setViewingRegistryAnimal(null)}
                 sheep={viewingRegistryAnimal}
-                allSheep={allSheep}
+                allSheep={lineageSheep || allSheep}
                 pens={pens}
                 onUpdateReproduction={async (sheepId, updates) => {
                   if (!ownerId) return;
