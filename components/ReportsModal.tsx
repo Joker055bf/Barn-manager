@@ -529,7 +529,7 @@ export function ReportsModal({
     );
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/40 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
+        <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/40 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
             <div className="bg-paper rounded-[1.5rem] sm:rounded-[2.5rem] w-full max-w-5xl h-[90vh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800">
 
                 {/* Header */}
@@ -753,7 +753,7 @@ export function ReportsModal({
                                                 ) : <div />}
                                                 <div className="flex items-center gap-2">
                                                     <h3 className="font-bold text-brand-700 text-sm dark:text-white">{tr("تقرير المبيعات")}</h3>
-                                                    <div className="w-8 h-8 bg-[#E8F5E9] rounded-lg flex items-center justify-center text-emerald-600 dark:bg-emerald-900/20">
+                                                    <div className="w-8 h-8 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 dark:bg-emerald-900/20">
                                                         <Banknote size={16} />
                                                     </div>
                                                 </div>

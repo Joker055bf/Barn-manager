@@ -189,7 +189,7 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
       };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm">
+    <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm">
       <div className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-sm shadow-xl border border-gray-100 dark:border-slate-800 transition-colors duration-200">
         <div className={`flex justify-between items-center p-6 border-b border-gray-100 dark:border-slate-800/80 rounded-t-2xl transition-colors duration-300 ${
           isExclusion 

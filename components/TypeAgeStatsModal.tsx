@@ -47,7 +47,7 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/55 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
+        <div className="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/55 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
             <div className="bg-paper rounded-[2.5rem] w-full max-w-lg max-h-[85vh] shadow-[0_25px_50px_-12px_rgba(0,0,0,0.4)] flex flex-col overflow-hidden animate-scale-in dark:bg-slate-900 border border-gray-100/10">
                 {/* Header */}
                 <div className="bg-gradient-to-br from-brand-900 to-brand-500 p-6 text-white relative overflow-hidden dark:from-slate-800 dark:to-slate-950 shrink-0">

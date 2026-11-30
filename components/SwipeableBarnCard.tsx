@@ -29,7 +29,7 @@ export const SwipeableBarnCard: React.FC<SwipeableBarnCardProps> = ({
     return (
         <div 
             onClick={onClick}
-            className="aspect-square w-full bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-[1.5rem] p-3 flex flex-col justify-between items-center text-center shadow-premium-sm hover:shadow-premium transition-all duration-300 ease-out cursor-pointer hover:bg-[#FFFAF0] dark:hover:bg-slate-800/80 group relative overflow-hidden"
+            className="aspect-square w-full bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-[1.5rem] p-3 flex flex-col justify-between items-center text-center shadow-premium-sm hover:shadow-premium transition-all duration-300 ease-out cursor-pointer hover:bg-brand-50 dark:hover:bg-slate-800/80 group relative overflow-hidden"
         >
             {/* Decorative corner element */}
             <div className="absolute top-0 start-0 w-9 h-9 bg-brand-500/5 dark:bg-orange-500/5 rounded-ee-[1.5rem] transition-all duration-300 group-hover:scale-110" />

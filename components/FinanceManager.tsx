@@ -276,7 +276,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
 
             {/* Form Modal */}
             {isFormOpen && (
-                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
+                <div className="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
                     <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative">
                         <div className={`p-8 pb-6 text-white text-center relative ${activeTab === 'expenses' ? 'bg-red-600' : 'bg-emerald-600'}`}>
                             <button onClick={() => setIsFormOpen(false)} className="absolute top-6 end-6 p-2 bg-white/10 hover:bg-white/20 rounded-full transition shadow-sm">

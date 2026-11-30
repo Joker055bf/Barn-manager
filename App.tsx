@@ -2447,7 +2447,7 @@ function App() {
   if (!authReady) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-paper dark:bg-slate-950">
-        <div className="w-10 h-10 border-4 border-brand-300 border-t-brand-700 rounded-full animate-spin" />
+        <div className="spinner" role="status" aria-label="Loading" />
       </div>
     );
   }
@@ -2491,7 +2491,7 @@ function App() {
       {/* Global Header - Simplified/Restored */}
       {/* Hide Header on Dashboard AND Root Pens View (My Barns List) */}
       {activeTab !== 'dashboard' && !(activeTab === 'pens' && !selectedGroupId) && !(activeTab === 'pens' && selectedGroupId && barnTab !== 'pens') && (
-        <div className="bg-white/90 backdrop-blur-sm p-4 shadow-sm sticky top-0 z-30 mb-0 dark:bg-slate-900 dark:border-b dark:border-slate-800">
+        <div className="bg-paper/80 backdrop-blur-xl p-4 shadow-sm border-b border-paper-edge/60 sticky top-0 z-30 mb-0 animate-fade-in-down dark:bg-slate-950/80 dark:border-slate-800">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               {activeTab === 'pens' && selectedGroupId ? (
@@ -2689,7 +2689,7 @@ function App() {
                  </div>
 
                   <div className="flex-1 px-4 sm:px-6 lg:px-8">
-                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 pb-32">
+                   <div className="stagger grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 pb-32">
                      {(() => {
                        const filteredBarns = displayedPens
                          .filter(pen => pen.name.toLowerCase().includes(barnSearchQuery.toLowerCase()))
@@ -2731,7 +2731,7 @@ function App() {
               /* Inside Barn View */
               <div className="flex-1 flex flex-col min-h-0 relative">
                 {barnTab === 'pens' && (
-                  <div className="flex-1 flex flex-col overflow-hidden">
+                  <div className="flex-1 flex flex-col overflow-hidden animate-fade-in">
                     <div className="flex-1 overflow-y-auto pb-40 pt-6">
                       {/* Section Filtering & Custom Reordering Controls */}
                       {!selectedPenId && (
@@ -2793,7 +2793,7 @@ function App() {
                               <Filter size={12} />
                               <span>{tr("تصفية الحيوانات")}</span>
                               {isAnimalSearchActive && (
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#E53935] animate-pulse inline-block ms-0.5" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse inline-block ms-0.5" />
                               )}
                             </button>
                           </div>
@@ -2802,7 +2802,7 @@ function App() {
 
 
                       {!selectedPenId && isAnimalFilterOpen && (
-                        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-[2rem] p-5 shadow-sm border border-gray-100 dark:border-slate-800 mx-4 md:mx-8 mb-6 mt-2" dir={isEnglish ? 'ltr' : 'rtl'}>
+                        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-[2rem] p-5 shadow-sm border border-gray-100 dark:border-slate-800 mx-4 md:mx-8 mb-6 mt-2 animate-fade-in-down" dir={isEnglish ? 'ltr' : 'rtl'}>
                           <h4 className="text-[10px] font-black text-gray-400 mb-3">{tr("البحث والتصفية في الحظيرة")}</h4>
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-start">
                             {/* Search by Number */}
@@ -2973,7 +2973,7 @@ function App() {
                                 setSheepSearchGender(tempSearchGender);
                                 setIsAnimalFilterOpen(false);
                               }}
-                              className="px-5 py-1.5 bg-brand-500 hover:bg-[#5E3F35] text-white rounded-xl text-[10px] font-black transition dark:bg-orange-600 dark:hover:bg-orange-700 cursor-pointer shadow-sm"
+                              className="px-5 py-1.5 bg-brand-500 hover:bg-brand-700 text-white rounded-xl text-[10px] font-black transition dark:bg-orange-600 dark:hover:bg-orange-700 cursor-pointer shadow-sm"
                             >
                               {tr("بحث")}
                             </button>
@@ -2983,7 +2983,7 @@ function App() {
 
                       {/* Display Section Cards if NO section selected AND animal search is NOT active */}
                       {!selectedPenId && !isAnimalSearchActive && (
-                        <div className="flex overflow-x-auto snap-x gap-4 no-scrollbar pb-6 px-4 md:px-8">
+                        <div className="stagger flex overflow-x-auto snap-x gap-4 no-scrollbar pb-6 px-4 md:px-8">
                           {displayedPens
                             .filter(pen => pen.name.includes(sectionSearchQuery))
                             .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
@@ -3120,7 +3120,7 @@ function App() {
                             )}
 
                             {filteredSheepList.length > 0 ? (
-                              <div className={`grid ${ (selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? 'grid-cols-1 md:grid-cols-2 gap-4' : 'grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3' }`}>
+                              <div className={`stagger grid ${ (selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? 'grid-cols-1 md:grid-cols-2 gap-4' : 'grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3' }`}>
                                 {(selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') && !isBulkSelectMode ? (
                                    Object.values(filteredSheepList.reduce((acc, s) => {
                                       const key = `${s.type}-${s.tagColor || 'none'}`;
@@ -3226,7 +3226,7 @@ function App() {
                                   <h3 className="text-[10px] font-black text-brand-900 dark:text-gray-100 text-start uppercase tracking-[0.2em]">{t.typeStats}</h3>
                                   <button 
                                     onClick={() => setIsTypeAgeStatsOpen(true)}
-                                    className="text-[9px] font-black text-[#5E3F35] hover:text-orange-800 select-none bg-orange-50 dark:bg-orange-950/20 px-2.5 py-1 rounded-xl border border-orange-100/50 dark:border-orange-900/20 cursor-pointer transition-colors active:scale-95"
+                                    className="text-[9px] font-black text-brand-700 dark:text-orange-300 hover:text-orange-800 select-none bg-orange-50 dark:bg-orange-950/20 px-2.5 py-1 rounded-xl border border-orange-100/50 dark:border-orange-900/20 cursor-pointer transition-colors active:scale-95"
                                   >
                                     {tr("عرض تفاصيل الأعمار")}
                                   </button>
@@ -3393,17 +3393,17 @@ function App() {
                 )}
 
                 {/* Sub-Tabs for Feed, Vaccines, Expenses */}
-                {barnTab === 'feed' && can('canViewFeed') && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4"><FeedManager items={feedItems} onUpdate={handleUpdateFeed} penId={selectedGroupId} animalType={selectedGroup?.animalType} onAddExpense={handleSaveExpense} canEdit={can('canEditFeed')} currentUser={currentUser} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
-                {barnTab === 'vaccines' && <div className="max-w-2xl mx-auto pt-4 pb-24 px-4 flex justify-center"><VaccinationGuide sheepList={barnSheep} animalType={selectedGroup?.animalType} language={appLanguage} /></div>}
-                {barnTab === 'expenses' && can('canViewFinance') && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4"><FinanceManager penId={selectedGroupId!} expenses={expenses} sales={sales} animals={displayedSheep} animalType={selectedGroup?.animalType} onSaveExpense={handleSaveExpense} onSaveSale={handleSaveSale} onDeleteExpense={handleDeleteExpense} onDeleteSale={handleDeleteSale} canAdd={can('canAddExpenses')} canDelete={can('canDeleteExpenses')} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
+                {barnTab === 'feed' && can('canViewFeed') && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4 animate-fade-in"><FeedManager items={feedItems} onUpdate={handleUpdateFeed} penId={selectedGroupId} animalType={selectedGroup?.animalType} onAddExpense={handleSaveExpense} canEdit={can('canEditFeed')} currentUser={currentUser} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
+                {barnTab === 'vaccines' && <div className="max-w-2xl mx-auto pt-4 pb-24 px-4 animate-fade-in flex justify-center"><VaccinationGuide sheepList={barnSheep} animalType={selectedGroup?.animalType} language={appLanguage} /></div>}
+                {barnTab === 'expenses' && can('canViewFinance') && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4 animate-fade-in"><FinanceManager penId={selectedGroupId!} expenses={expenses} sales={sales} animals={displayedSheep} animalType={selectedGroup?.animalType} onSaveExpense={handleSaveExpense} onSaveSale={handleSaveSale} onDeleteExpense={handleDeleteExpense} onDeleteSale={handleDeleteSale} canAdd={can('canAddExpenses')} canDelete={can('canDeleteExpenses')} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
 
                 {/* Barn Secondary Navigation */}
                 <div className="fixed bottom-6 end-0 start-0 z-50 flex justify-center pointer-events-none">
-                   <div className="bg-white border border-gray-100 rounded-2xl shadow-xl w-[90%] max-w-lg pointer-events-auto flex items-center justify-between px-2 py-2 dark:bg-slate-900 dark:border-slate-800">
-                     {can('canViewFinance') && <button onClick={() => setBarnTab('expenses')} className={`flex-1 flex flex-col items-center gap-1 py-1 ${barnTab === 'expenses' ? 'text-orange-600' : 'text-gray-400'}`}><Wallet size={24} /><span className="text-[10px] font-bold">{t.financials}</span></button>}
-                     <button onClick={() => setBarnTab('vaccines')} className={`flex-1 flex flex-col items-center gap-1 py-1 ${barnTab === 'vaccines' ? 'text-orange-600' : 'text-gray-400'}`}><ShieldCheck size={24} /><span className="text-[10px] font-bold">{t.vaccination}</span></button>
-                      <div className="relative -top-6"><button onClick={() => setIsDashboardOpen(true)} className="w-14 h-14 bg-brand-500 rounded-full shadow-lg flex items-center justify-center text-white border-4 border-paper dark:bg-orange-600 dark:border-slate-950"><Plus size={28} strokeWidth={3} /></button></div>
-                     {can('canViewFeed') && <button onClick={() => setBarnTab('feed')} className={`flex-1 flex flex-col items-center gap-1 py-1 relative ${barnTab === 'feed' ? 'text-orange-600' : 'text-gray-400'}`}>
+                   <div className="bg-white/85 backdrop-blur-xl border border-white/60 rounded-3xl shadow-2xl w-[90%] max-w-lg pointer-events-auto flex items-center justify-between px-2 py-2 animate-slide-up dark:bg-slate-900/85 dark:border-slate-800">
+                     {can('canViewFinance') && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Wallet size={24} /><span className="text-[10px] font-bold">{t.financials}</span></button>}
+                     <button onClick={() => setBarnTab('vaccines')} className={`nav-tab ${barnTab === 'vaccines' ? 'is-active' : ''}`}><ShieldCheck size={24} /><span className="text-[10px] font-bold">{t.vaccination}</span></button>
+                      <div className="relative -top-6"><button onClick={() => setIsDashboardOpen(true)} className="w-14 h-14 bg-brand-500 rounded-full shadow-brand flex items-center justify-center text-white border-4 border-paper transition-transform duration-300 ease-spring hover:scale-110 hover:rotate-90 dark:bg-orange-600 dark:border-slate-950"><Plus size={28} strokeWidth={3} /></button></div>
+                     {can('canViewFeed') && <button onClick={() => setBarnTab('feed')} className={`nav-tab relative ${barnTab === 'feed' ? 'is-active' : ''}`}>
                         <div className="relative">
                           <Wheat size={24} />
                           {isAnyFeedLowOrEmpty && (
@@ -3415,7 +3415,7 @@ function App() {
                         </div>
                         <span className="text-[10px] font-bold">{t.stock}</span>
                       </button>}
-                     <button onClick={() => setBarnTab('pens')} className={`flex-1 flex flex-col items-center gap-1 py-1 ${barnTab === 'pens' ? 'text-orange-600' : 'text-gray-400'}`}><Warehouse size={24} /><span className="text-[10px] font-bold">{t.sections}</span></button>
+                     <button onClick={() => setBarnTab('pens')} className={`nav-tab ${barnTab === 'pens' ? 'is-active' : ''}`}><Warehouse size={24} /><span className="text-[10px] font-bold">{t.sections}</span></button>
                    </div>
                 </div>
               </div>
@@ -3531,8 +3531,8 @@ function App() {
 
       {/* Dashboard Summary Modal - Restored and Restricted */}
       {isDashboardOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-          <div className="bg-paper w-full max-w-sm h-[85vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative border border-[#E8E5DF] animate-scale-in dark:bg-slate-950 dark:border-slate-800">
+        <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
+          <div className="bg-paper w-full max-w-sm h-[85vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative border border-paper-edge animate-scale-in dark:bg-slate-950 dark:border-slate-800">
             {/* Header */}
             <div className="p-6 pb-4 flex justify-between items-center bg-transparent no-print">
               <button 
@@ -3564,7 +3564,7 @@ function App() {
                   <button 
                     key={item.id}
                     onClick={item.onClick}
-                    className="bg-white p-3 rounded-2xl border border-[#EFECE6] shadow-sm flex flex-col items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all dark:bg-slate-900 dark:border-slate-800 h-[5.6rem]"
+                    className="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all dark:bg-slate-900 dark:border-slate-800 h-[5.6rem]"
                   >
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${item.color} dark:bg-white/5`}>
                       <item.icon size={18} />
@@ -3575,7 +3575,7 @@ function App() {
               </div>
 
               {/* Recent Worker Activities Card (Timeline Style) - Only for owner */}
-              {isOwner && <div className="bg-white border border-[#EFECE6] rounded-[2rem] p-5 shadow-sm space-y-4 dark:bg-slate-900 dark:border-slate-800">
+              {isOwner && <div className="bg-white border border-gray-100 rounded-[2rem] p-5 shadow-sm space-y-4 dark:bg-slate-900 dark:border-slate-800">
                 <div className="flex items-center justify-between">
                   <button 
                     onClick={async () => { 
@@ -3588,7 +3588,7 @@ function App() {
                       }
                       setIsWorkerActivityOpen(true); 
                     }}
-                    className="px-3 py-1.5 bg-[#F5F2EC] hover:bg-[#EFEBE9] text-brand-500 font-bold text-[10px] rounded-full transition-colors flex items-center gap-1"
+                    className="px-3 py-1.5 bg-paper-tint hover:bg-paper-edge dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-orange-300 text-brand-500 font-bold text-[10px] rounded-full transition-colors flex items-center gap-1"
                   >
                     {tr("عرض الكل &lt;")}
                   </button>
@@ -3699,7 +3699,7 @@ function App() {
 
       {/* Recent Events Full Modal */}
       {isRecentsOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div className="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
           <div className="bg-paper w-full max-w-lg h-[80vh] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col">
             <div className="p-5 border-b border-gray-100 bg-white">
               <div className="flex justify-between items-center mb-4">
@@ -4173,7 +4173,7 @@ function App() {
       {/* Detail View Modal */}
       {
         viewingSheep && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setViewingSheep(undefined)}>
+          <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setViewingSheep(undefined)}>
             <div onClick={e => e.stopPropagation()} className="w-full max-w-sm">
               {renderDetailCard(viewingSheep)}
             </div>
@@ -4190,7 +4190,7 @@ function App() {
         };
 
         return (
-          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
+          <div className="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
             <div className="bg-paper rounded-[2rem] w-full max-w-sm shadow-2xl overflow-hidden border border-gray-100 dark:bg-slate-900 dark:border-slate-800">
               <div className="p-6 text-center">
                 <div className="w-16 h-16 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 dark:bg-purple-900/30 dark:text-purple-400">
@@ -4405,7 +4405,7 @@ function App() {
 
       {/* Worker Activity Log Modal */}
       {isWorkerActivityOpen && isOwner && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
+        <div className="modal-backdrop fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
           <div className="bg-paper w-full max-w-xl h-[85vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
             <div className="p-5 border-b border-gray-100 bg-white dark:bg-slate-900 shrink-0">
               <div className="flex justify-between items-center mb-4">

@@ -131,7 +131,7 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
+    <div className="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
       <div className="bg-paper-tint rounded-[2.5rem] w-full max-w-xl h-[85vh] shadow-2xl overflow-hidden flex flex-col border border-paper-edge/50 animate-scale-in">
         
         {/* Header */}
@@ -149,7 +149,7 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
 
         {/* Custom Tab Switcher */}
         <div className="px-6 pt-5 shrink-0">
-          <div className="flex bg-[#E5DFD5] p-1.5 rounded-2xl border border-[#D7CFC4]">
+          <div className="flex bg-paper-edge p-1.5 rounded-2xl border border-gray-300 dark:bg-slate-800 dark:border-slate-700">
             <button
               onClick={() => setActiveTab('general')}
               className={`flex-1 py-3 rounded-xl font-black text-xs transition-all duration-300 ${activeTab === 'general' ? 'bg-brand-700 text-white shadow-md' : 'text-brand-400 hover:text-brand-700'}`}

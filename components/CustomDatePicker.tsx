@@ -111,7 +111,7 @@ export const CustomDatePicker: React.FC<CustomDatePickerProps> = ({
             </button>
 
             {isOpen && (
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
+                <div className="modal-backdrop fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
                     <div className="bg-white dark:bg-slate-800 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden animate-scale-in flex flex-col">
                         <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-slate-700">
                             <h3 className="font-bold text-lg text-gray-900 dark:text-white">{tr("اختر التاريخ")}</h3>

@@ -229,7 +229,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" dir={isEnglish ? 'ltr' : 'rtl'}>
+        <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4" dir={isEnglish ? 'ltr' : 'rtl'}>
             {/* Backdrop */}
             <div
                 className="absolute inset-0 bg-black/30 backdrop-blur-sm transition-opacity"

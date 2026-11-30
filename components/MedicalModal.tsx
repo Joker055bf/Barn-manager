@@ -112,7 +112,7 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm">
+    <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm">
       <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden max-h-[90vh] flex flex-col" dir={isEnglish ? 'ltr' : 'rtl'}>
         <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-purple-50">
           <div>

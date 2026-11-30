@@ -103,38 +103,28 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onRegisterOwner
 
   return (
     <div
-      className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-brand-900 via-brand-700 to-brand-500 p-4 overflow-hidden relative"
+      className="min-h-screen w-full flex items-center justify-center bg-brand-900 p-4 overflow-hidden relative"
       dir={isEnglish ? 'ltr' : 'rtl'}
     >
-      {/* Background pattern */}
-      <div className="absolute inset-0 opacity-10">
-        {Array.from({ length: 20 }).map((_, i) => (
-          <div
-            key={i}
-            className="absolute rounded-full border border-white/30"
-            style={{
-              width: `${Math.random() * 200 + 50}px`,
-              height: `${Math.random() * 200 + 50}px`,
-              top: `${Math.random() * 100}%`,
-              left: `${Math.random() * 100}%`,
-              transform: 'translate(-50%, -50%)',
-            }}
-          />
-        ))}
+      {/* Background: slow-drifting warm glows (stable — no per-render randomness) */}
+      <div className="auth-bg" aria-hidden="true">
+        <span className="auth-glow auth-glow-1" />
+        <span className="auth-glow auth-glow-2" />
+        <span className="auth-glow auth-glow-3" />
       </div>
 
       <div className="relative w-full max-w-sm">
         {/* Logo */}
         <div className="flex flex-col items-center mb-8">
-          <div className="w-20 h-20 rounded-2xl bg-white/20 backdrop-blur-sm border-2 border-white/30 flex items-center justify-center mb-4 shadow-2xl">
-            <Warehouse size={40} className="text-white" strokeWidth={1.5} />
+          <div className="auth-logo w-20 h-20 rounded-3xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center mb-4 shadow-2xl">
+            <Warehouse size={40} className="text-orange-100" strokeWidth={1.5} />
           </div>
-          <h1 className="text-3xl font-black text-white tracking-wide">{tr("راعي")}</h1>
-          <p className="text-white/60 text-sm mt-1">{tr("نظام إدارة الحظائر")}</p>
+          <h1 className="text-3xl font-bold text-white animate-slide-up" style={{ animationDelay: '120ms' }}>{tr("راعي")}</h1>
+          <p className="text-white/60 text-sm mt-1 animate-slide-up" style={{ animationDelay: '180ms' }}>{tr("نظام إدارة الحظائر")}</p>
         </div>
 
         {/* Card */}
-        <div className="bg-white/10 backdrop-blur-md rounded-[2rem] border border-white/20 shadow-2xl p-8">
+        <div className="bg-white/[0.08] backdrop-blur-xl rounded-sheet border border-white/15 shadow-2xl p-7 sm:p-8 animate-slide-up" style={{ animationDelay: '240ms' }}>
           
           {/* Header based on mode */}
           <div className="text-center mb-8">

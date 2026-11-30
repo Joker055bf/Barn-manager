@@ -82,12 +82,12 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
 
     const renderModalContent = () => (
         <div 
-            className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+            className="modal-backdrop fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
             dir={dir}
             onClick={() => setIsOpen(false)}
         >
             <div 
-                className="bg-[#18191c] text-white rounded-[2rem] w-full max-w-sm shadow-[0_25px_50px_-12px_rgba(0,0,0,0.8)] border border-slate-800 overflow-hidden flex flex-col animate-scale-in"
+                className="bg-slate-900 text-white rounded-[2rem] w-full max-w-sm shadow-2xl border border-slate-800 overflow-hidden flex flex-col animate-scale-in"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Modal Header */}

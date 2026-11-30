@@ -11,7 +11,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#3E2723" />
+    <meta name="theme-color" content="#2F1C10" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="راعي" />
@@ -19,12 +19,15 @@
     <!-- 180x180, opaque background: iOS turns transparency black -->
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
 
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Readex Pro is the UI face; Tajawal stays as the fallback while it loads (and offline). -->
+    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <style>
-      /* Pre-paint fallback so the first frame matches the app canvas (tailwind.config.js: paper / slate-950). */
-      html { background-color: #FCFBF4; }
-      html.dark { background-color: #020617; }
-      body { font-family: 'Tajawal', sans-serif; }
+      /* Pre-paint fallback so the first frame matches the app canvas (index.css tokens: --paper / --night-950). */
+      html { background-color: #F7F3EC; }
+      html.dark { background-color: #17120F; }
+      body { font-family: 'Readex Pro', 'Tajawal', sans-serif; }
     </style>
     <script>
       (function() {

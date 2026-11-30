@@ -52,7 +52,7 @@ const CustomAlert: React.FC<CustomAlertProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[999] flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
+    <div className="modal-backdrop fixed inset-0 z-[999] flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
       <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] w-full max-w-sm shadow-2xl overflow-hidden animate-scale-in border border-white/20">
         <div className="p-8 flex flex-col items-center text-center">
           <div className="mb-6 animate-bounce-subtle">

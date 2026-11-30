@@ -60,7 +60,7 @@ export const ReorderPensModal: React.FC<ReorderPensModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
+    <div className="modal-backdrop fixed inset-0 z-[1000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
       {/* Backdrop */}
       <div className="absolute inset-0 bg-brand-900/30 backdrop-blur-md" onClick={onClose} />
       
