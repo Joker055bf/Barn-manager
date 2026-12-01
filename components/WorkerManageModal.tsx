@@ -363,7 +363,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
 
   return (
     <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-      <div className="bg-paper rounded-sheet w-full max-w-lg max-h-[90vh] shadow-2xl overflow-hidden animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800 flex flex-col">
+      <div className="bg-paper rounded-sheet w-full max-w-lg max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] shadow-2xl overflow-hidden animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800 flex flex-col">
 
         {/* Header */}
         <div className="home-hero px-5 py-4 text-white shrink-0">

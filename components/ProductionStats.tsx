@@ -246,7 +246,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
 
     return (
         <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-            <div className="bg-paper rounded-sheet w-full max-w-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col dark:bg-slate-900">
+            <div className="bg-paper rounded-sheet w-full max-w-3xl shadow-2xl overflow-hidden max-h-[85vh] supports-[height:100dvh]:max-h-[85dvh] flex flex-col dark:bg-slate-900">
 
                 {/* Header - Compact */}
                 <div className="home-hero flex justify-between items-center px-4 py-3.5 text-white flex-shrink-0" dir={isEnglish ? 'ltr' : 'rtl'}>

@@ -435,7 +435,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
     const workers = users.filter(u => u.role === 'worker');
     return (
       <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-        <div className="bg-paper w-full max-w-md h-[70vh] rounded-card shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
+        <div className="bg-paper w-full max-w-md h-[70vh] supports-[height:100dvh]:h-[70dvh] rounded-card shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
           <div className="home-hero px-5 py-4 text-white flex justify-between items-center shrink-0">
             <h3 className="font-bold text-lg text-white flex items-center gap-2">
               <MessageCircle className="text-orange-200" size={20} />
@@ -490,7 +490,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
 
   return (
     <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-      <div className="bg-paper w-full max-w-md h-[80vh] rounded-card shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
+      <div className="bg-paper w-full max-w-md h-[80vh] supports-[height:100dvh]:h-[80dvh] rounded-card shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
 
         {/* Header */}
         <div className="p-4 border-b border-gray-100 bg-white dark:bg-slate-900 flex justify-between items-center shrink-0 shadow-sm z-10">

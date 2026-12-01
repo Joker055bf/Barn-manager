@@ -105,7 +105,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 </div>
 
                 {/* Options List */}
-                <div className="p-3 max-h-[65vh] overflow-y-auto custom-scrollbar space-y-1.5">
+                <div className="p-3 max-h-[65vh] supports-[height:100dvh]:max-h-[65dvh] overflow-y-auto custom-scrollbar space-y-1.5">
                     {options.map((option) => {
                         const isSelected = option.value === value;
                         return (

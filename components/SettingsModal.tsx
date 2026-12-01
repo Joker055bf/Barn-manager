@@ -237,7 +237,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             />
 
             {/* Modal Content */}
-            <div className="bg-paper rounded-sheet w-full max-w-sm shadow-2xl scale-100 relative overflow-hidden dark:bg-slate-900 dark:border dark:border-slate-800 max-h-[90vh] flex flex-col animate-scale-in">
+            <div className="bg-paper rounded-sheet w-full max-w-sm shadow-2xl scale-100 relative overflow-hidden dark:bg-slate-900 dark:border dark:border-slate-800 max-h-[90vh] supports-[height:100dvh]:max-h-[90dvh] flex flex-col animate-scale-in">
 
                 {/* Header */}
                 <div className="home-hero px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">

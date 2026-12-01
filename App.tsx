@@ -2518,7 +2518,7 @@ function App() {
       {/* Global Header - Simplified/Restored */}
       {/* Hide Header on Dashboard AND Root Pens View (My Barns List) */}
       {activeTab !== 'dashboard' && !(activeTab === 'pens' && !selectedGroupId) && !(activeTab === 'pens' && selectedGroupId && barnTab !== 'pens') && (
-        <div className="bg-paper/80 backdrop-blur-xl p-4 shadow-sm border-b border-paper-edge/60 sticky top-0 z-30 mb-0 animate-fade-in-down dark:bg-slate-950/80 dark:border-slate-800">
+        <div className="bg-paper/80 backdrop-blur-xl p-4 shadow-sm border-b border-paper-edge/60 sticky top-safe z-30 mb-0 animate-fade-in-down dark:bg-slate-950/80 dark:border-slate-800">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               {activeTab === 'pens' && selectedGroupId ? (
@@ -2773,7 +2773,7 @@ function App() {
 
                 {/* Square FAB for Add Barn - Restricted to Owners/Permission */}
                 {can('canAddBarns') && (
-                  <div className="fixed bottom-6 end-5 md:end-12 z-[100] pointer-events-none">
+                  <div className="fixed bottom-safe-6 end-5 md:end-12 z-[100] pointer-events-none">
                     <button
                       onClick={openAddBarnModal}
                       className="pointer-events-auto h-14 ps-5 pe-6 gap-2 bg-brand-600 text-white rounded-2xl shadow-brand flex items-center justify-center font-bold hover:bg-brand-700 transition-all dark:bg-orange-500 dark:text-slate-950"
@@ -3271,7 +3271,7 @@ function App() {
                                   <h3 className="text-xs font-black text-brand-900 dark:text-gray-100 text-start uppercase tracking-[0.2em]">{t.typeStats}</h3>
                                   <button
                                     onClick={() => setIsTypeAgeStatsOpen(true)}
-                                    className="text-[11px] font-black text-brand-700 dark:text-orange-300 hover:text-orange-800 select-none bg-orange-50 dark:bg-orange-950/20 px-2.5 py-1 rounded-xl border border-orange-100/50 dark:border-orange-900/20 cursor-pointer transition-colors active:scale-95"
+                                    className="text-xs font-semibold text-brand-700 dark:text-orange-300 select-none bg-brand-50 dark:bg-orange-400/10 px-3 min-h-[36px] rounded-xl cursor-pointer transition-colors"
                                   >
                                     {tr("عرض تفاصيل الأعمار")}
                                   </button>
@@ -3317,7 +3317,7 @@ function App() {
                                 <div className="mt-8 px-4 md:px-8 animate-fade-in">
                                   <div className="bg-white/95 rounded-card p-5 shadow-sm border border-gray-100 dark:bg-slate-900 dark:border-slate-800 backdrop-blur-md">
                                     <div className="flex justify-between items-center mb-6">
-                                      <button onClick={() => setIsRecentsOpen(true)} className="text-xs font-bold text-gray-400 hover:text-brand-500 flex items-center gap-1 bg-gray-50 px-2 py-1.5 rounded-lg transition dark:bg-slate-800">
+                                      <button onClick={() => setIsRecentsOpen(true)} className="text-xs font-semibold text-gray-500 hover:text-brand-600 flex items-center gap-1 bg-gray-50 px-3 min-h-[36px] rounded-xl transition dark:bg-slate-800 dark:text-gray-300">
                                         {tr("سجل كامل")} <ChevronLeft size={10} className="rotate-180" />
                                       </button>
 
@@ -3388,7 +3388,7 @@ function App() {
                                                    </span>
                                                    <button
                                                      onClick={() => setExpandedActivityId(isExpanded ? null : log.id)}
-                                                     className="text-[11px] font-black text-orange-600 hover:text-orange-800 transition-colors mt-1 cursor-pointer hover:underline bg-transparent border-0 p-0"
+                                                     className="text-xs font-semibold text-brand-600 dark:text-orange-400 transition-colors cursor-pointer hover:underline bg-transparent border-0 py-2 -my-1"
                                                    >
                                                      {isExpanded ? tr("إخفاء التفاصيل") : tr("عرض التفاصيل")}
                                                    </button>
@@ -3443,7 +3443,7 @@ function App() {
                 {barnTab === 'expenses' && can('canViewFinance') && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4 animate-fade-in"><FinanceManager penId={selectedGroupId!} expenses={expenses} sales={sales} animals={displayedSheep} animalType={selectedGroup?.animalType} onSaveExpense={handleSaveExpense} onSaveSale={handleSaveSale} onDeleteExpense={handleDeleteExpense} onDeleteSale={handleDeleteSale} canAdd={can('canAddExpenses')} canDelete={can('canDeleteExpenses')} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
 
                 {/* Barn Secondary Navigation */}
-                <div className="fixed bottom-6 end-0 start-0 z-50 flex justify-center pointer-events-none">
+                <div className="fixed bottom-safe-6 end-0 start-0 z-50 flex justify-center pointer-events-none">
                    <div className="bg-white/85 backdrop-blur-xl border border-white/60 rounded-3xl shadow-2xl w-[90%] max-w-lg pointer-events-auto flex items-center justify-between px-2 py-2 animate-slide-up dark:bg-slate-900/85 dark:border-slate-800">
                      {can('canViewFinance') && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Wallet size={24} /><span className="text-xs font-bold">{t.financials}</span></button>}
                      <button onClick={() => setBarnTab('vaccines')} className={`nav-tab ${barnTab === 'vaccines' ? 'is-active' : ''}`}><ShieldCheck size={24} /><span className="text-xs font-bold">{t.vaccination}</span></button>
@@ -3577,7 +3577,7 @@ function App() {
       {/* Dashboard Summary Modal - Restored and Restricted */}
       {isDashboardOpen && (
         <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-          <div className="bg-paper w-full max-w-sm h-[85vh] rounded-sheet shadow-2xl overflow-hidden flex flex-col relative border border-paper-edge animate-scale-in dark:bg-slate-950 dark:border-slate-800">
+          <div className="bg-paper w-full max-w-sm h-[85vh] supports-[height:100dvh]:h-[85dvh] rounded-sheet shadow-2xl overflow-hidden flex flex-col relative border border-paper-edge animate-scale-in dark:bg-slate-950 dark:border-slate-800">
             {/* Header */}
             <div className="home-hero px-5 py-4 mb-5 flex justify-between items-center text-white no-print">
               <button
@@ -3713,7 +3713,7 @@ function App() {
                               </span>
                               <button
                                 onClick={() => setExpandedActivityId(isExpanded ? null : log.id)}
-                                className="text-[11px] font-black text-orange-600 hover:text-orange-800 transition-colors mt-1 cursor-pointer hover:underline bg-transparent border-0 p-0"
+                                className="text-xs font-semibold text-brand-600 dark:text-orange-400 transition-colors cursor-pointer hover:underline bg-transparent border-0 py-2 -my-1"
                               >
                                 {isExpanded ? tr("إخفاء التفاصيل") : tr("عرض التفاصيل")}
                               </button>
@@ -3745,7 +3745,7 @@ function App() {
       {/* Recent Events Full Modal */}
       {isRecentsOpen && (
         <div className="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-paper w-full max-w-lg h-[80vh] rounded-card shadow-2xl overflow-hidden flex flex-col">
+          <div className="bg-paper w-full max-w-lg h-[80vh] supports-[height:100dvh]:h-[80dvh] rounded-card shadow-2xl overflow-hidden flex flex-col">
             <div className="p-5 border-b border-gray-100 bg-white dark:bg-slate-900 dark:border-slate-800">
               <div className="home-hero -mx-5 -mt-5 mb-4 px-5 py-4 flex justify-between items-center text-white">
                 <h3 className="font-bold text-lg text-white flex items-center gap-2">
@@ -4460,7 +4460,7 @@ function App() {
       {/* Worker Activity Log Modal */}
       {isWorkerActivityOpen && isOwner && (
         <div className="modal-backdrop fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-          <div className="bg-paper w-full max-w-xl h-[85vh] rounded-sheet shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
+          <div className="bg-paper w-full max-w-xl h-[85vh] supports-[height:100dvh]:h-[85dvh] rounded-sheet shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
             <div className="p-5 border-b border-gray-100 bg-white dark:bg-slate-900 dark:border-slate-800 shrink-0">
               <div className="home-hero -mx-5 -mt-5 mb-4 px-5 py-4 flex justify-between items-center text-white">
                 <h3 className="font-bold text-lg text-white flex items-center gap-2">
