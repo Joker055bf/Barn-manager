@@ -246,33 +246,33 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
 
     return (
         <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-            <div className="bg-white rounded-2xl w-full max-w-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col dark:bg-slate-900 dark:border dark:border-slate-800">
+            <div className="bg-paper rounded-sheet w-full max-w-3xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col dark:bg-slate-900">
 
                 {/* Header - Compact */}
-                <div className="flex justify-between items-center px-4 py-3 border-b border-gray-100 bg-paper flex-shrink-0 dark:bg-slate-950 dark:border-slate-800" dir={isEnglish ? 'ltr' : 'rtl'}>
+                <div className="home-hero flex justify-between items-center px-4 py-3.5 text-white flex-shrink-0" dir={isEnglish ? 'ltr' : 'rtl'}>
                     <div className="flex items-center gap-2">
                         {(selectedType || selectedMotherForDetails || selectedAgeClassBreakdown) && (
                             <button
                                 onClick={handleBack}
-                                className="flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-gray-500 rounded-lg text-[11px] font-black transition-all dark:bg-slate-800 dark:text-gray-300 shadow-sm border border-gray-200/50 dark:border-slate-700 shrink-0 me-1.5"
+                                className="flex items-center gap-1 px-2.5 h-8 bg-white/10 hover:bg-white/20 text-white rounded-lg text-xs font-semibold transition-all shrink-0 me-1.5"
                                 title={tr("رجوع")}
                             >
                                 <ArrowRight size={10} className="stroke-[3]" />
                                 <span>{tr("رجوع")}</span>
                             </button>
                         )}
-                        <h2 className="text-sm font-black text-gray-800 flex items-center gap-1.5 dark:text-gray-100">
-                            <Activity className="text-emerald-600" size={16} />
+                        <h2 className="text-base font-bold text-white flex items-center gap-1.5 min-w-0 truncate">
+                            <Activity className="text-orange-200" size={18} />
                             <span>{tr("سجل الإنتاج والإحصائيات")}</span>
-                            {selectedType && <span className="text-[11px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded-lg dark:bg-emerald-950/20 dark:text-emerald-400 font-black">({selectedType})</span>}
+                            {selectedType && <span className="text-xs bg-white/15 text-white px-2 py-0.5 rounded-lg font-semibold">{selectedType}</span>}
                         </h2>
                     </div>
-                    <button onClick={onClose} className="text-gray-400 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-full transition dark:hover:bg-red-900/20">
-                        <X size={16} />
+                    <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
+                        <X size={18} />
                     </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto px-5 py-6 space-y-6 custom-scrollbar relative bg-paper/30">
+                <div className="flex-1 overflow-y-auto px-4 py-5 space-y-5 custom-scrollbar relative">
 
                     {/* VIEW 1: Overview - Type Selection */}
                     {!selectedType && (
@@ -285,10 +285,10 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                     <button
                                         key={type}
                                         onClick={() => setSelectedType(type)}
-                                        className="bg-white border border-gray-100 p-3 rounded-xl shadow-sm hover:shadow-md hover:border-emerald-200 hover:bg-brand-700/20 transition flex flex-col items-center justify-center group h-24"
+                                        className="bg-white border border-gray-100 p-3 rounded-2xl shadow-sm hover:shadow-md hover:border-brand-300 transition flex flex-col items-center justify-center group h-24 dark:bg-slate-800 dark:border-slate-700"
                                     >
-                                        <span className="text-gray-600 font-bold text-sm mb-0.5 group-hover:text-emerald-700">{type}</span>
-                                        <div className="text-xl font-black text-gray-800">{count}</div>
+                                        <span className="text-gray-600 font-semibold text-sm mb-0.5 group-hover:text-brand-700 dark:text-gray-300">{type}</span>
+                                        <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">{count}</div>
                                         <span className="text-[11px] text-gray-400 mt-0.5">{tr("رأس")}</span>
                                     </button>
                                 ))}
@@ -433,19 +433,19 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                                                     const status = mother.reproductionStatus;
                                                                     if (!status || status === 'empty') {
                                                                         return (
-                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[10px] font-black bg-amber-500 text-white shadow-sm whitespace-nowrap">
+                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 whitespace-nowrap">
                                                                                 {tr("غير مضرع")}
                                                                             </span>
                                                                         );
                                                                     } else if (status === 'pregnant') {
                                                                         return (
-                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[10px] font-black bg-rose-500 text-white shadow-sm animate-pulse whitespace-nowrap">
+                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300 whitespace-nowrap">
                                                                                 {tr("مضرع")}
                                                                             </span>
                                                                         );
                                                                     } else if (status === 'mother') {
                                                                         return (
-                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[10px] font-black bg-pink-500 text-white shadow-sm whitespace-nowrap">
+                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[11px] font-semibold bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300 whitespace-nowrap">
                                                                                 {tr("ام مرضعه")}
                                                                             </span>
                                                                         );
@@ -607,7 +607,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
 
                 </div>
             </div>
-            
+
             {/* Comprehensive Animal Registry Profile Modal */}
             {viewingRegistryAnimal && (
               <AnimalRegistryProfile

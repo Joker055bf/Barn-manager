@@ -92,7 +92,7 @@ function App() {
   const isOwner = currentUser?.role === 'owner';
   const ownerId = isOwner ? currentUser?.id : currentUser?.ownerId;
   const { pens, setPens, rawSheep, setRawSheep, feedItems, expenses, sales, deaths, activityLog } = useFarmData(ownerId, farmScopeFor(currentUser));
-  
+
   const can = (permission: keyof WorkerPermissions, specificPenId?: string | null) => {
     if (isOwner) return true;
     if (!currentUser) return false;
@@ -216,10 +216,10 @@ function App() {
         // 1. Add listeners first to guarantee we catch the registration event
         await PushNotifications.addListener('registration', async (token) => {
           console.log('FCM Token الموحد للجهاز:', token.value);
-          
+
           if (currentUser) {
             await saveDeviceToken(currentUser.id, token.value);
-            await updateDoc(doc(db, 'users', currentUser.id), { 
+            await updateDoc(doc(db, 'users', currentUser.id), {
 
               platform: Capacitor.getPlatform(),
               updatedAt: new Date().toISOString()
@@ -284,7 +284,7 @@ function App() {
           showAlert('error', tr("غير مدعوم"), tr("هذا المتصفح أو بيئة التشغيل لا تدعم الإشعارات الفورية. لمستخدمي آيفون يرجى فتح الموقع عبر متصفح Safari وإضافته للشاشة الرئيسية أولاً."));
           return;
         }
-        
+
         const permission = await Notification.requestPermission();
         if (permission !== 'granted') {
           showAlert('warning', tr("الصلاحية مطلوبة"), tr("يرجى منح صلاحية الإشعارات من إعدادات المتصفح أو الهاتف لتشغيل الخدمة."));
@@ -353,8 +353,8 @@ function App() {
     } catch (e: any) {
       console.error('Test notifications failed:', e);
       const errorMsg = e.message || '';
-      const isCredentialError = errorMsg.includes('auth') || 
-                                errorMsg.includes('credential') || 
+      const isCredentialError = errorMsg.includes('auth') ||
+                                errorMsg.includes('credential') ||
                                 errorMsg.includes('subscribe-failed') ||
                                 errorMsg.includes('token-subscribe-failed');
 
@@ -462,18 +462,18 @@ function App() {
   };
 
   const handleRegisterWorker = async (
-    username: string, 
-    password: string, 
-    name: string, 
-    permissions: WorkerPermissions, 
-    accessiblePens: string[], 
-    avatar?: string, 
+    username: string,
+    password: string,
+    name: string,
+    permissions: WorkerPermissions,
+    accessiblePens: string[],
+    avatar?: string,
     permissionsPerBarn?: { [barnId: string]: WorkerPermissions }
   ) => {
     if (!isOwner || !ownerId) {
       throw new Error(tr("يجب تسجيل الدخول بحساب المالك لإضافة عامل."));
     }
-    
+
     try {
       await createWorkerAccount(ownerId, { username, password, name, permissions, accessiblePens, avatar, permissionsPerBarn });
       logActivity('إدارة العمال', `تمت إضافة العامل ${name}`);
@@ -498,17 +498,17 @@ function App() {
   };
 
   const handleUpdateWorkerPermissions = async (
-    userId: string, 
-    permissions: WorkerPermissions, 
-    accessiblePens: string[], 
-    avatar?: string, 
+    userId: string,
+    permissions: WorkerPermissions,
+    accessiblePens: string[],
+    avatar?: string,
     permissionsPerBarn?: { [barnId: string]: WorkerPermissions }
   ) => {
     if (!isOwner) return;
 
     try {
-      await updateDoc(doc(db, 'users', userId), { 
-        permissions, 
+      await updateDoc(doc(db, 'users', userId), {
+        permissions,
         accessiblePens,
         avatar: avatar || '',
         permissionsPerBarn: permissionsPerBarn || {}
@@ -579,17 +579,17 @@ function App() {
   const allSheep = React.useMemo(() => {
     const accessIds = currentUser?.accessiblePens || [];
     if (isOwner) return rawSheep;
-    
+
     return rawSheep.filter(s => {
       if (!s.penId) return false;
       if (accessIds.includes(s.penId)) return true;
-      
+
       // Mortality Check: If it's a virtual mortality pen, link it to the barn
       if (s.penId.startsWith('mortality:')) {
         const barnId = s.penId.split(':')[1]?.trim();
         if (barnId && accessIds.includes(barnId)) return true;
       }
-      
+
       // Walk every ancestor, matching visiblePens: a pen nested deeper than one level under an
       // accessible barn was shown to the worker while its animals were hidden.
       let currentPen = pens.find(p => p.id === s.penId);
@@ -629,9 +629,9 @@ function App() {
 
       // 2. If it has a serialNumber, check if that sheep belongs or belonged to current barn/group
       if (log.serialNumber) {
-        const s = rawSheep.find(sheep => 
-          (String(sheep.serialNumber) === String(log.serialNumber) && sheep.tagColor === (log.tagColor || undefined)) || 
-          String(sheep.serialNumber) === String(log.serialNumber) || 
+        const s = rawSheep.find(sheep =>
+          (String(sheep.serialNumber) === String(log.serialNumber) && sheep.tagColor === (log.tagColor || undefined)) ||
+          String(sheep.serialNumber) === String(log.serialNumber) ||
           sheep.id === log.serialNumber
         );
         if (s) {
@@ -648,7 +648,7 @@ function App() {
           }
         }
       }
-      
+
       // 3. If it's a pen-specific action or log detail contains pen name of current group
       const groupPens = pens.filter(p => p.parentId === barnId || p.id === barnId);
       const hasGroupPenName = groupPens.some(p => log.detail?.includes(p.name) || log.action?.includes(p.name));
@@ -687,7 +687,7 @@ function App() {
   const isAnyFeedLowOrEmpty = React.useMemo(() => {
     return feedItems.some(f => {
       if (f.quantity <= 0) return true;
-      
+
       const isVaried = f.consumptionMethod === 'varied';
       const dailyAvg = f.dailyConsumption || 0;
       let daysLeft: number | null = null;
@@ -698,7 +698,7 @@ function App() {
       } else if (dailyAvg > 0) {
         daysLeft = Math.floor(f.quantity / dailyAvg);
       }
-      
+
       if (daysLeft !== null && daysLeft <= 15) return true;
       if (f.category === 'grain' && f.quantity < 50) return true;
       if (f.category === 'fodder' && f.quantity < 5) return true;
@@ -720,7 +720,7 @@ function App() {
   const [isSectionFilterDropdownOpen, setIsSectionFilterDropdownOpen] = useState(false);
   const [isBarnFilterDropdownOpen, setIsBarnFilterDropdownOpen] = useState(false);
   const [isTypeAgeStatsOpen, setIsTypeAgeStatsOpen] = useState(false);
-  
+
   // Sheep search/filter states for Sheep List View
   const [sheepSearchNumber, setSheepSearchNumber] = useState('');
   const [sheepSearchType, setSheepSearchType] = useState('all');
@@ -1099,7 +1099,7 @@ function App() {
     try {
       await setDoc(doc(db, 'farms', ownerId, 'expenses', expense.id), { ...expense, barnId: expectedBarnId(expense, pens) });
       logActivity('إضافة مصروف', `${expense.title}: ${expense.amount} ريال`);
-    } catch (e: any) { 
+    } catch (e: any) {
       console.error('Expense Save Error:', e);
       showAlert('error', tr("فشل الحفظ"), tr("حدث خطأ أثناء حفظ المصروف: ") + (e.message || e));
     }
@@ -1113,7 +1113,7 @@ function App() {
     try {
       await setDoc(doc(db, 'farms', ownerId, 'sales', sale.id), { ...sale, barnId: expectedBarnId(sale, pens) });
       logActivity('إضافة مبيعات', `${sale.title}: ${sale.amount} ريال`);
-    } catch (e: any) { 
+    } catch (e: any) {
       console.error('Sale Save Error:', e);
       showAlert('error', tr("فشل الحفظ"), tr("حدث خطأ أثناء حفظ المبيعات: ") + (e.message || e));
     }
@@ -1170,12 +1170,12 @@ function App() {
         // Item Updated (Update Consumption / تحديث الاستهلاك)
         let changes: string[] = [];
         let itemName = '';
-        
+
         for (const n of newItems) {
           const original = feedItems.find(f => f.id === n.id);
           if (original) {
             const itemChanges: string[] = [];
-            
+
             if (original.name !== n.name) {
               itemChanges.push(`تعديل الاسم من (${original.name}) إلى (${n.name})`);
             }
@@ -1198,7 +1198,7 @@ function App() {
             if (original.dailyConsumption !== n.dailyConsumption) {
               itemChanges.push(`تعديل الاستهلاك اليومي الموحد لـ (${n.name}) من (${original.dailyConsumption}) إلى (${n.dailyConsumption})`);
             }
-            
+
             const days = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
             const oldVaried = original.variedDailyConsumption || {};
             const newVaried = n.variedDailyConsumption || {};
@@ -1209,14 +1209,14 @@ function App() {
                 itemChanges.push(`تعديل استهلاك يوم ${dayName} لـ (${n.name}) من (${oldVal}) إلى (${newVal})`);
               }
             });
-            
+
             if (itemChanges.length > 0) {
               changes.push(...itemChanges);
               itemName = n.name;
             }
           }
         }
-        
+
         if (changes.length > 0) {
           logActivity('تحديث الاستهلاك', `تم تحديث استهلاك ${itemName}: ${changes.join(' | ')}`);
         }
@@ -1241,7 +1241,7 @@ function App() {
       showAlert('error', tr("خطأ في النظام"), tr("خطأ فني: لم يتم العثور على هوية المشروع (ownerId). يرجى تسجيل الخروج والدخول مرة أخرى ضروري جداً."));
       return;
     }
-    
+
     let penToSave: any;
     if (!editingPen) {
       let isMainPen = false;
@@ -1267,15 +1267,15 @@ function App() {
 
     try {
       await setDoc(doc(db, 'farms', ownerId, 'pens', pen.id), cleanPen);
-      
+
       if (pen.ownerName) {
         await updateDoc(doc(db, 'users', ownerId), { name: pen.ownerName });
       }
-      
+
       logActivity(editingPen ? 'تعديل قسم/حظيرة' : 'إضافة قسم/حظيرة', `تمت معالجة ${pen.name}`);
       setIsModalOpen(false);
       // alert('تم الحفظ بنجاح في السحابة!');
-    } catch (e: any) { 
+    } catch (e: any) {
       console.error('Firebase Error:', e);
       showAlert('error', tr("فشل الحفظ"), tr("عذراً، فشل الحفظ في السحابة. \nالسبب: {0}", e.message || e));
     }
@@ -1404,7 +1404,7 @@ function App() {
   const handleSaveSheep = async (sheepData: Sheep | Sheep[], expense?: { amount: number, date: string }) => {
     if (!ownerId) return;
     const sheepList = Array.isArray(sheepData) ? sheepData : [sheepData];
-    
+
     try {
       for (const s of sheepList) {
         // Sanitize to remove any 'undefined' which Firestore hates
@@ -1416,11 +1416,11 @@ function App() {
         }));
         await setDoc(doc(db, 'farms', ownerId, 'sheep', s.id), cleanSheep);
       }
-      
+
       if (editingSheep && !Array.isArray(sheepData)) {
         const changes: string[] = [];
         const newSheep = sheepData as Sheep;
-        
+
         if (editingSheep.serialNumber !== newSheep.serialNumber) {
           changes.push(`تعديل الرقم من (#${editingSheep.serialNumber}) إلى (#${newSheep.serialNumber})`);
         }
@@ -1463,7 +1463,7 @@ function App() {
         if ((editingSheep.notes || '') !== (newSheep.notes || '')) {
           changes.push('تعديل الملاحظات');
         }
-        
+
         const detailsText = changes.length > 0 ? `تم تعديل #${newSheep.serialNumber} (${changes.join(' | ')})` : `تم تعديل بيانات #${newSheep.serialNumber}`;
         logActivity('تعديل حيوان', detailsText, newSheep.serialNumber, newSheep.tagColor, changes);
       } else {
@@ -1474,7 +1474,7 @@ function App() {
           logActivity('إضافة حيوان', `تمت إضافة ${sheepList.length} رأس`);
         }
       }
-    } catch (e: any) { 
+    } catch (e: any) {
       console.error('Sheep Save Error:', e);
       showAlert('error', tr("فشل الحفظ"), tr("خطأ في حفظ الحيوانات: {0}", e.message || e));
     }
@@ -1647,7 +1647,7 @@ function App() {
         const sourceName = sourcePen?.name || 'قسم غير معروف';
         const isExcl = targetPenId.includes('mortality') || pens.find(p => p.id === targetPenId)?.isExclusion;
         const targetPenName = pens.find(p => p.id === targetPenId)?.name || (targetPenId.includes('mortality') ? 'المستبعدة' : 'قسم جديد');
-        
+
         const moveEntry = {
           fromPenId: selectedSheepForAction.penId,
           toPenId: targetPenId,
@@ -1748,7 +1748,7 @@ function App() {
         });
       }
     } catch (e) { console.error(e); }
-    
+
     setIsMedicalModalOpen(false);
   };
 
@@ -1885,7 +1885,7 @@ function App() {
           }
 
           // Update localized state if needed (optional since Firebase listener will handle it)
-          const countsByPen = isBatch 
+          const countsByPen = isBatch
             ? (sheepToSell as Sheep[]).reduce((acc: any, s: any) => { acc[s.penId] = (acc[s.penId] || 0) + 1; return acc; }, {})
             : { [ (sheepToSell as Sheep).penId ]: 1 };
 
@@ -2212,10 +2212,10 @@ function App() {
   const visiblePens = pens.filter(p => {
     if (isOwner) return true;
     if (!currentUser?.accessiblePens || currentUser.accessiblePens.length === 0) return false;
-    
+
     // Worker can see a pen if it's in their accessiblePens list OR if its parent is in the list
     if (currentUser.accessiblePens.includes(p.id)) return true;
-    
+
     let currentPen: Pen | undefined = p;
     while (currentPen?.parentId) {
         if (currentUser.accessiblePens.includes(currentPen.parentId)) return true;
@@ -2341,7 +2341,7 @@ function App() {
     const penSheep = allSheep.filter(s => s.penId === pen.id);
     const maleCount = penSheep.filter(s => s.gender === 'male').length;
     const femaleCount = penSheep.filter(s => s.gender === 'female').length;
-    
+
     // Chart Configuration
     const radius = 35;
     const strokeWidth = 10;
@@ -2483,25 +2483,25 @@ function App() {
       />
     );
   }
-  
+
   return (
     <div className="min-h-screen flex flex-col font-sans text-gray-800 bg-paper transition-colors duration-300 dark:bg-slate-950 dark:text-gray-100" dir={appLanguage === 'ar' ? 'rtl' : 'ltr'}>
       {/* Persistent Logout & Settings Buttons */}
       {activeTab === 'dashboard' && (
         <div className="fixed top-6 end-6 start-6 z-[100] pointer-events-none flex justify-between items-center" dir={isEnglish ? 'ltr' : 'rtl'}>
           <div className="flex items-center gap-2 pointer-events-auto">
-            <button 
-              onClick={handleLogout} 
+            <button
+              onClick={handleLogout}
               className="text-gray-400 hover:text-red-500 transition-all duration-300 bg-white p-3.5 rounded-2xl shadow-lg border border-white/20 hover:shadow-xl active:scale-90 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-300"
               title={t.logout}
             >
               <LogOut size={22} strokeWidth={2.5} className="rotate-180" />
             </button>
           </div>
-          
+
           <div className="flex items-center gap-2 pointer-events-auto">
-            <button 
-              onClick={() => setIsSettingsOpen(true)} 
+            <button
+              onClick={() => setIsSettingsOpen(true)}
               className="text-gray-400 hover:text-brand-500 transition-all duration-300 bg-white p-3.5 rounded-2xl shadow-lg border border-white/20 hover:shadow-xl active:scale-90 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-300"
               title={t.settings}
             >
@@ -2566,7 +2566,7 @@ function App() {
                     <>
                       {/* Edit Section Button */}
                       {can('canEditPens') && (
-                        <button 
+                        <button
                           onClick={() => { setEditingPen(selectedPen); setIsAddingGroup(false); setIsModalOpen(true); }}
                           className="flex items-center gap-1.5 px-3 h-9 bg-white text-gray-700 rounded-xl text-sm font-semibold border border-gray-200 hover:border-brand-500 hover:text-brand-600 transition dark:bg-slate-900 dark:border-slate-700 dark:text-gray-200 whitespace-nowrap"
                           title={tr("تعديل القسم")}
@@ -2576,7 +2576,7 @@ function App() {
                       )}
                       {/* Delete Section Button */}
                       {can('canDeletePens', selectedPen.id) && (
-                        <button 
+                        <button
                           onClick={() => handleDeletePen(selectedPen.id, false)}
                           className="flex items-center justify-center w-9 h-9 bg-white text-red-500 rounded-xl border border-gray-200 hover:bg-red-50 hover:border-red-200 transition dark:bg-slate-900 dark:border-slate-700 dark:hover:bg-red-950/30"
                           title={tr("حذف القسم")}
@@ -2589,8 +2589,8 @@ function App() {
                   {can('canAddPens') && !selectedPenId && <button onClick={openAddSectionModal} className="flex items-center gap-1 px-3 h-9 bg-white text-brand-700 rounded-xl text-sm font-semibold border border-gray-200 hover:border-brand-500 transition dark:bg-slate-900 dark:border-slate-700 dark:text-orange-300 whitespace-nowrap"><Plus size={15} strokeWidth={2.5} /> {tr("قسم")}</button>}
                   {can('canAddAnimals') && !selectedPenId && <button onClick={() => openNewSheepModal(undefined)} className="flex items-center gap-1 px-3 h-9 bg-brand-600 text-white rounded-xl text-sm font-semibold shadow-brand hover:bg-brand-700 transition dark:bg-orange-500 dark:text-slate-950 whitespace-nowrap"><Plus size={15} strokeWidth={2.5} /> {t.head}</button>}
                   {!selectedPenId && (
-                    <button 
-                      onClick={() => setIsChatOpen(true)} 
+                    <button
+                      onClick={() => setIsChatOpen(true)}
                       className="relative flex items-center justify-center w-9 h-9 bg-white text-gray-600 rounded-xl border border-gray-200 hover:border-brand-500 hover:text-brand-600 transition dark:bg-slate-900 dark:border-slate-700 dark:text-gray-300"
                       title={tr("رسايل")}
                     >
@@ -2754,11 +2754,11 @@ function App() {
                          return (
                            <div key={pen.id} className="hover-glow transition-all">
                               <SwipeableBarnCard onEdit={() => openEditModal(pen)} canEdit={can('canEditBarns')} canDelete={can('canDeleteBarns')}
-                               name={pen.name} 
+                               name={pen.name}
                                sectionsCount={sectionsCount}
                                headCount={barnHeadCount(pen.id)}
-                               onClick={() => enterGroup(pen.id)} 
-                               onDelete={() => handleDeletePen(pen.id, true)} 
+                               onClick={() => enterGroup(pen.id)}
+                               onDelete={() => handleDeletePen(pen.id, true)}
                              />
                            </div>
                          );
@@ -2770,8 +2770,8 @@ function App() {
                 {/* Square FAB for Add Barn - Restricted to Owners/Permission */}
                 {can('canAddBarns') && (
                   <div className="fixed bottom-6 end-5 md:end-12 z-[100] pointer-events-none">
-                    <button 
-                      onClick={openAddBarnModal} 
+                    <button
+                      onClick={openAddBarnModal}
                       className="pointer-events-auto h-14 ps-5 pe-6 gap-2 bg-brand-600 text-white rounded-2xl shadow-brand flex items-center justify-center font-bold hover:bg-brand-700 transition-all dark:bg-orange-500 dark:text-slate-950"
                       title={t.addBarn}
                     >
@@ -2896,7 +2896,7 @@ function App() {
                                     { value: '#F59E0B', label: tr("برتقالي"), color: '#F59E0B' },
                                     { value: '#8B5CF6', label: tr("بنفسجي"), color: '#8B5CF6' },
                                     { value: '#6366F1', label: tr("نيلي"), color: '#6366F1' },
-                                    
+
                                   ];
                                   const extraColors = Array.from(new Set(displayedSheep.map(s => s.tagColor).filter(c => c && c !== 'none'))) as string[];
                                   extraColors.forEach(c => {
@@ -3244,17 +3244,17 @@ function App() {
                         });
                         const total = barnAnimals.length;
                         if (total === 0) return null;
-                        
+
                         const typeCounts = barnAnimals.reduce((acc, s) => {
                           const key = s.type; // Removed tagColor from key as requested
                           acc[key] = (acc[key] || 0) + 1;
                           return acc;
                         }, {} as Record<string, number>);
-                        
-                        const chartData = Object.entries(typeCounts).map(([name, value]) => ({ 
-                          name, value, color: barnAnimals.find(s => s.type === name)?.tagColor || '#D7CCC8' 
+
+                        const chartData = Object.entries(typeCounts).map(([name, value]) => ({
+                          name, value, color: barnAnimals.find(s => s.type === name)?.tagColor || '#D7CCC8'
                         }));
-                        
+
                         const radius = 75;
                         const circumference = 2 * Math.PI * radius;
                         let acc = 0;
@@ -3265,14 +3265,14 @@ function App() {
                               <div className="mt-8 space-y-3 px-4 md:px-8">
                                 <div className="flex justify-between items-center mb-1">
                                   <h3 className="text-xs font-black text-brand-900 dark:text-gray-100 text-start uppercase tracking-[0.2em]">{t.typeStats}</h3>
-                                  <button 
+                                  <button
                                     onClick={() => setIsTypeAgeStatsOpen(true)}
                                     className="text-[11px] font-black text-brand-700 dark:text-orange-300 hover:text-orange-800 select-none bg-orange-50 dark:bg-orange-950/20 px-2.5 py-1 rounded-xl border border-orange-100/50 dark:border-orange-900/20 cursor-pointer transition-colors active:scale-95"
                                   >
                                     {tr("عرض تفاصيل الأعمار")}
                                   </button>
                                 </div>
-                                <div 
+                                <div
                                   onDoubleClick={() => setIsTypeAgeStatsOpen(true)}
                                   className="bg-white/90 rounded-[2rem] p-4 shadow-sm border border-gray-100 flex items-center justify-between gap-6 dark:bg-slate-900 dark:border-slate-800 backdrop-blur-md cursor-pointer hover:shadow-md transition-shadow"
                                   title={tr("انقر مزدوجاً لعرض تفاصيل الأعمار")}
@@ -3316,13 +3316,13 @@ function App() {
                                       <button onClick={() => setIsRecentsOpen(true)} className="text-xs font-bold text-gray-400 hover:text-brand-500 flex items-center gap-1 bg-gray-50 px-2 py-1.5 rounded-lg transition dark:bg-slate-800">
                                         {tr("سجل كامل")} <ChevronLeft size={10} className="rotate-180" />
                                       </button>
-                                      
+
                                       <div className="flex items-center gap-2">
                                         <h3 className="font-black text-sm text-gray-800 dark:text-gray-100">{tr("الأحداث الأخيرة")}</h3>
                                         <div className="p-1.5 bg-pink-50 text-pink-700 rounded-lg dark:bg-pink-900/20"><Calendar size={14} /></div>
                                       </div>
                                     </div>
-                                    
+
                                     {(() => {
                                       const barnLogs = getBarnRelevantLogs(selectedGroupId);
                                       if (barnLogs.length === 0) {
@@ -3350,7 +3350,7 @@ function App() {
                                                <div className="flex items-start justify-between gap-4 ps-6">
                                                  {/* Dot marker */}
                                                  <div className={`absolute start-[9px] top-1.5 w-3.5 h-3.5 rounded-full border-4 border-paper dark:border-slate-900 ${dotColor} shadow-sm shrink-0`} />
-                                                 
+
                                                  {/* Right content: Action details */}
                                                  <div className="flex-1 text-start min-w-0 ps-1">
                                                    <h4 className="font-extrabold text-xs text-gray-800 dark:text-gray-100 leading-snug">
@@ -3363,8 +3363,8 @@ function App() {
                                                        if (!tagCol) return null;
                                                        return (
                                                          <span className="flex flex-col items-center justify-center shrink-0 ms-1 me-0.5">
-                                                           <span 
-                                                             className="w-2.5 h-2.5 rounded-full inline-block border border-white dark:border-slate-900 shadow-sm shrink-0" 
+                                                           <span
+                                                             className="w-2.5 h-2.5 rounded-full inline-block border border-white dark:border-slate-900 shadow-sm shrink-0"
                                                              style={{ backgroundColor: tagCol }}
                                                            />
                                                            <span className="text-[10px] text-gray-400 font-black mt-0.5 leading-none">
@@ -3405,8 +3405,8 @@ function App() {
                                                        <div className="flex items-center justify-start gap-1.5">
                                                          <span className="text-gray-400">{tr("لون الشارة:")} </span>
                                                          <span className="inline-flex items-center gap-1.5">
-                                                           <span 
-                                                             className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-900 shadow-sm shrink-0" 
+                                                           <span
+                                                             className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-900 shadow-sm shrink-0"
                                                              style={{ backgroundColor: tagCol }}
                                                            />
                                                            {colorNames[tagCol] || tr("ملون")}
@@ -3575,16 +3575,16 @@ function App() {
         <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
           <div className="bg-paper w-full max-w-sm h-[85vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative border border-paper-edge animate-scale-in dark:bg-slate-950 dark:border-slate-800">
             {/* Header */}
-            <div className="p-6 pb-4 flex justify-between items-center bg-transparent no-print">
-              <button 
-                onClick={() => setIsDashboardOpen(false)} 
-                className="p-2.5 bg-white text-gray-400 rounded-full shadow-sm hover:bg-red-50 hover:text-red-500 transition dark:bg-slate-900 dark:border dark:border-slate-800"
+            <div className="home-hero px-5 py-4 mb-5 flex justify-between items-center text-white no-print">
+              <button
+                onClick={() => setIsDashboardOpen(false)}
+                className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition"
               >
                 <X size={20} />
               </button>
-              
-              <h2 className="text-2xl font-black text-brand-900 flex items-center gap-3 dark:text-gray-100">
-                <LayoutGrid className="text-orange-600" size={24} />
+
+              <h2 className="text-xl font-bold text-white flex items-center gap-2.5">
+                <LayoutGrid className="text-orange-200" size={22} />
                 {t.farmSummary}
               </h2>
             </div>
@@ -3593,16 +3593,16 @@ function App() {
               {/* Grid Menu */}
               <div className="grid grid-cols-2 gap-4">
                 {[
-                  { id: 'feed', label: tr("إدارة الأعلاف"), icon: Wheat, color: 'text-orange-600 bg-orange-50', allowed: can('canViewReports'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('feed'); setIsReportsModalOpen(true); } },
-                  { id: 'health', label: tr("الحالة الصحية"), icon: Activity, color: 'text-blue-600 bg-blue-50', allowed: can('canViewReports'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('health'); setIsReportsModalOpen(true); } },
-                  { id: 'sales', label: tr("المبيعات"), icon: Banknote, color: 'text-[#00E676] bg-emerald-50', allowed: can('canViewFinance'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('sales'); setIsReportsModalOpen(true); } },
-                  { id: 'finance', label: tr("المصاريف"), icon: Wallet, color: 'text-green-600 bg-green-50', allowed: can('canViewFinance'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('financial'); setIsReportsModalOpen(true); } },
+                  { id: 'feed', label: tr("إدارة الأعلاف"), icon: Wheat, color: 'text-brand-600 bg-brand-50', allowed: can('canViewReports'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('feed'); setIsReportsModalOpen(true); } },
+                  { id: 'health', label: tr("الحالة الصحية"), icon: Activity, color: 'text-brand-600 bg-brand-50', allowed: can('canViewReports'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('health'); setIsReportsModalOpen(true); } },
+                  { id: 'sales', label: tr("المبيعات"), icon: Banknote, color: 'text-brand-600 bg-brand-50', allowed: can('canViewFinance'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('sales'); setIsReportsModalOpen(true); } },
+                  { id: 'finance', label: tr("المصاريف"), icon: Wallet, color: 'text-brand-600 bg-brand-50', allowed: can('canViewFinance'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('financial'); setIsReportsModalOpen(true); } },
                   { id: 'excluded', label: tr("المستبعدة"), icon: Skull, color: 'text-red-600 bg-red-50', allowed: can('canViewDeaths'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsDeathsModalOpen(true); } },
-                  { id: 'production', label: tr("سجل الإنتاج"), icon: BarChart3, color: 'text-purple-600 bg-purple-50', allowed: can('canViewProduction'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsStatsModalOpen(true); } },
+                  { id: 'production', label: tr("سجل الإنتاج"), icon: BarChart3, color: 'text-brand-600 bg-brand-50', allowed: can('canViewProduction'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsStatsModalOpen(true); } },
                   { id: 'workers', label: tr("إدارة العمال"), icon: Users, color: 'text-brand-500 bg-brand-500/10', allowed: isOwner, onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsWorkerManageOpen(true); } },
-                  { id: 'chat', label: tr("المحادثات"), icon: MessageCircle, color: 'text-emerald-600 bg-emerald-50', allowed: true, onClick: () => { setIsDashboardOpen(false); setIsChatOpen(true); } },
+                  { id: 'chat', label: tr("المحادثات"), icon: MessageCircle, color: 'text-brand-600 bg-brand-50', allowed: true, onClick: () => { setIsDashboardOpen(false); setIsChatOpen(true); } },
                 ].filter(item => item.allowed).map(item => (
-                  <button 
+                  <button
                     key={item.id}
                     onClick={item.onClick}
                     className="bg-white p-3 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all dark:bg-slate-900 dark:border-slate-800 h-[5.6rem]"
@@ -3618,22 +3618,22 @@ function App() {
               {/* Recent Worker Activities Card (Timeline Style) - Only for owner */}
               {isOwner && <div className="bg-white border border-gray-100 rounded-[2rem] p-5 shadow-sm space-y-4 dark:bg-slate-900 dark:border-slate-800">
                 <div className="flex items-center justify-between">
-                  <button 
-                    onClick={async () => { 
-                      setIsDashboardOpen(false); 
-                      setReturnToDashboard(true); 
+                  <button
+                    onClick={async () => {
+                      setIsDashboardOpen(false);
+                      setReturnToDashboard(true);
                       if (currentUser) {
                         try {
                           await updateDoc(doc(db, 'users', currentUser.id), { lastSeenEventsTime: Date.now() });
                         } catch (e) { console.error(e); }
                       }
-                      setIsWorkerActivityOpen(true); 
+                      setIsWorkerActivityOpen(true);
                     }}
                     className="px-3 py-1.5 bg-paper-tint hover:bg-paper-edge dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-orange-300 text-brand-500 font-bold text-xs rounded-full transition-colors flex items-center gap-1"
                   >
                     {tr("عرض الكل &lt;")}
                   </button>
-                  
+
                   <div className="flex items-center gap-2">
                     <h3 className="font-black text-sm text-brand-900 dark:text-gray-100">{tr("سجل العمال")}</h3>
                     <History size={16} className="text-brand-500" />
@@ -3675,7 +3675,7 @@ function App() {
                           <div className="flex items-start justify-between gap-4 ps-6">
                             {/* Dot marker */}
                             <div className={`absolute start-[9px] top-1.5 w-3.5 h-3.5 rounded-full border-4 border-paper dark:border-slate-950 ${dotColor} shadow-sm shrink-0`} />
-                            
+
                             {/* Right content: Action details */}
                             <div className="flex-1 text-start min-w-0 ps-1">
                               <h4 className="font-extrabold text-xs text-gray-800 dark:text-gray-100 leading-snug">
@@ -3688,8 +3688,8 @@ function App() {
                                   if (!tagCol) return null;
                                   return (
                                     <span className="flex flex-col items-center justify-center shrink-0 ms-1 me-0.5">
-                                      <span 
-                                        className="w-2.5 h-2.5 rounded-full inline-block border border-white dark:border-slate-900 shadow-sm shrink-0" 
+                                      <span
+                                        className="w-2.5 h-2.5 rounded-full inline-block border border-white dark:border-slate-900 shadow-sm shrink-0"
                                         style={{ backgroundColor: tagCol }}
                                       />
                                       <span className="text-[10px] text-gray-400 font-black mt-0.5 leading-none">
@@ -3742,10 +3742,10 @@ function App() {
       {isRecentsOpen && (
         <div className="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
           <div className="bg-paper w-full max-w-lg h-[80vh] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col">
-            <div className="p-5 border-b border-gray-100 bg-white">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-xl text-gray-800 flex items-center gap-2">
-                  <Calendar className="text-brand-500" />
+            <div className="p-5 border-b border-gray-100 bg-white dark:bg-slate-900 dark:border-slate-800">
+              <div className="home-hero -mx-5 -mt-5 mb-4 px-5 py-4 flex justify-between items-center text-white">
+                <h3 className="font-bold text-lg text-white flex items-center gap-2">
+                  <Calendar className="text-orange-200" size={20} />
                   {tr("سجل الأحداث")}
                 </h3>
                 <button onClick={() => {
@@ -3756,7 +3756,7 @@ function App() {
                   }
                   setCustomDateRange({ start: '', end: '' }); // Reset date filter
                   setExpandedEventId(null);
-                }} className="p-2 bg-gray-50 hover:bg-gray-100 rounded-full text-gray-500">
+                }} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
                   <X size={20} />
                 </button>
               </div>
@@ -3875,7 +3875,7 @@ function App() {
                   let type = 'other';
                   let icon = Calendar;
                   let color = 'text-gray-600 bg-gray-50';
-                  
+
                   if (log.action.includes('إضافة حظيرة') || log.action.includes('حظيرة')) {
                     type = 'other';
                     icon = Warehouse;
@@ -3940,8 +3940,8 @@ function App() {
                         ) : null}
                         {logTagColor && (
                           <span className="inline-flex flex-col items-center gap-0.5 bg-gray-50 dark:bg-slate-800/50 px-1.5 py-0.5 rounded-md border border-gray-100 dark:border-slate-700 shrink-0">
-                            <span 
-                              className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-800 shadow-sm" 
+                            <span
+                              className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-800 shadow-sm"
                               style={{ backgroundColor: logTagColor }}
                             />
                             <span className="text-[10px] text-gray-400 font-black leading-none">{colorNames[logTagColor] || tr("ملون")}</span>
@@ -3968,8 +3968,8 @@ function App() {
                           <div className="flex items-center justify-start gap-1.5">
                             <span className="text-gray-400">{tr("لون الشارة:")} </span>
                             <span className="inline-flex items-center gap-1.5">
-                              <span 
-                                className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-800 shadow-sm shrink-0" 
+                              <span
+                                className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-800 shadow-sm shrink-0"
                                 style={{ backgroundColor: logTagColor }}
                               />
                               {colorNames[logTagColor] || tr("ملون")}
@@ -4009,7 +4009,7 @@ function App() {
                            <div className="text-xs text-gray-500">{event.subtitle}</div>
                          </div>
                        </div>
-                       
+
                        {/* Date Pill */}
                        <div className="bg-gray-50 px-2 py-1.5 rounded-xl flex flex-col items-center shrink-0">
                          <span className="text-[11px] font-bold text-gray-400" dir="ltr">{new Date(event.date).toLocaleDateString('en-GB')}</span>
@@ -4026,7 +4026,7 @@ function App() {
 
                     {/* Toggle Button */}
                     {event.details && (
-                      <button 
+                      <button
                         onClick={() => setExpandedEventId(expandedEventId === event.id ? null : event.id)}
                         className="mt-3 self-start text-xs font-bold text-orange-500 hover:text-orange-600 transition"
                       >
@@ -4120,16 +4120,16 @@ function App() {
       )}
       <PenModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onSave={handleSavePen} initialData={editingPen} isGroupMode={isAddingGroup} />
       <ReorderPensModal isOpen={isReorderPensOpen} onClose={() => setIsReorderPensOpen(false)} pens={pens} selectedGroupId={selectedGroupId} onSave={handleReorderPens} />
-      <SheepModal 
-        isOpen={isSheepModalOpen} 
-        onClose={() => setIsSheepModalOpen(false)} 
-        onSave={handleSaveSheep} 
-        initialData={editingSheep} 
-        penId={selectedPenId || (selectedGroupId ? pens.find(p => p.parentId === selectedGroupId && p.isMain)?.id : '') || ''} 
-        animalType={selectedGroup?.animalType} 
-        existingSheep={allSheep} 
-        pens={pens} 
-        currentGroupId={selectedGroupId} 
+      <SheepModal
+        isOpen={isSheepModalOpen}
+        onClose={() => setIsSheepModalOpen(false)}
+        onSave={handleSaveSheep}
+        initialData={editingSheep}
+        penId={selectedPenId || (selectedGroupId ? pens.find(p => p.parentId === selectedGroupId && p.isMain)?.id : '') || ''}
+        animalType={selectedGroup?.animalType}
+        existingSheep={allSheep}
+        pens={pens}
+        currentGroupId={selectedGroupId}
         language={appLanguage}
         onMarkAsSold={async (sheep, price, buyer, date) => {
           const sale: Sale = {
@@ -4237,7 +4237,7 @@ function App() {
                 <div className="w-16 h-16 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 dark:bg-purple-900/30 dark:text-purple-400">
                   <Baby size={32} />
                 </div>
-                
+
                 {showMiscarriageInput ? (
                   <div className="space-y-4 text-start animate-fade-in">
                     <h3 className="text-xl font-black text-gray-800 mb-2 dark:text-white text-center">{tr("إلغاء الحمل (إجهاض)")}</h3>
@@ -4265,14 +4265,14 @@ function App() {
                               pregnancyDate: null,
                               expectedBirthDate: null
                             });
-                            
-                            setViewingSheep(prev => prev ? { 
-                              ...prev, 
-                              reproductionStatus: 'empty', 
-                              pregnancyDate: undefined, 
+
+                            setViewingSheep(prev => prev ? {
+                              ...prev,
+                              reproductionStatus: 'empty',
+                              pregnancyDate: undefined,
                               expectedBirthDate: undefined
                             } : undefined);
-                            
+
                             await logActivity('إلغاء الحمل (إجهاض)', 'تم إلغاء الحمل للحيوان #' + sheep.serialNumber + ' - السبب: ' + miscarriageReason, sheep.serialNumber, sheep.tagColor);
                             closeReproductionConfirmModal();
                             showAlert('success', tr("تم إلغاء الحمل"), tr("تم إلغاء الحمل وتسجيل السبب بنجاح."));
@@ -4297,11 +4297,11 @@ function App() {
                   <>
                     <h3 className="text-xl font-black text-gray-800 mb-2 dark:text-white">{tr("تأكيد حالة الإنجاب")}</h3>
                     <p className="text-sm font-bold text-gray-500 mb-6 dark:text-gray-400 leading-relaxed">
-                      {reproductionConfirmState.currentStatus === 'empty' ? tr("سيتم تغيير الحالة إلى (مضرع) لمدة 5 أشهر تقريباً.") : 
-                       reproductionConfirmState.currentStatus === 'pregnant' ? tr("سيتم تغيير الحالة إلى (أم) لبدء فترة حضانة الرضيع (3 أشهر).") : 
+                      {reproductionConfirmState.currentStatus === 'empty' ? tr("سيتم تغيير الحالة إلى (مضرع) لمدة 5 أشهر تقريباً.") :
+                       reproductionConfirmState.currentStatus === 'pregnant' ? tr("سيتم تغيير الحالة إلى (أم) لبدء فترة حضانة الرضيع (3 أشهر).") :
                        tr("سيتم إعادة الحيوان إلى حالة (غير مضرع).")}
                     </p>
-                    
+
                     {(reproductionConfirmState.nextStatus === 'pregnant' || reproductionConfirmState.nextStatus === 'mother') && (
                       <div className="mb-5 text-start space-y-1">
                         <label className="block text-xs font-bold text-gray-700 dark:text-gray-300">
@@ -4336,10 +4336,10 @@ function App() {
                               updates.expectedBirthDate = null;
                               updates.weaningDate = new Date().toISOString();
                             }
-                            
+
                             await updateDoc(doc(db, 'farms', ownerId, 'sheep', sheep.id), updates);
                             setViewingSheep(prev => prev ? { ...prev, ...updates } : undefined);
-                            
+
                             if (nextStatus === 'pregnant') {
                               logActivity('تأكيد حمل', `تم تسجيل حالة حمل للحيوان #${sheep.serialNumber}`, sheep.serialNumber, sheep.tagColor);
                             } else if (nextStatus === 'mother') {
@@ -4351,11 +4351,11 @@ function App() {
                             closeReproductionConfirmModal();
                           } catch (e) { console.error(e); }
                         }}
-                        className="w-full py-4 rounded-2xl bg-purple-600 text-white font-black text-sm hover:bg-purple-700 transition shadow-lg"
+                        className="w-full py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-sm hover:bg-brand-700 transition shadow-brand dark:bg-orange-500 dark:text-slate-950"
                       >
                         {tr("تأكيد")} {reproductionConfirmState.nextStatus === 'pregnant' ? tr("الحمل") : reproductionConfirmState.nextStatus === 'mother' ? tr("الولادة") : tr("إنهاء الحضانة")}
                       </button>
-                      
+
                       {reproductionConfirmState.currentStatus === 'pregnant' && (
                         <button
                           onClick={() => setShowMiscarriageInput(true)}
@@ -4364,7 +4364,7 @@ function App() {
                           {tr("إلغاء الحمل (إجهاض / حمل كاذب)")}
                         </button>
                       )}
-                      
+
                       <button
                         onClick={closeReproductionConfirmModal}
                         className="w-full py-4 rounded-2xl bg-gray-100 text-gray-500 font-black text-sm hover:bg-gray-200 transition dark:bg-slate-800 dark:text-gray-400 dark:hover:bg-slate-700"
@@ -4448,10 +4448,10 @@ function App() {
       {isWorkerActivityOpen && isOwner && (
         <div className="modal-backdrop fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
           <div className="bg-paper w-full max-w-xl h-[85vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
-            <div className="p-5 border-b border-gray-100 bg-white dark:bg-slate-900 shrink-0">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="font-bold text-xl text-gray-800 dark:text-white flex items-center gap-2">
-                  <History className="text-brand-900 dark:text-orange-500" />
+            <div className="p-5 border-b border-gray-100 bg-white dark:bg-slate-900 dark:border-slate-800 shrink-0">
+              <div className="home-hero -mx-5 -mt-5 mb-4 px-5 py-4 flex justify-between items-center text-white">
+                <h3 className="font-bold text-lg text-white flex items-center gap-2">
+                  <History className="text-orange-200" size={20} />
                   {tr("سجل العمال")}
                 </h3>
                 <button onClick={() => {
@@ -4461,7 +4461,7 @@ function App() {
                     setReturnToDashboard(false);
                   }
                   setWorkerFilter('all');
-                }} className="p-2 bg-gray-50 hover:bg-red-50 rounded-full text-gray-500 transition-colors">
+                }} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
                   <X size={20} />
                 </button>
               </div>
@@ -4604,14 +4604,14 @@ function App() {
                       const d = new Date(log.timestamp);
                       const dateStr = d.toLocaleDateString('en-GB');
                       const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }).toLowerCase();
-                      
+
                       const sheep = log.serialNumber
                         ? (allSheep.find(s => s.serialNumber === log.serialNumber && s.tagColor === (log.tagColor || undefined))
                            || allSheep.find(s => s.serialNumber === log.serialNumber)
                            || allSheep.find(s => s.id === log.serialNumber))
                         : null;
                       const logTagColor = log.tagColor || sheep?.tagColor;
-                      
+
                       return (
                         <div key={log.id} className="relative flex items-start w-full">
                           {/* Date and Time Column (Absolute on the right) */}
@@ -4619,18 +4619,18 @@ function App() {
                             <span className="text-[11px] font-bold text-gray-500 leading-tight">{dateStr}</span>
                             <span className="text-[10px] text-gray-400 font-medium leading-tight">{timeStr}</span>
                           </div>
-                          
+
                           {/* Timeline Dot */}
                           <div className={`absolute -start-3 top-4 w-2 h-2 rounded-full ${dotColor} ring-4 ring-white dark:ring-slate-900 z-10`} />
-                          
+
                           {/* Event Card */}
                           <div className="flex-1 bg-gray-50/50 border border-gray-100 rounded-2xl p-4 shadow-sm hover:shadow-md transition dark:bg-slate-800/50 dark:border-slate-700 ms-2 w-full">
                             <div className="flex justify-between items-start gap-2 mb-2">
                               <h4 className="font-bold text-gray-900 text-sm dark:text-gray-100 leading-tight">{tr(log.action)}</h4>
                               {logTagColor && (
                                 <span className="inline-flex flex-col items-center gap-0.5 bg-gray-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md border border-gray-200 dark:border-slate-700 shrink-0">
-                                  <span 
-                                    className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-800 shadow-sm" 
+                                  <span
+                                    className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-800 shadow-sm"
                                     style={{ backgroundColor: logTagColor }}
                                   />
                                   <span className="text-[10px] text-gray-400 font-black leading-none">{colorNames[logTagColor] || tr("ملون")}</span>
@@ -4652,7 +4652,7 @@ function App() {
           </div>
         </div>
       )}
-      <TypeAgeStatsModal 
+      <TypeAgeStatsModal
         isOpen={isTypeAgeStatsOpen}
         onClose={() => setIsTypeAgeStatsOpen(false)}
         sheep={barnSheep}
@@ -4675,11 +4675,11 @@ function App() {
       />
       {isChatOpen && (
       <Suspense fallback={null}>
-      <ChatModal 
-        isOpen={isChatOpen} 
-        onClose={() => setIsChatOpen(false)} 
-        currentUser={currentUser} 
-        users={users} 
+      <ChatModal
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+        currentUser={currentUser}
+        users={users}
       />
       </Suspense>
       )}

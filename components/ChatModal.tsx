@@ -49,7 +49,7 @@ const AudioPlayer = ({ url, isMe, peaks }: { url: string; isMe: boolean; peaks?:
   useEffect(() => {
     const audio = new Audio(url);
     audioRef.current = audio;
-    
+
     const onLoadedMetadata = () => {
       if (audio.duration && isFinite(audio.duration)) {
         setDuration(audio.duration);
@@ -62,7 +62,7 @@ const AudioPlayer = ({ url, isMe, peaks }: { url: string; isMe: boolean; peaks?:
         setProgress((audio.currentTime / audio.duration) * 100);
       }
     };
-    
+
     const onEnded = () => {
       setIsPlaying(false);
       setProgress(0);
@@ -72,11 +72,11 @@ const AudioPlayer = ({ url, isMe, peaks }: { url: string; isMe: boolean; peaks?:
     audio.addEventListener('loadedmetadata', onLoadedMetadata);
     audio.addEventListener('timeupdate', onTimeUpdate);
     audio.addEventListener('ended', onEnded);
-    
+
     if (audio.readyState >= 1) {
       onLoadedMetadata();
     }
-    
+
     return () => {
       audio.pause();
       audio.removeEventListener('loadedmetadata', onLoadedMetadata);
@@ -116,7 +116,7 @@ const AudioPlayer = ({ url, isMe, peaks }: { url: string; isMe: boolean; peaks?:
   return (
     <div className="flex flex-col gap-0.5 w-[140px] select-none" dir={isEnglish ? 'ltr' : 'rtl'}>
       <div className="flex items-center gap-1.5">
-        <button 
+        <button
           onClick={togglePlay}
           className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 hover:scale-105 active:scale-95 transition-all shadow cursor-pointer ${
             isMe ? 'bg-white text-brand-500' : 'bg-brand-500 text-white'
@@ -128,7 +128,7 @@ const AudioPlayer = ({ url, isMe, peaks }: { url: string; isMe: boolean; peaks?:
         <div className="flex-1 flex items-center gap-[2px] h-6 px-1 relative justify-center shrink-0">
           {displayPeaks.map((peakHeight, i) => {
             const isPlayed = i < Math.floor((progress / 100) * displayPeaks.length);
-            
+
             let barColor = 'bg-gray-300 dark:bg-slate-700';
             if (isMe) {
               barColor = isPlayed ? 'bg-white' : 'bg-white/40';
@@ -137,9 +137,9 @@ const AudioPlayer = ({ url, isMe, peaks }: { url: string; isMe: boolean; peaks?:
             }
 
             return (
-              <div 
-                key={i} 
-                className={`w-[2px] rounded-full transition-all duration-150 ${barColor}`} 
+              <div
+                key={i}
+                className={`w-[2px] rounded-full transition-all duration-150 ${barColor}`}
                 style={{ height: `${Math.max(4, peakHeight * 0.8)}px` }}
               />
             );
@@ -162,12 +162,12 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [messages, setMessages] = useState<UserMessage[]>([]);
   const [inputText, setInputText] = useState('');
-  
+
   // Audio recording state
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const [isUploading, setIsUploading] = useState(false);
-  
+
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -177,7 +177,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
   const audioContextRef = useRef<AudioContext | null>(null);
 
   const isOwner = currentUser?.role === 'owner';
-  
+
   // For workers, the chat is directly with their owner
   useEffect(() => {
     if (isOpen && !isOwner && currentUser?.ownerId) {
@@ -198,12 +198,12 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
       const msgs = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as UserMessage));
-      
+
       // Sort ascending in memory by timestamp string
       msgs.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
-      
+
       setMessages(msgs);
-      
+
       // Mark as read
       snapshot.docs.forEach(docSnap => {
         const data = docSnap.data();
@@ -254,10 +254,10 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
 
   const handleSendText = async () => {
     if (!inputText.trim() || !chatId || !selectedUserId) return;
-    
+
     const text = inputText;
     setInputText('');
-    
+
     await addDoc(collection(db, 'chat_messages'), {
       chatId,
       senderId: currentUser.id,
@@ -273,14 +273,14 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
 
   const startRecording = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ 
+      const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true
-        } 
+        }
       });
-      
+
       let options = {};
       let mimeType = 'audio/webm';
       if (MediaRecorder.isTypeSupported('audio/mp4')) {
@@ -363,7 +363,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
     if (mediaRecorderRef.current && isRecording) {
       mediaRecorderRef.current.stop();
       setIsRecording(false);
-      
+
       if (recordingIntervalRef.current) {
         clearInterval(recordingIntervalRef.current);
         recordingIntervalRef.current = null;
@@ -436,16 +436,16 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
     return (
       <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
         <div className="bg-paper w-full max-w-md h-[70vh] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
-          <div className="p-5 border-b border-gray-100 bg-white dark:bg-slate-900 flex justify-between items-center shrink-0">
-            <h3 className="font-extrabold text-lg text-gray-800 dark:text-white flex items-center gap-2">
-              <MessageCircle className="text-brand-900 dark:text-orange-500" />
+          <div className="home-hero px-5 py-4 text-white flex justify-between items-center shrink-0">
+            <h3 className="font-bold text-lg text-white flex items-center gap-2">
+              <MessageCircle className="text-orange-200" size={20} />
               {tr("الرسائل النشطة")}
             </h3>
-            <button onClick={onClose} className="p-2 bg-gray-50 hover:bg-red-50 rounded-full text-gray-500 transition-colors cursor-pointer">
+            <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition cursor-pointer">
               <X size={20} />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto p-4 custom-scrollbar bg-slate-50 dark:bg-slate-900/40">
+          <div className="flex-1 overflow-y-auto p-4 custom-scrollbar bg-paper dark:bg-slate-900/40">
             {workers.length === 0 ? (
               <div className="text-center py-12 text-gray-400 text-xs font-bold">{tr("لا يوجد عمال مضافين حالياً للمراسلة.")}</div>
             ) : (
@@ -457,10 +457,10 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
                     className="w-full flex items-center gap-3 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all dark:bg-slate-900 dark:border-slate-800 text-start cursor-pointer"
                   >
                     {isValidAvatar(worker.avatar) ? (
-                      <img 
-                        src={worker.avatar} 
-                        className="w-11 h-11 rounded-full object-cover shadow border border-white dark:border-slate-800 shrink-0" 
-                        alt={worker.name} 
+                      <img
+                        src={worker.avatar}
+                        className="w-11 h-11 rounded-full object-cover shadow border border-white dark:border-slate-800 shrink-0"
+                        alt={worker.name}
                       />
                     ) : (
                       <div className="w-11 h-11 bg-orange-100 text-brand-500 rounded-full flex items-center justify-center shrink-0">
@@ -491,21 +491,21 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
   return (
     <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
       <div className="bg-paper w-full max-w-md h-[80vh] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
-        
+
         {/* Header */}
         <div className="p-4 border-b border-gray-100 bg-white dark:bg-slate-900 flex justify-between items-center shrink-0 shadow-sm z-10">
           <div className="flex items-center gap-3">
             {isOwner && isValidAvatar(selectedUser?.avatar) ? (
-              <img 
-                src={selectedUser?.avatar} 
-                className="w-9 h-9 rounded-full object-cover shadow border border-white dark:border-slate-800 shrink-0" 
-                alt={selectedUser?.name} 
+              <img
+                src={selectedUser?.avatar}
+                className="w-9 h-9 rounded-full object-cover shadow border border-white dark:border-slate-800 shrink-0"
+                alt={selectedUser?.name}
               />
             ) : !isOwner && isValidAvatar(users.find(u => u.role === 'owner')?.avatar) ? (
-              <img 
-                src={users.find(u => u.role === 'owner')?.avatar} 
-                className="w-9 h-9 rounded-full object-cover shadow border border-white dark:border-slate-800 shrink-0" 
-                alt="Owner" 
+              <img
+                src={users.find(u => u.role === 'owner')?.avatar}
+                className="w-9 h-9 rounded-full object-cover shadow border border-white dark:border-slate-800 shrink-0"
+                alt="Owner"
               />
             ) : (
               <div className="w-9 h-9 bg-orange-100 text-brand-500 rounded-full flex items-center justify-center shrink-0">
@@ -532,8 +532,8 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
                 <div className={`rounded-[1.25rem] p-2.5 shadow-sm ${
                   msg.type === 'audio' ? 'w-[150px] max-w-full' : 'max-w-[80%]'
                 } ${
-                  isMe 
-                    ? 'bg-gradient-to-br from-brand-500 to-brand-700 text-white rounded-ss-sm shadow-premium-sm' 
+                  isMe
+                    ? 'bg-gradient-to-br from-brand-500 to-brand-700 text-white rounded-ss-sm shadow-premium-sm'
                     : 'bg-white border border-gray-200 text-gray-800 rounded-se-sm dark:bg-slate-900 dark:border-slate-800 dark:text-gray-100'
                 }`}>
                   {msg.type === 'text' ? (
@@ -574,7 +574,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <button 
+              <button
                 onClick={startRecording}
                 className="w-11 h-11 bg-gray-50 text-gray-500 hover:bg-gray-100 hover:text-gray-700 rounded-xl transition shrink-0 dark:bg-slate-800 dark:text-gray-400 dark:hover:bg-slate-700 flex items-center justify-center cursor-pointer border border-gray-100 dark:border-slate-800"
               >
@@ -590,7 +590,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
                   className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white h-11"
                 />
               </div>
-              <button 
+              <button
                 onClick={handleSendText}
                 disabled={!inputText.trim()}
                 className="w-11 h-11 bg-brand-500 hover:bg-brand-700 text-white rounded-xl transition shrink-0 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer shadow-md"

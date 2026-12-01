@@ -87,25 +87,25 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
             onClick={() => setIsOpen(false)}
         >
             <div 
-                className="bg-slate-900 text-white rounded-[2rem] w-full max-w-sm shadow-2xl border border-slate-800 overflow-hidden flex flex-col animate-scale-in"
+                className="bg-paper text-gray-900 rounded-sheet w-full max-w-sm shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900 dark:text-gray-100"
                 onClick={(e) => e.stopPropagation()}
             >
                 {/* Modal Header */}
-                <div className="px-6 py-5 border-b border-white/10 flex items-center justify-between">
-                    <h3 className="text-xl font-black text-white text-start">
+                <div className="home-hero px-5 py-4 text-white flex items-center justify-between">
+                    <h3 className="text-lg font-bold text-white text-start">
                         {titleText}
                     </h3>
                     <button
                         type="button"
                         onClick={() => setIsOpen(false)}
-                        className="text-gray-400 hover:text-white p-1 rounded-full hover:bg-white/10 transition-colors"
+                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition-colors"
                     >
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* Options List */}
-                <div className="p-3 max-h-[65vh] overflow-y-auto custom-scrollbar space-y-1">
+                <div className="p-3 max-h-[65vh] overflow-y-auto custom-scrollbar space-y-1.5">
                     {options.map((option) => {
                         const isSelected = option.value === value;
                         return (
@@ -119,23 +119,23 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                                         setIsOpen(false);
                                     }
                                 }}
-                                className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl transition-all cursor-pointer border ${
+                                className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl transition-all cursor-pointer border ${
                                     option.disabled
                                         ? 'opacity-40 cursor-not-allowed border-transparent'
                                         : isSelected
-                                            ? 'bg-white/10 border-white/20 text-white font-black'
-                                            : 'border-transparent text-gray-200 hover:bg-white/5 hover:text-white'
+                                            ? 'bg-brand-50 border-brand-200 text-brand-800 dark:bg-orange-400/10 dark:border-orange-400/30 dark:text-orange-200'
+                                            : 'bg-white border-gray-100 text-gray-800 hover:border-brand-200 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-200'
                                 }`}
                             >
                                 {/* Right Side: Label + optional Color Dot */}
                                 <div className="flex items-center gap-3">
                                     {option.color && (
                                         <span 
-                                            className="w-4 h-4 rounded-full shrink-0 border border-white/30 shadow-sm"
+                                            className="w-4 h-4 rounded-full shrink-0 ring-1 ring-black/10 dark:ring-white/20 shadow-sm"
                                             style={{ backgroundColor: option.color === 'none' ? '#6B7280' : option.color }}
                                         />
                                     )}
-                                    <span className="text-base font-bold">
+                                    <span className="text-[15px] font-semibold">
                                         {tr(option.label)}
                                     </span>
                                 </div>
@@ -144,11 +144,11 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                                 <div className="shrink-0">
                                     <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
                                         isSelected 
-                                            ? 'border-emerald-400 bg-emerald-400/20' 
-                                            : 'border-gray-500/70'
+                                            ? 'border-brand-600 bg-brand-600 dark:border-orange-400 dark:bg-orange-400' 
+                                            : 'border-gray-300 dark:border-slate-600'
                                     }`}>
                                         {isSelected && (
-                                            <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                                            <div className="w-2 h-2 rounded-full bg-white dark:bg-slate-950" />
                                         )}
                                     </div>
                                 </div>

@@ -524,7 +524,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                           onClick={() => setSelectedConfigBarnId(p.id)}
                           className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
                             (selectedConfigBarnId === p.id || (selectedConfigBarnId === 'global' && newAccessiblePens[0] === p.id))
-                              ? 'bg-orange-600 border-orange-600 text-white shadow-sm'
+                              ? 'bg-brand-600 border-brand-600 text-white shadow-sm'
                               : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 dark:bg-slate-900 dark:border-slate-800 dark:text-gray-300'
                           }`}
                         >
@@ -741,7 +741,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                                   onClick={() => setWorkerActiveConfigBarnId(prev => ({ ...prev, [worker.id]: p.id }))}
                                   className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
                                     (workerActiveBarnId === p.id || (workerActiveBarnId === 'global' && workerAccess[0] === p.id))
-                                      ? 'bg-orange-600 border-orange-600 text-white shadow-sm'
+                                      ? 'bg-brand-600 border-brand-600 text-white shadow-sm'
                                       : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 dark:bg-slate-900 dark:border-slate-800 dark:text-gray-300'
                                   }`}
                                 >

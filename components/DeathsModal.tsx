@@ -16,7 +16,7 @@ interface DeathsModalProps {
     isOwner: boolean;
 }
 
-export const DeathsModal: React.FC<DeathsModalProps> = ({ 
+export const DeathsModal: React.FC<DeathsModalProps> = ({
     isOpen, onClose, onBack, deaths, allSheep, pens, onDelete, barnName = 'المزرعة', isOwner
 }) => {
     if (!isOpen) return null;
@@ -86,28 +86,27 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
     return (
         <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
             <div className="bg-paper rounded-[2.5rem] w-full max-w-lg h-[80vh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800">
-                
+
                 {/* Header */}
-                <div className="bg-gradient-to-br from-red-900 to-rose-950 p-4.5 px-6 text-white relative overflow-hidden shrink-0">
+                <div className="bg-red-700 px-5 py-4 text-white relative overflow-hidden shrink-0">
                     <div className="flex justify-between items-center relative z-10">
-                        <button 
-                            onClick={onClose} 
-                            className="bg-white/10 hover:bg-white/20 text-white p-1.5 rounded-full transition-all"
+                        <button
+                            onClick={onClose}
+                            className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition"
                         >
                             <X size={18} />
                         </button>
-                        
+
                         <div className="flex items-center gap-3">
                             <div>
-                                <h2 className="text-xl font-black">{tr("سجل الاستبعاد")}</h2>
+                                <h2 className="text-lg font-bold">{tr("سجل الاستبعاد")}</h2>
                             </div>
                             <div className="p-2.5 bg-white/10 rounded-xl backdrop-blur-md border border-white/10">
                                 <Skull size={20} className="text-white" />
                             </div>
                         </div>
                     </div>
-                    <div className="absolute -start-10 -bottom-10 w-48 h-48 bg-white/5 rounded-full blur-3xl" />
-                </div>
+                                    </div>
 
                 <div className="px-6 mt-4 space-y-3 shrink-0">
                     <div className="bg-red-50/50 backdrop-blur-md border border-red-100 p-3 rounded-xl flex items-center justify-between dark:bg-red-900/10 dark:border-red-900/20">
@@ -205,7 +204,7 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
                                         </div>
                                     </div>
                                     {isOwner && (
-                                        <button 
+                                        <button
                                             onClick={() => onDelete(sheep.id)}
                                             className="p-2 bg-gray-50 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all dark:bg-slate-900 dark:text-slate-600 dark:hover:bg-red-900/20"
                                         >

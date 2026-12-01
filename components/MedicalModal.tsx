@@ -27,10 +27,10 @@ const getAnimalAgeInDays = (birthDateStr: string | undefined): number => {
 
 // parseVaccineAgeToDays lives in constants/vaccines.ts (shared with the daily push job).
 
-export const MedicalModal: React.FC<MedicalModalProps> = ({ 
-  isOpen, 
-  onClose, 
-  sheep, 
+export const MedicalModal: React.FC<MedicalModalProps> = ({
+  isOpen,
+  onClose,
+  sheep,
   onAddRecord,
   onUpdateStatus,
   defaultStatusOnSave,
@@ -49,7 +49,7 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
   const vaccines = metadata?.vaccines || [];
 
   // Determine which recommended vaccines have been taken vs not taken
-  const takenVaccines = vaccines.filter(v => 
+  const takenVaccines = vaccines.filter(v =>
     records.some(rec => rec.type === 'vaccine' && rec.name.toLowerCase().includes(v.name.toLowerCase()))
   );
 
@@ -113,17 +113,17 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
 
   return (
     <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm">
-      <div className="bg-white rounded-2xl w-full max-w-lg shadow-xl overflow-hidden max-h-[90vh] flex flex-col" dir={isEnglish ? 'ltr' : 'rtl'}>
-        <div className="flex justify-between items-center p-6 border-b border-gray-100 bg-purple-50">
+      <div className="bg-paper rounded-sheet w-full max-w-lg shadow-2xl overflow-hidden max-h-[90vh] flex flex-col dark:bg-slate-900" dir={isEnglish ? 'ltr' : 'rtl'}>
+        <div className="home-hero flex justify-between items-center px-5 py-4 text-white shrink-0">
           <div>
-            <h2 className="text-xl font-bold text-purple-900 flex items-center gap-2">
-              <Activity size={24} className="text-purple-600" />
+            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+              <Activity size={20} className="text-orange-200" />
               {tr("السجل الطبي")}
             </h2>
-            <p className="text-sm text-purple-600 mt-1">{tr("رقم الرأس: #")}{sheep.serialNumber}</p>
+            <p className="text-xs text-white/70 mt-0.5">{tr("رقم الرأس: #")}{sheep.serialNumber}</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 cursor-pointer">
-            <X size={24} />
+          <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition cursor-pointer">
+            <X size={20} />
           </button>
         </div>
 
@@ -132,8 +132,8 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
           <button
             onClick={() => setActiveTab('history')}
             className={`flex-1 py-3 font-extrabold text-xs transition border-b-2 cursor-pointer ${
-              activeTab === 'history' 
-                ? 'text-purple-600 border-purple-600 bg-purple-50/30' 
+              activeTab === 'history'
+                ? 'text-purple-600 border-purple-600 bg-purple-50/30'
                 : 'text-gray-400 border-transparent hover:text-gray-600'
             }`}
           >
@@ -142,8 +142,8 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
           <button
             onClick={() => setActiveTab('guide')}
             className={`flex-1 py-3 font-extrabold text-xs transition border-b-2 cursor-pointer ${
-              activeTab === 'guide' 
-                ? 'text-purple-600 border-purple-600 bg-purple-50/30' 
+              activeTab === 'guide'
+                ? 'text-purple-600 border-purple-600 bg-purple-50/30'
                 : 'text-gray-400 border-transparent hover:text-gray-600'
             }`}
           >
@@ -152,8 +152,8 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
           <button
             onClick={() => setActiveTab('add')}
             className={`flex-1 py-3 font-extrabold text-xs transition border-b-2 cursor-pointer ${
-              activeTab === 'add' 
-                ? 'text-purple-600 border-purple-600 bg-purple-50/30' 
+              activeTab === 'add'
+                ? 'text-purple-600 border-purple-600 bg-purple-50/30'
                 : 'text-gray-400 border-transparent hover:text-gray-600'
             }`}
           >

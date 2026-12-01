@@ -32,30 +32,30 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
   const [name, setName] = useState('');
   const [isCustomName, setIsCustomName] = useState(false);
   const [quantity, setQuantity] = useState('');
-  
+
   const [consumptionMethod, setConsumptionMethod] = useState<'uniform' | 'varied'>('uniform');
   const [dailyConsumption, setDailyConsumption] = useState('');
-  
+
   const [variedConsumption, setVariedConsumption] = useState<Record<number, string>>({});
 
   useEffect(() => {
     if (initialData) {
       setCategory(initialData.category || 'grain');
       setName(initialData.name);
-      
+
       const opts = initialData.category === 'grain' ? GRAIN_OPTIONS : FODDER_OPTIONS;
       if (initialData.name && !opts.includes(initialData.name)) {
         setIsCustomName(true);
       } else {
         setIsCustomName(false);
       }
-      
+
       // Clear quantity in edit mode as we removed the amount input field
       setQuantity('');
 
       setConsumptionMethod(initialData.consumptionMethod || 'uniform');
       setDailyConsumption(initialData.dailyConsumption ? initialData.dailyConsumption.toString() : '');
-      
+
       if (initialData.variedDailyConsumption) {
         const converted: Record<number, string> = {};
         Object.entries(initialData.variedDailyConsumption).forEach(([key, val]) => {
@@ -102,7 +102,7 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
     }
 
     const dailyRate = Number(dailyConsumption) || 0;
-    
+
     // Parse varied
     const parsedVaried: Record<number, number> = {};
     Object.entries(variedConsumption).forEach(([key, val]) => {
@@ -165,19 +165,19 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
     <div className="modal-backdrop fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
       <div className="bg-paper rounded-[2.5rem] w-full max-w-md shadow-2xl border border-paper-edge/50 animate-scale-in my-auto">
         {/* Header */}
-        <div className="flex justify-between items-center bg-white px-6 py-5 rounded-t-[2.5rem] border-b border-gray-100">
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition p-1 hover:bg-gray-100 rounded-lg">
+        <div className="home-hero flex justify-between items-center px-5 py-4 rounded-t-[2.5rem] text-white">
+          <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
             <X size={20} />
           </button>
-          <h2 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+          <h2 className="text-lg font-bold text-white flex items-center gap-2">
             {initialData ? tr("تحديث مخزون") : tr("إضافة مخزون")}
-            <Wheat className="text-orange-600" />
+            <Wheat className="text-orange-200" size={20} />
           </h2>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-6">
-          
+
           {/* Category Selector */}
           <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-100">
              <button
@@ -185,8 +185,8 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
                disabled={!!initialData}
                onClick={() => setCategory('grain')}
                className={`flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition ${
-                 category === 'grain' 
-                   ? 'bg-white text-orange-600 shadow-sm border border-orange-100' 
+                 category === 'grain'
+                   ? 'bg-white text-orange-600 shadow-sm border border-orange-100'
                    : 'text-gray-400 hover:text-gray-600'
                } ${!!initialData ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
              >
@@ -197,8 +197,8 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
                disabled={!!initialData}
                onClick={() => setCategory('fodder')}
                className={`flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition ${
-                 category === 'fodder' 
-                   ? 'bg-white text-green-600 shadow-sm border border-green-100' 
+                 category === 'fodder'
+                   ? 'bg-white text-green-600 shadow-sm border border-green-100'
                    : 'text-gray-400 hover:text-gray-600'
                } ${!!initialData ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
              >
@@ -234,7 +234,7 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
                     { value: 'other', label: tr("أخرى (كتابة يدوية)") }
                   ]}
                 />
-                
+
                 {isCustomName && (
                   <input
                     required

@@ -14,10 +14,10 @@ interface MoveSheepModalProps {
 
 // Custom icons
 const SkullCrossbonesIcon: React.FC<{ size?: number }> = ({ size = 24 }) => (
-  <svg 
-    width={size} 
-    height={size} 
-    viewBox="0 0 448 512" 
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 448 512"
     fill="currentColor"
   >
     <path d="M439.15 453.06L297.17 384l141.99-69.06c7.9-3.95 11.11-13.56 7.15-21.46L432 264.85c-3.95-7.9-13.56-11.11-21.47-7.16L224 348.41 37.47 257.69c-7.9-3.95-17.51-.75-21.47 7.16L1.69 293.48c-3.95 7.9-.75 17.51 7.15 21.46L150.83 384 8.85 453.06c-7.9 3.95-11.11 13.56-7.15 21.47l14.31 28.63c3.95 7.9 13.56 11.11 21.47 7.15L224 419.59l186.53 90.72c7.9 3.95 17.51.75 21.47-7.15l14.31-28.63c3.95-7.91.74-17.52-7.16-21.47zM150 237.28l-5.48 25.87c-2.67 12.62 5.42 24.85 16.45 24.85h126.08c11.03 0 19.12-12.23 16.45-24.85l-5.5-25.87c41.78-22.41 70-62.75 70-109.28C368 57.31 303.53 0 224 0S80 57.31 80 128c0 46.53 28.22 86.87 70 109.28zM280 112c17.65 0 32 14.35 32 32s-14.35 32-32 32-32-14.35-32-32 14.35-32 32-32zm-112 0c17.65 0 32 14.35 32 32s-14.35 32-32 32-32-14.35-32-32 14.35-32 32-32z" />
@@ -26,14 +26,14 @@ const SkullCrossbonesIcon: React.FC<{ size?: number }> = ({ size = 24 }) => (
 
 
 const FlyingCashIcon: React.FC<{ size?: number }> = ({ size = 24 }) => (
-  <svg 
-    width={size} 
-    height={size} 
-    viewBox="0 0 24 24" 
-    fill="none" 
-    stroke="currentColor" 
-    strokeWidth="2.2" 
-    strokeLinecap="round" 
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
     strokeLinejoin="round"
   >
     {/* Bill (banknote) */}
@@ -49,14 +49,14 @@ const FlyingCashIcon: React.FC<{ size?: number }> = ({ size = 24 }) => (
 );
 
 const CleaverIcon: React.FC<{ size?: number }> = ({ size = 24 }) => (
-  <svg 
-    width={size} 
-    height={size} 
-    viewBox="0 0 24 24" 
-    fill="none" 
-    stroke="currentColor" 
-    strokeWidth="2.2" 
-    strokeLinecap="round" 
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
     strokeLinejoin="round"
   >
     {/* Blade */}
@@ -181,36 +181,30 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
     }
   };
 
-  const submitBtnTheme = isExclusion 
-    ? getExclusionTheme() 
+  const submitBtnTheme = isExclusion
+    ? getExclusionTheme()
     : {
-        btnClass: 'bg-orange-600 hover:bg-orange-700 text-white shadow-orange-600/20',
+        btnClass: 'bg-brand-600 hover:bg-brand-700 text-white shadow-brand',
         icon: <ArrowRightLeft size={20} />
       };
 
   return (
     <div className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm">
-      <div className="bg-white dark:bg-slate-900 rounded-2xl w-full max-w-sm shadow-xl border border-gray-100 dark:border-slate-800 transition-colors duration-200">
-        <div className={`flex justify-between items-center p-6 border-b border-gray-100 dark:border-slate-800/80 rounded-t-2xl transition-colors duration-300 ${
-          isExclusion 
-            ? 'bg-red-50 dark:bg-red-950/20' 
-            : 'bg-orange-50 dark:bg-orange-950/20'
+      <div className="bg-paper dark:bg-slate-900 rounded-sheet w-full max-w-sm shadow-2xl overflow-hidden transition-colors duration-200">
+        <div className={`flex justify-between items-center px-5 py-4 text-white transition-colors duration-300 ${
+          isExclusion ? 'bg-red-700' : 'home-hero'
         }`}>
-          <h2 className={`text-xl font-bold flex items-center gap-2 transition-colors duration-300 ${
-            isExclusion 
-              ? 'text-red-800 dark:text-red-300' 
-              : 'text-orange-800 dark:text-orange-300'
-          }`}>
+          <h2 className="text-base font-bold flex items-center gap-2 text-white">
             {isExclusion ? <Skull size={20} /> : <ArrowRightLeft size={20} />}
             {isExclusion ? tr("الاجراءات (استبعاد الحيوان)") : tr("الاجراءات (نقل إلى قسم آخر)")}
           </h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300 transition-colors">
-            <X size={24} />
+          <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
+            <X size={20} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          
+
           {validTargets.length === 0 ? (
              <div className="text-center text-gray-500 dark:text-gray-400 py-4">
                {tr("لا توجد أقسام أخرى في هذه الحظيرة للنقل إليها.")}
@@ -221,10 +215,10 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
               <button
                 type="button"
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="w-full px-4 py-3 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-300 dark:border-slate-700 rounded-lg focus:ring-2 focus:ring-orange-500 dark:focus:ring-orange-600 outline-none flex items-center justify-between transition-colors shadow-sm"
+                className="w-full px-4 py-3 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 dark:focus:ring-orange-500 outline-none flex items-center justify-between transition-colors shadow-sm"
               >
                 <span className="font-bold">
-                  {targetPenId 
+                  {targetPenId
                     ? (() => {
                         const p = validTargets.find(t => t.id === targetPenId);
                         return p ? (p.id.includes('mortality') ? p.name : tr('{0} (السعة: {1}/{2})', p.name, p.currentCount || 0, p.capacity || 0)) : tr('-- اختر القسم --');
@@ -251,7 +245,7 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
                         }}
                         className={`w-full text-start px-4 py-2.5 rounded-xl text-xs font-black transition-all ${
                           targetPenId === pen.id
-                            ? 'bg-orange-600 dark:bg-orange-700 text-white shadow-md'
+                            ? 'bg-brand-600 dark:bg-orange-500 text-white dark:text-slate-950 shadow-md'
                             : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800'
                         }`}
                       >
@@ -267,7 +261,7 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
           {isExclusion && (
             <div className="animate-fade-in space-y-4">
               <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{tr("نوع الاستبعاد")}</label>
-              
+
               <div className="grid grid-cols-2 gap-3">
                 {/* 1. ذبح */}
                 <button
@@ -381,8 +375,8 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
             >
               {submitBtnTheme.icon}
               <span>
-                {isExclusion 
-                  ? tr("تأكيد الاستبعاد{0}", exclusionType ? ` (${exclusionType})` : '') 
+                {isExclusion
+                  ? tr("تأكيد الاستبعاد{0}", exclusionType ? ` (${exclusionType})` : '')
                   : tr("تأكيد النقل")}
               </span>
             </button>

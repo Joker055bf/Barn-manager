@@ -29,7 +29,7 @@ interface ReportsModalProps {
     initialReport?: ReportType;
 }
 
-export function ReportsModal({ 
+export function ReportsModal({
     isOpen, onClose, allSheep, lineageSheep, feedItems, expenses, sales, pens, barnName = 'المزرعة', ownerName = '', canViewFinance = false,
     onShowAlert, onShowConfirm, initialReport = 'overview'
 }: ReportsModalProps) {
@@ -100,7 +100,7 @@ export function ReportsModal({
     const soldSheep = allRemovedSheep.filter(s => s.notes && (s.notes.includes('بيع') || s.notes.includes('تم البيع') || s.notes.includes('مباع')));
     const deceasedSheep = allRemovedSheep.filter(s => !soldSheep.includes(s));
 
-    // We use totalSalesValue calculated above for the amount. 
+    // We use totalSalesValue calculated above for the amount.
     // soldSheep.length gives the headcount.
 
     const mortalityRate = allSheep.length > 0 ? ((deceasedSheep.length / allSheep.length) * 100).toFixed(1) : '0';
@@ -281,7 +281,7 @@ export function ReportsModal({
                         </div>
                         <div className="text-end">
                             <p className="text-xs text-gray-500">{tr("إجمالي السجلات")}</p>
-                            <p className="font-bold text-xl text-blue-600">
+                            <p className="font-bold text-xl text-brand-600">
                                 {activeReport === 'financial' && expenses.length}
                                 {activeReport === 'sales' && salesRecords.length}
                                 {activeReport === 'feed' && feedItems.length}
@@ -371,7 +371,7 @@ export function ReportsModal({
                                     ))}
                                     <tr className="bg-gray-100 font-bold text-lg">
                                         <td colSpan={4} className="p-3 border border-gray-200 text-end pe-6">{tr("صافي الرصيد")}</td>
-                                        <td colSpan={2} className="p-3 border border-gray-200 text-blue-800">
+                                        <td colSpan={2} className="p-3 border border-gray-200 text-brand-800">
                                             {(totalSalesValue - totalExpenses).toLocaleString()} {tr("ريال")}
                                         </td>
                                     </tr>
@@ -510,8 +510,8 @@ export function ReportsModal({
     };
 
     const renderOverviewCard = (title: string, value: string | number, subtitle: string, icon: React.ReactNode, colorClass: string, onClick: () => void, delayClass: string) => (
-        <button 
-            onClick={onClick} 
+        <button
+            onClick={onClick}
             className={`bg-white/90 dark:bg-slate-800 backdrop-blur-md p-3 rounded-2xl border border-white/50 shadow-sm hover:scale-[1.01] transition-all duration-300 text-start w-full flex items-center justify-between group ${delayClass} dark:border-slate-800 min-h-[72px]`}
         >
             <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${colorClass} bg-opacity-10 text-opacity-100 dark:bg-opacity-20 shrink-0`}>
@@ -533,12 +533,12 @@ export function ReportsModal({
             <div className="bg-paper rounded-[1.5rem] sm:rounded-[2.5rem] w-full max-w-5xl h-[90vh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800">
 
                 {/* Header */}
-                <div className="bg-brand-700 px-4 py-3 sm:px-6 sm:py-5 rounded-t-[1.5rem] sm:rounded-t-[2.5rem] shrink-0 text-white flex items-center justify-between no-print">
-                    <button 
-                        onClick={onClose} 
-                        className="w-8 h-8 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-all"
+                <div className="home-hero px-4 py-3.5 sm:px-6 sm:py-4 shrink-0 text-white flex items-center justify-between no-print">
+                    <button
+                        onClick={onClose}
+                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition"
                     >
-                        <X size={16} />
+                        <X size={18} />
                     </button>
                     <h2 className="text-base sm:text-xl font-bold text-white text-center flex-1">
                         {activeReport === 'overview' && tr("مركز التقارير")}
@@ -568,8 +568,8 @@ export function ReportsModal({
                                         tr('الحالة الصحية'),
                                         tr('{0} سليم', healthyCount),
                                         tr('{0} مريض حالياً', sickCount),
-                                        <Activity size={24} className="text-blue-600" />,
-                                        'bg-blue-600',
+                                        <Activity size={24} className="text-brand-600" />,
+                                        'bg-brand-600',
                                         () => {
                                             setHealthFilter(null);
                                             setActiveReport('health');
@@ -581,7 +581,7 @@ export function ReportsModal({
                                         tr('إدارة الأعلاف'),
                                         lowStockCount > 0 ? tr('⚠️ {0} تنبيهات نقص', lowStockCount) : tr('المخزون مستقر'),
                                         <Wheat size={24} className="text-orange-600" />,
-                                        'bg-orange-600',
+                                        'bg-brand-600',
                                         () => setActiveReport('feed'),
                                         'animate-fade-in delay-75'
                                     )}
@@ -589,8 +589,8 @@ export function ReportsModal({
                                         tr('المصاريف'),
                                         tr('{0} ريال', totalExpenses.toLocaleString()),
                                         tr('إجمالي التدفقات الخارجة'),
-                                        <Wallet size={24} className="text-teal-600" />,
-                                        'bg-teal-600',
+                                        <Wallet size={24} className="text-brand-600" />,
+                                        'bg-brand-600',
                                         () => setActiveReport('financial'),
                                         'animate-fade-in delay-100'
                                     )}
@@ -633,7 +633,7 @@ export function ReportsModal({
                                                     <thead>
                                                         <tr className="bg-gray-50/50 dark:bg-slate-900">
                                                             <th className="p-2.5 px-3 font-black text-[11px] text-gray-400">{tr("الصنف")}</th>
-                                                            
+
                                                             <th className="p-2.5 px-3 font-black text-[11px] text-gray-400 text-center">{tr("الكمية المتبقية")}</th>
                                                             <th className="p-2.5 px-3 font-black text-[11px] text-gray-400 text-center">{tr("الحالة")}</th>
                                                         </tr>
@@ -661,7 +661,7 @@ export function ReportsModal({
                                                             return (
                                                                 <tr key={item.id} className="hover:bg-orange-50/30 transition-colors dark:hover:bg-slate-800">
                                                                     <td className="p-2.5 px-3 font-bold text-gray-900 dark:text-white text-xs">{item.name}</td>
-                                                                    
+
                                                                     <td className="p-2.5 px-3 text-center font-bold text-gray-700 dark:text-gray-300 text-xs">{item.quantity} {tr(item.unit)}</td>
                                                                     <td className="p-2.5 px-3 text-center">
                                                                         {isLow ? (
@@ -693,27 +693,27 @@ export function ReportsModal({
                                                 ) : <div />}
                                                 <div className="flex items-center gap-2">
                                                     <h3 className="font-bold text-brand-700 text-sm dark:text-white">{tr("سجل المصروفات")}</h3>
-                                                    <div className="w-8 h-8 bg-teal-50 rounded-lg flex items-center justify-center text-teal-600 dark:bg-teal-900/20">
+                                                    <div className="w-8 h-8 bg-brand-50 rounded-lg flex items-center justify-center text-brand-600 dark:bg-brand-900/20">
                                                         <Wallet size={16} />
                                                     </div>
                                                 </div>
                                             </div>
-                                            
+
                                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                                 <div className="bg-gray-50/50 p-3.5 rounded-xl border border-gray-50 dark:bg-slate-900 dark:border-slate-800">
                                                     <h4 className="text-[11px] font-black text-gray-400 mb-2">{tr("التوزيع حسب الفئة")}</h4>
                                                     <div className="space-y-2">
                                                         {Object.entries(expenseCategories).map(([cat, amount]) => (
                                                             <div key={cat} className="flex justify-between items-center group">
-                                                                <span className="text-xs font-bold text-gray-700 dark:text-gray-400 group-hover:text-teal-600 transition-colors">{categoryTranslations[cat] || cat}</span>
+                                                                <span className="text-xs font-bold text-gray-700 dark:text-gray-400 group-hover:text-brand-600 transition-colors">{categoryTranslations[cat] || cat}</span>
                                                                 <span className="text-xs font-black text-gray-900 dark:text-white">{amount.toLocaleString()} {tr("ريال")}</span>
                                                             </div>
                                                         ))}
                                                     </div>
                                                 </div>
-                                                <div className="bg-teal-600 p-4 rounded-xl shadow-md flex flex-col justify-center text-white relative overflow-hidden">
+                                                <div className="bg-brand-600 p-4 rounded-xl shadow-md flex flex-col justify-center text-white relative overflow-hidden">
                                                     <div className="relative z-10">
-                                                        <h4 className="text-[10px] font-black text-teal-100/60 mb-0.5">{tr("إجمالي المصاريف")}</h4>
+                                                        <h4 className="text-[10px] font-black text-brand-100/60 mb-0.5">{tr("إجمالي المصاريف")}</h4>
                                                         <div className="text-xl font-black">{totalExpenses.toLocaleString()} <span className="text-xs font-bold">{tr("ريال")}</span></div>
                                                     </div>
                                                     <div className="absolute -start-6 -bottom-6 w-16 h-16 bg-white/10 rounded-full blur-xl" />
@@ -731,10 +731,10 @@ export function ReportsModal({
                                                     </thead>
                                                     <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
                                                         {expenseRecords.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(exp => (
-                                                            <tr key={exp.id} className="hover:bg-teal-50/30 transition-colors dark:hover:bg-slate-800/50">
+                                                            <tr key={exp.id} className="hover:bg-brand-50/30 transition-colors dark:hover:bg-slate-800/50">
                                                                 <td className="p-2.5 px-3 text-xs text-gray-500 font-bold dark:text-gray-500" dir="ltr">{new Date(exp.date).toLocaleDateString('en-GB')}</td>
                                                                 <td className="p-2.5 px-3 font-bold text-gray-900 dark:text-white text-xs">{exp.title}</td>
-                                                                <td className="p-2.5 px-3 text-end font-bold text-teal-600 dark:text-teal-400 text-xs">{exp.amount.toLocaleString()} {tr("ريال")}</td>
+                                                                <td className="p-2.5 px-3 text-end font-bold text-brand-600 dark:text-brand-400 text-xs">{exp.amount.toLocaleString()} {tr("ريال")}</td>
                                                             </tr>
                                                         ))}
                                                     </tbody>
@@ -833,7 +833,7 @@ export function ReportsModal({
                                                 ) : <div />}
                                                 <div className="flex items-center gap-2">
                                                     <h3 className="font-bold text-brand-700 text-sm dark:text-white">{tr("تقرير السلامة الحيوية")}</h3>
-                                                    <div className="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center text-blue-600 dark:bg-blue-900/20">
+                                                    <div className="w-8 h-8 bg-brand-50 rounded-lg flex items-center justify-center text-brand-600 dark:bg-brand-900/20">
                                                         <Activity size={16} />
                                                     </div>
                                                 </div>
@@ -875,7 +875,7 @@ export function ReportsModal({
                                                                         <div className="bg-gray-50/50 p-2.5 rounded-lg border border-gray-50 dark:bg-slate-900 dark:border-slate-800">
                                                                             <div className="flex justify-between mb-1">
                                                                                 <span className="text-xs font-bold text-gray-900 dark:text-white">{latest.name}</span>
-                                                                                <span className="text-[10px] font-bold text-teal-600 bg-teal-50 px-1.5 py-0.5 rounded dark:bg-teal-900/20">{latest.type === 'treatment' ? tr("علاج") : tr("فحص")}</span>
+                                                                                <span className="text-[10px] font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded dark:bg-brand-900/20">{latest.type === 'treatment' ? tr("علاج") : tr("فحص")}</span>
                                                                             </div>
                                                                             <p className="text-xs font-bold text-gray-500 italic">"{latest.notes || tr("لا توجد ملاحظات طبية دقيقة مسجلة.")}"</p>
                                                                         </div>
@@ -910,9 +910,9 @@ export function ReportsModal({
                                                     <p className="text-[11px] font-black text-purple-800 dark:text-purple-400 mb-1">{tr("إجمالي الأمهات")}</p>
                                                     <p className="text-xl font-black text-purple-600">{totalMothers}</p>
                                                 </div>
-                                                <div className="bg-blue-50 rounded-xl p-3.5 border border-blue-100 text-center dark:bg-blue-900/10 dark:border-blue-900/20">
-                                                    <p className="text-[11px] font-black text-blue-800 dark:text-blue-400 mb-1">{tr("إجمالي الإنتاج")}</p>
-                                                    <p className="text-xl font-black text-blue-600">{children.length}</p>
+                                                <div className="bg-brand-50 rounded-xl p-3.5 border border-brand-100 text-center dark:bg-brand-900/10 dark:border-brand-900/20">
+                                                    <p className="text-[11px] font-black text-brand-800 dark:text-brand-400 mb-1">{tr("إجمالي الإنتاج")}</p>
+                                                    <p className="text-xl font-black text-brand-600">{children.length}</p>
                                                 </div>
                                             </div>
 

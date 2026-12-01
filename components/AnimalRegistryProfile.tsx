@@ -132,14 +132,14 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
 
   return (
     <div className="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-      <div className="bg-paper-tint rounded-[2.5rem] w-full max-w-xl h-[85vh] shadow-2xl overflow-hidden flex flex-col border border-paper-edge/50 animate-scale-in">
-        
+      <div className="bg-paper rounded-[2.5rem] w-full max-w-xl h-[85vh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900">
+
         {/* Header */}
-        <div className="flex justify-between items-center bg-brand-700 px-6 py-5 rounded-t-[2.5rem] shrink-0">
-          <button onClick={onClose} className="w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full flex items-center justify-center transition-all">
+        <div className="home-hero flex justify-between items-center px-5 py-4 shrink-0">
+          <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
             <X size={20} />
           </button>
-          <h2 className="text-xl font-bold text-white text-center flex-1">
+          <h2 className="text-lg font-bold text-white text-center flex-1">
             {tr("سجل بطاقة الحيوان الشاملة")}
           </h2>
           <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-white shrink-0">
@@ -175,11 +175,11 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
 
         {/* Tab Contents */}
         <div className="flex-1 overflow-y-auto p-6">
-          
+
           {/* TAB 1: General Info */}
           {activeTab === 'general' && (
             <div className="space-y-5 animate-fade-in">
-              
+
               {/* Detailed Strip grid */}
               <div className="bg-white rounded-3xl p-5 border border-paper-edge shadow-sm grid grid-cols-2 gap-4">
                 <div className="flex flex-col border-b border-paper-tint pb-2">

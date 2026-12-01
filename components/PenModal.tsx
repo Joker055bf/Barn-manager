@@ -11,7 +11,7 @@ interface PenModalProps {
   onClose: () => void;
   onSave: (pen: Pen) => void;
   initialData?: Pen;
-  isGroupMode?: boolean; 
+  isGroupMode?: boolean;
 }
 
 export const PenModal: React.FC<PenModalProps> = ({ isOpen, onClose, onSave, initialData, isGroupMode = false }) => {
@@ -66,15 +66,15 @@ export const PenModal: React.FC<PenModalProps> = ({ isOpen, onClose, onSave, ini
 
   return (
     <div className="modal-backdrop fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-paper-tint rounded-[2.5rem] w-full max-w-sm shadow-2xl border border-paper-edge/50 animate-scale-in">
+      <div className="bg-paper rounded-[2.5rem] w-full max-w-sm shadow-2xl overflow-hidden animate-scale-in dark:bg-slate-900">
         {/* Header */}
-        <div className="flex justify-between items-center bg-brand-700 px-6 py-5 rounded-t-[2.5rem]">
-          <button onClick={onClose} className="text-white/80 hover:text-white transition p-1 hover:bg-white/10 rounded-lg">
+        <div className="home-hero flex justify-between items-center px-5 py-4 text-white">
+          <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
             <X size={20} />
           </button>
-          <h2 className="text-xl font-bold text-white text-start">
-            {initialData 
-              ? (isGroupMode ? tr("تعديل الحظيرة") : tr("تعديل القسم")) 
+          <h2 className="text-lg font-bold text-white text-start">
+            {initialData
+              ? (isGroupMode ? tr("تعديل الحظيرة") : tr("تعديل القسم"))
               : (isGroupMode ? tr("حظيرة جديدة") : tr("قسم جديد"))}
           </h2>
         </div>
