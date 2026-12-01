@@ -67,7 +67,7 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
 
       {activeTab === 'guide' && (
         <div className="bg-paper rounded-[2.5rem] shadow-2xl border border-gray-100/50 overflow-hidden animate-scale-in dark:border-slate-800 dark:bg-slate-900">
-          <div className="bg-gradient-to-br from-purple-600 to-indigo-700 p-8 text-white relative overflow-hidden flex flex-col items-center text-center">
+          <div className="home-hero p-8 text-white relative overflow-hidden flex flex-col items-center text-center">
             <div className="relative z-10 flex flex-col items-center">
               <h2 className="text-2xl font-black flex items-center gap-3 justify-center">
                 <ShieldCheck className="w-10 h-10" />

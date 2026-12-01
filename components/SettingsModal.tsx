@@ -240,7 +240,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="bg-paper rounded-[2.5rem] w-full max-w-sm shadow-2xl scale-100 relative overflow-hidden dark:bg-slate-900 dark:border dark:border-slate-800 max-h-[90vh] flex flex-col animate-scale-in">
 
                 {/* Header */}
-                <div className="bg-gradient-to-br from-brand-500 to-brand-900 p-8 text-white text-center relative dark:from-slate-800 dark:to-slate-950 shrink-0">
+                <div className="home-hero p-8 text-white text-center relative shrink-0">
                     <button
                         onClick={handleClose}
                         className="absolute top-6 start-6 text-white/60 hover:text-white hover:bg-white/10 p-2 rounded-full transition"
@@ -615,7 +615,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                             setIsTestingNotifications(false);
                                         }
                                     }}
-                                    className={`w-full flex items-center justify-center gap-3 py-3.5 bg-gradient-to-br from-brand-500 to-brand-900 text-white rounded-2xl font-black text-xs hover:scale-[1.02] active:scale-95 transition-all shadow-lg dark:from-slate-700 dark:to-slate-800 cursor-pointer ${
+                                    className={`w-full flex items-center justify-center gap-3 py-3.5 bg-brand-600 hover:bg-brand-700 text-white rounded-2xl font-black text-xs hover:scale-[1.02] active:scale-95 transition-all shadow-lg dark:from-slate-700 dark:to-slate-800 cursor-pointer ${
                                         isTestingNotifications ? 'opacity-60 cursor-not-allowed' : ''
                                     }`}
                                 >

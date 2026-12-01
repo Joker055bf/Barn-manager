@@ -394,7 +394,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
   return (
     <div className="modal-backdrop fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
       <div className="bg-paper rounded-3xl w-full max-w-md shadow-2xl animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800 max-h-[90vh] flex flex-col">
-        <div className="bg-gradient-to-br from-brand-500 to-brand-700 py-3.5 px-5 text-white relative overflow-hidden rounded-t-3xl dark:from-slate-800 dark:to-slate-950 shrink-0">
+        <div className="home-hero py-3.5 px-5 text-white relative overflow-hidden rounded-t-3xl shrink-0">
           <div className="flex justify-between items-center relative z-10">
             <div>
               <h2 className="text-xl font-bold">

@@ -366,7 +366,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
       <div className="bg-paper rounded-[2.5rem] w-full max-w-lg max-h-[90vh] shadow-2xl overflow-hidden animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800 flex flex-col">
 
         {/* Header */}
-        <div className="bg-gradient-to-br from-brand-900 to-brand-500 p-8 text-white relative overflow-hidden dark:from-slate-800 dark:to-slate-950 shrink-0">
+        <div className="home-hero p-8 text-white relative overflow-hidden shrink-0">
           <div className="flex justify-between items-center relative z-10">
             <div className="flex items-center gap-4">
               <div className="p-3 bg-white/10 rounded-2xl backdrop-blur-md border border-white/10">
@@ -393,7 +393,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
           {!showAddForm && (
             <button
               onClick={() => setShowAddForm(true)}
-              className="w-full flex items-center justify-center gap-3 py-3.5 bg-gradient-to-r from-brand-500 to-brand-700 text-white rounded-2xl font-black text-xs transition-all shadow-xl premium-shadow hover:scale-[1.02] active:scale-95 cursor-pointer"
+              className="w-full flex items-center justify-center gap-3 py-3.5 bg-brand-600 hover:bg-brand-700 text-white rounded-2xl font-black text-xs transition-all shadow-xl premium-shadow hover:scale-[1.02] active:scale-95 cursor-pointer"
             >
               <UserPlus size={18} />
               {tr("إضافة حساب عامل جديد")}

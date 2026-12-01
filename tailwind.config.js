@@ -31,6 +31,11 @@ export default {
                 slate: scale('night', STEPS),
                 // Gold accent — highlights, and the dark-mode brand.
                 orange: scale('gold', STEPS),
+                // Decorative hues used across older screens fold into the brand, so every
+                // window speaks one colour. (Blue/pink stay: they mean male/female.)
+                purple: scale('brand', STEPS),
+                indigo: scale('brand', STEPS),
+                violet: scale('brand', STEPS),
                 // Page surfaces.
                 paper: {
                     DEFAULT: 'rgb(var(--paper) / <alpha-value>)',
