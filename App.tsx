@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import {
   Plus, Search, MoreVertical, LayoutGrid, Calendar, ChevronLeft, ArrowRight, Star, Dna, Settings, Check, X, Filter, Target,
-  Warehouse, Wheat, ShieldCheck, Activity, Wallet, Eye, Edit, Trash2, Syringe, ArrowRightLeft, Skull, FileText, LayoutDashboard, MoreHorizontal, LogOut, Users, Shield, History, Share2, Banknote, BarChart3, Baby, HeartPulse, MessageCircle, ArrowUp, ArrowDown, RefreshCw
+  Warehouse, Wheat, ShieldCheck, Activity, Wallet, Eye, Edit, Trash2, Syringe, ArrowRightLeft, Skull, FileText, LayoutDashboard, MoreHorizontal, LogOut, Users, Shield, History, Share2, Banknote, BarChart3, Baby, HeartPulse, MessageCircle, ArrowUp, ArrowDown, RefreshCw,
+  AlertTriangle,
 } from 'lucide-react';
 
 import { PenModal } from './components/PenModal';
@@ -2007,194 +2008,197 @@ function App() {
       return mother ? { serialNumber: mother.serialNumber, tagColor: mother.tagColor } : { serialNumber: sheep.motherId, tagColor: undefined };
     };
 
+    const isMale = sheep.gender === 'male';
+    const tagColor = sheep.tagColor || (isMale ? '#3B82F6' : '#10B981');
+    // One look for both status tiles; the tone carries the meaning.
+    const statusTile = (tone: 'ok' | 'bad' | 'warn' | 'rose' | 'pink') => {
+      const tones = {
+        ok: 'text-emerald-700 dark:text-emerald-300 [&_.ic]:bg-emerald-100 [&_.ic]:text-emerald-600 dark:[&_.ic]:bg-emerald-900/40',
+        bad: 'text-red-700 dark:text-red-300 [&_.ic]:bg-red-100 [&_.ic]:text-red-600 dark:[&_.ic]:bg-red-900/40',
+        warn: 'text-amber-700 dark:text-amber-300 [&_.ic]:bg-amber-100 [&_.ic]:text-amber-600 dark:[&_.ic]:bg-amber-900/40',
+        rose: 'text-rose-700 dark:text-rose-300 [&_.ic]:bg-rose-100 [&_.ic]:text-rose-600 dark:[&_.ic]:bg-rose-900/40',
+        pink: 'text-pink-700 dark:text-pink-300 [&_.ic]:bg-pink-100 [&_.ic]:text-pink-600 dark:[&_.ic]:bg-pink-900/40',
+      };
+      return `flex-1 flex items-center gap-2.5 p-2.5 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-gray-200 transition text-start dark:bg-slate-800 dark:border-slate-700 ${tones[tone]}`;
+    };
+    const actionBtn = 'relative flex-1 flex flex-col items-center justify-center gap-1.5 h-[4.5rem] rounded-2xl bg-white border border-gray-100 text-gray-700 text-sm font-semibold shadow-sm hover:border-brand-300 hover:text-brand-700 transition dark:bg-slate-800 dark:border-slate-700 dark:text-gray-200 dark:hover:text-orange-300';
+
     return (
-      <div className="bg-paper rounded-[2.5rem] p-6 w-full max-w-sm mx-auto shadow-2xl animate-scale-in dark:bg-slate-900">
-        <div className="flex items-start justify-between mb-6">
-          <div className="flex items-center gap-4">
-            <div
-              className={`w-14 h-14 rounded-2xl flex items-center justify-center font-black text-xl shadow-lg ${sheep.tagColor ? 'text-white' : (sheep.gender === 'male' ? 'bg-blue-100 text-blue-600' : 'bg-pink-100 text-pink-600')} `}
-              style={{ backgroundColor: sheep.tagColor || undefined }}
-            >
-              <Dna size={24} />
+      <div className="bg-paper rounded-sheet w-full max-w-sm mx-auto shadow-2xl overflow-hidden animate-scale-in dark:bg-slate-900">
+        {/* Header */}
+        <div className="home-hero relative text-white px-5 pt-4 pb-5">
+          <span className="absolute top-0 inset-x-0 h-1.5" style={{ backgroundColor: tagColor }} />
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs text-white/60 font-medium">{tr(sheep.type)}</p>
+              <h4 className="text-4xl font-bold tabular-nums leading-tight">{sheep.serialNumber}</h4>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h4 className="font-black text-gray-900 text-2xl dark:text-gray-100">{sheep.serialNumber}</h4>
-                <span className="text-lg font-bold text-gray-500">
-                  {tr(sheep.type)}
-                </span>
-              </div>
-              <div className="flex flex-col mt-1">
-                <span className="text-sm font-bold text-gray-600 dark:text-gray-400">
-                  {sheep.gender === 'male' ? tr("ذكر") : tr("أنثى")} • {tr(getAnimalAgeLabel(sheep.birthDate, sheep.type, sheep.gender))}
-                </span>
-                <span className="text-xs text-blue-500 font-bold mt-0.5" dir={isEnglish ? 'ltr' : 'rtl'}>{calculateDetailedAge(sheep.birthDate)}</span>
-                
-                {/* Mother Tag & Number Display */}
-                {(() => {
-                  const motherInfo = getMotherInfo();
-                  if (!motherInfo) return null;
-                  return (
-                    <div className="flex items-center gap-1.5 mt-2 bg-pink-50/40 dark:bg-pink-900/10 px-2 py-1 rounded-xl border border-pink-100/30 w-fit">
-                      <span className="text-xs font-black text-pink-700 dark:text-pink-300">{tr("رقم الأم:")}</span>
-                      <div 
-                        className="w-2.5 h-2.5 rounded-full border border-black/10 dark:border-white/10 shrink-0" 
-                        style={{ backgroundColor: motherInfo.tagColor || '#D7CCC8' }}
-                      />
-                      <span className="text-xs font-extrabold text-gray-800 dark:text-gray-200">{motherInfo.serialNumber}</span>
-                    </div>
-                  );
-                })()}
-              </div>
-            </div>
+            <button onClick={() => setViewingSheep(undefined)} className="shrink-0 w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80 transition">
+              <X size={20} />
+            </button>
           </div>
-          <button onClick={() => setViewingSheep(undefined)} className="p-2 rounded-full hover:bg-gray-100 text-gray-400 transition dark:hover:bg-slate-800">
-            <X size={24} />
-          </button>
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <span className="text-xs font-semibold px-2 py-1 rounded-lg bg-white/15">
+              {isMale ? tr("ذكر") : tr("أنثى")} · {tr(getAnimalAgeLabel(sheep.birthDate, sheep.type, sheep.gender))}
+            </span>
+            <span className="text-xs font-medium px-2 py-1 rounded-lg bg-white/10 text-white/80" dir={isEnglish ? 'ltr' : 'rtl'}>{calculateDetailedAge(sheep.birthDate)}</span>
+            {(() => {
+              const motherInfo = getMotherInfo();
+              if (!motherInfo) return null;
+              return (
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-2 py-1 rounded-lg bg-white/15">
+                  {tr("رقم الأم:")}
+                  <span className="w-2.5 h-2.5 rounded-full ring-1 ring-white/40" style={{ backgroundColor: motherInfo.tagColor || '#D7CCC8' }} />
+                  {motherInfo.serialNumber}
+                </span>
+              );
+            })()}
+            {sheep.nickname && (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-lg bg-orange-400/25 text-orange-100">
+                <Star size={12} /> {sheep.nickname}
+              </span>
+            )}
+          </div>
         </div>
 
-        {sheep.nickname && (
-          <div className="mb-4 flex items-center gap-2 bg-orange-50/50 p-2 rounded-xl border border-orange-100 dark:bg-orange-900/10 dark:border-orange-800/20">
-            <Star size={14} className="text-orange-500" />
-            <span className="text-sm font-bold text-orange-700 dark:text-orange-300">{sheep.nickname}</span>
-          </div>
-        )}
+        <div className="p-4 space-y-3">
+          {/* Status */}
+          <div className="flex items-stretch gap-2">
+            {sheep.status === 'sick' ? (
+              <button
+                onClick={async () => {
+                  showConfirm(tr("تأكيد الشفاء"), tr("هل أنت متأكد من تسجيل الشفاء لهذه الحالة؟"), async () => {
+                    try {
+                        await updateDoc(doc(db, 'farms', ownerId, 'sheep', sheep.id), { status: 'healthy' });
+                        setViewingSheep(undefined);
+                    } catch (e) {
+                        console.error('Update status error:', e);
+                        showAlert('error', tr("خطأ"), tr("حدث خطأ أثناء تحديث الحالة."));
+                    }
+                  });
+                }}
+                className={statusTile('bad')}
+              >
+                <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Activity size={18} /></span>
+                <span className="text-sm font-bold">{tr("مريض")}</span>
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  setViewingSheep(undefined);
+                  openMedicalModal(sheep, { defaultStatusOnSave: 'sick', allowNoName: true, defaultRecordType: 'treatment' });
+                }}
+                className={statusTile('ok')}
+              >
+                <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><HeartPulse size={18} /></span>
+                <span className="text-sm font-bold">{tr("سليم")}</span>
+              </button>
+            )}
 
-        {sheep.notes && (
-          <div className="text-sm text-gray-600 bg-white/50 border border-gray-100 rounded-2xl p-4 mb-6 text-start dark:bg-slate-800 dark:border-slate-700/50">
-            <span className="font-black text-gray-400 block mb-2 text-xs">{tr("الملاحظات")}</span>
-            <p className="dark:text-gray-300 leading-relaxed text-xs">{sheep.notes}</p>
-          </div>
-        )}
+            {/* Reproduction Status (Females Only) */}
+            {sheep.gender === 'female' && (() => {
+              const ageLabel = getAnimalAgeLabel(sheep.birthDate, sheep.type, sheep.gender);
+              const isBaby = ageLabel === 'طفل' || ageLabel === 'حوار' || ageLabel === 'مخلول' || ageLabel === 'صوص' || ageLabel === 'فرخ' || ageLabel === 'زغلول' || ageLabel === 'صوص البط' || ageLabel === 'فـريخ';
+              if (isBaby) return null;
 
-        {/* Status Buttons */}
-        <div className="flex items-center justify-center gap-3 mb-6 mt-2">
-          {/* Health Status Button */}
-          {sheep.status === 'sick' ? (
-            <button
-              onClick={async () => {
-                showConfirm(tr("تأكيد الشفاء"), tr("هل أنت متأكد من تسجيل الشفاء لهذه الحالة؟"), async () => {
-                  try {
-                      await updateDoc(doc(db, 'farms', ownerId, 'sheep', sheep.id), { status: 'healthy' });
-                      setViewingSheep(undefined);
-                  } catch (e) {
-                      console.error('Update status error:', e);
-                      showAlert('error', tr("خطأ"), tr("حدث خطأ أثناء تحديث الحالة."));
+              if (!sheep.reproductionStatus || sheep.reproductionStatus === 'empty') {
+                return (
+                  <button
+                    onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'empty', nextStatus: 'pregnant', expectedDurationDays: 150 })}
+                    className={statusTile('warn')}
+                  >
+                    <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Baby size={18} /></span>
+                    <span className="text-sm font-bold">{tr("غير مضرع")}</span>
+                  </button>
+                );
+              } else if (sheep.reproductionStatus === 'pregnant') {
+                const daysPregnant = sheep.pregnancyDate ? Math.max(0, Math.floor((Date.now() - new Date(sheep.pregnancyDate).getTime()) / (1000 * 60 * 60 * 24))) : 0;
+                const remainingDays = Math.max(0, 150 - daysPregnant);
+                return (
+                  <button
+                    onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'pregnant', nextStatus: 'mother', expectedDurationDays: 90 })}
+                    className={statusTile('rose')}
+                  >
+                    <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Baby size={18} /></span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold">{tr("مضرع")}</span>
+                      <span className="block text-[11px] opacity-75">{tr("(باقي")} {remainingDays} {tr("يوم)")}</span>
+                    </span>
+                  </button>
+                );
+              } else {
+                let remainingLactation = 90;
+                if (sheep.lactationStartDate) {
+                  const startTime = new Date(sheep.lactationStartDate).getTime();
+                  if (!isNaN(startTime)) {
+                    const daysLactation = Math.max(0, Math.floor((Date.now() - startTime) / (1000 * 60 * 60 * 24)));
+                    remainingLactation = Math.max(0, 90 - daysLactation);
                   }
-                });
-              }}
-              className="flex-1 flex flex-row-reverse items-center justify-center gap-2 py-3 px-2 text-[12.5px] font-black text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 rounded-2xl shadow-sm transition"
-            >
-              {tr("مريض")}
-              <Activity size={16} className="text-red-500" />
-            </button>
-          ) : (
-            <button
-              onClick={() => {
-                setViewingSheep(undefined);
-                openMedicalModal(sheep, { defaultStatusOnSave: 'sick', allowNoName: true, defaultRecordType: 'treatment' });
-              }}
-              className="flex-1 flex flex-row-reverse items-center justify-center gap-2 py-3 px-2 text-[12.5px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-2xl shadow-sm transition"
-            >
-              {tr("سليم")}
-              <HeartPulse size={16} className="text-emerald-500" />
-            </button>
-          )}
-
-          {/* Reproduction Status Button (Females Only) */}
-          {sheep.gender === 'female' && (() => {
-            const ageLabel = getAnimalAgeLabel(sheep.birthDate, sheep.type, sheep.gender);
-            const isBaby = ageLabel === 'طفل' || ageLabel === 'حوار' || ageLabel === 'مخلول' || ageLabel === 'صوص' || ageLabel === 'فرخ' || ageLabel === 'زغلول' || ageLabel === 'صوص البط' || ageLabel === 'فـريخ';
-            if (isBaby) return null;
-
-            if (!sheep.reproductionStatus || sheep.reproductionStatus === 'empty') {
-              return (
-                <button
-                  onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'empty', nextStatus: 'pregnant', expectedDurationDays: 150 })}
-                  className="flex-1 flex flex-row-reverse items-center justify-center gap-2 py-3 px-2 text-[12.5px] font-black text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-2xl shadow-sm transition"
-                >
-                  {tr("غير مضرع")}
-                  <Baby size={16} className="text-amber-500" />
-                </button>
-              );
-            } else if (sheep.reproductionStatus === 'pregnant') {
-              const daysPregnant = sheep.pregnancyDate ? Math.max(0, Math.floor((Date.now() - new Date(sheep.pregnancyDate).getTime()) / (1000 * 60 * 60 * 24))) : 0;
-              const remainingDays = Math.max(0, 150 - daysPregnant);
-              return (
-                <button
-                  onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'pregnant', nextStatus: 'mother', expectedDurationDays: 90 })}
-                  className="flex-1 flex flex-col items-center justify-center gap-1 py-2 px-2 font-black text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 rounded-2xl shadow-sm transition animate-pulse"
-                >
-                  <div className="flex items-center gap-1.5 text-[12.5px]">
-                    <span>{tr("مضرع")}</span>
-                    <Baby size={16} className="text-rose-500" />
-                  </div>
-                  <span className="text-[11px] opacity-80">{tr("(باقي")} {remainingDays} {tr("يوم)")}</span>
-                </button>
-              );
-            } else {
-              let remainingLactation = 90;
-              if (sheep.lactationStartDate) {
-                const startTime = new Date(sheep.lactationStartDate).getTime();
-                if (!isNaN(startTime)) {
-                  const daysLactation = Math.max(0, Math.floor((Date.now() - startTime) / (1000 * 60 * 60 * 24)));
-                  remainingLactation = Math.max(0, 90 - daysLactation);
                 }
+                return (
+                  <button
+                    onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'mother', nextStatus: 'empty', expectedDurationDays: 0 })}
+                    className={statusTile('pink')}
+                  >
+                    <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Baby size={18} /></span>
+                    <span className="min-w-0">
+                      <span className="block text-sm font-bold">{tr("أم حضانة")}</span>
+                      <span className="block text-[11px] opacity-75">{tr("(باقي")} {remainingLactation} {tr("يوم)")}</span>
+                    </span>
+                  </button>
+                );
               }
+            })()}
+          </div>
+
+          {/* Warning if pregnant for > 5 months */}
+          {sheep.gender === 'female' && sheep.reproductionStatus === 'pregnant' && sheep.pregnancyDate && (() => {
+            const start = new Date(sheep.pregnancyDate);
+            const diffDays = Math.ceil(Math.abs(Date.now() - start.getTime()) / (1000 * 60 * 60 * 24));
+            if (diffDays >= 150) {
               return (
-                <button
-                  onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'mother', nextStatus: 'empty', expectedDurationDays: 0 })}
-                  className="flex-1 flex flex-col items-center justify-center gap-1 py-2 px-2 font-black text-pink-700 bg-pink-50 border border-pink-200 hover:bg-pink-100 rounded-2xl shadow-sm transition"
-                >
-                  <div className="flex items-center gap-1.5 text-[12.5px]">
-                    <span>{tr("أم حضانة")}</span>
-                    <Baby size={16} className="text-pink-500" />
-                  </div>
-                  <span className="text-[11px] opacity-80">{tr("(باقي")} {remainingLactation} {tr("يوم)")}</span>
-                </button>
+                <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-3 py-2.5 rounded-xl dark:bg-amber-900/20 dark:border-amber-800/40 dark:text-amber-300">
+                  <AlertTriangle size={15} className="shrink-0 text-amber-500" />
+                  {tr("⚠️ تنبيه: مضى أكثر من 5 أشهر على الحمل!").replace('⚠️ ', '')}
+                </div>
               );
             }
+            return null;
           })()}
-        </div>
 
-        {/* Warning if pregnant for > 5 months */}
-        {sheep.gender === 'female' && sheep.reproductionStatus === 'pregnant' && sheep.pregnancyDate && (() => {
-          const start = new Date(sheep.pregnancyDate);
-          const diffDays = Math.ceil(Math.abs(Date.now() - start.getTime()) / (1000 * 60 * 60 * 24));
-          if (diffDays >= 150) {
-            return (
-              <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-bold p-2.5 rounded-xl text-center mb-6">
-                {tr("⚠️ تنبيه: مضى أكثر من 5 أشهر على الحمل!")}
-              </div>
-            );
-          }
-          return null;
-        })()}
-
-        <div className="grid grid-cols-3 gap-3">
-          {can('canAddMedical') && (
-            <button onClick={() => { setViewingSheep(undefined); openMedicalModal(sheep); }} className="relative flex flex-col items-center justify-center gap-2 py-4 rounded-2xl text-[12.5px] font-black text-purple-700 bg-purple-50 hover:bg-purple-100 transition premium-shadow dark:bg-purple-900/20 dark:text-purple-300">
-              <Syringe size={20} />
-              {tr("تحصين")}
-              {hasPendingVaccines(sheep) && (
-                <span className="absolute top-3 start-3 w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse border-2 border-white"></span>
-              )}
-            </button>
+          {sheep.notes && (
+            <div className="text-start bg-white border border-gray-100 rounded-2xl px-3.5 py-3 dark:bg-slate-800 dark:border-slate-700">
+              <span className="block text-[11px] font-semibold text-gray-400 mb-1">{tr("الملاحظات")}</span>
+              <p className="text-sm text-gray-700 leading-relaxed dark:text-gray-300">{sheep.notes}</p>
+            </div>
           )}
 
-          {can('canMoveAnimals') && (
-            <button onClick={() => { setViewingSheep(undefined); openMoveModal(sheep); }} className="flex flex-col items-center justify-center gap-2 py-4 rounded-2xl text-[12.5px] font-black text-orange-700 bg-orange-50 hover:bg-orange-100 transition premium-shadow dark:bg-orange-900/20 dark:text-orange-300">
-              <ArrowRightLeft size={20} />
-              {tr("الاجراءات")}
-            </button>
-          )}
+          {/* Actions */}
+          <div className="flex gap-2 pt-1">
+            {can('canAddMedical') && (
+              <button onClick={() => { setViewingSheep(undefined); openMedicalModal(sheep); }} className={actionBtn}>
+                <Syringe size={20} className="text-brand-600 dark:text-orange-400" />
+                {tr("تحصين")}
+                {hasPendingVaccines(sheep) && (
+                  <span className="absolute top-2 end-2 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white dark:ring-slate-800"></span>
+                )}
+              </button>
+            )}
 
-          {can('canEditAnimals') && (
-            <button onClick={() => { setViewingSheep(undefined); openEditSheepModal(sheep); }} className="flex flex-col items-center justify-center gap-2 py-4 rounded-2xl text-[12.5px] font-black text-blue-700 bg-blue-50 hover:bg-blue-100 transition premium-shadow dark:bg-blue-900/20 dark:text-blue-300">
-              <Edit size={20} />
-              {tr("تعديل")}
-            </button>
-          )}
+            {can('canMoveAnimals') && (
+              <button onClick={() => { setViewingSheep(undefined); openMoveModal(sheep); }} className={actionBtn}>
+                <ArrowRightLeft size={20} className="text-brand-600 dark:text-orange-400" />
+                {tr("الاجراءات")}
+              </button>
+            )}
+
+            {can('canEditAnimals') && (
+              <button onClick={() => { setViewingSheep(undefined); openEditSheepModal(sheep); }} className={actionBtn}>
+                <Edit size={20} className="text-brand-600 dark:text-orange-400" />
+                {tr("تعديل")}
+              </button>
+            )}
+          </div>
         </div>
       </div>
     );
