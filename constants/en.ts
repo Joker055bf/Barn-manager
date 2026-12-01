@@ -1072,4 +1072,5 @@ export const en: Record<string, string> = {
   "الأقسام": "Sections",
   "أقسام": "sections",
   "فارغ": "Empty",
+  "تحصين مستحق": "Vaccine due",
 };
