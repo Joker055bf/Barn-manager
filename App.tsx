@@ -1938,7 +1938,7 @@ function App() {
       <div
         key={sheep.id}
         onClick={handleCardClick}
-        className={`group relative flex items-center gap-3 rounded-2xl ps-2 pe-3 py-2 border cursor-pointer transition-all duration-200 ${
+        className={`group relative flex flex-col items-center text-center rounded-2xl px-1.5 pt-2.5 pb-2 border cursor-pointer overflow-hidden transition-all duration-200 ${
           isBulkSelectMode
             ? isSelected
               ? 'bg-brand-50 border-brand-500 ring-2 ring-brand-500/30 dark:bg-orange-400/10 dark:border-orange-500'
@@ -1946,36 +1946,28 @@ function App() {
             : 'bg-white border-gray-100 shadow-sm hover:border-brand-200 hover:shadow-md dark:bg-slate-900 dark:border-slate-800 dark:hover:border-slate-700'
         }`}
       >
-        {/* Ear tag: number on a neutral tile, the real tag colour as a stripe */}
-        <div className="relative shrink-0 w-[4.25rem] h-12 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-center overflow-hidden dark:bg-slate-800 dark:border-slate-700">
-          <span className="absolute inset-y-0 start-0 w-1.5" style={{ backgroundColor: tagColor }} />
-          <span className="ps-1 font-bold text-lg tabular-nums text-gray-900 dark:text-gray-100">{sheep.serialNumber}</span>
-        </div>
-
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="font-semibold text-sm text-gray-900 dark:text-gray-100 truncate">{tr(sheep.type)}</span>
-            <span className={`shrink-0 text-[11px] font-semibold px-1.5 py-0.5 rounded-md ${isMale ? 'bg-sky-50 text-sky-700 dark:bg-sky-900/30 dark:text-sky-300' : 'bg-rose-50 text-rose-600 dark:bg-rose-900/30 dark:text-rose-300'}`}>
-              {isMale ? tr("ذكر") : tr("أنثى")}
-            </span>
-          </div>
-          <p className="mt-0.5 text-xs text-gray-400 dark:text-slate-500 truncate">
-            {tr(getAnimalAgeLabel(sheep.birthDate, sheep.type, sheep.gender))}
-            {shouldShowPen && pen ? ` · ${pen.name}` : ''}
-          </p>
-        </div>
+        {/* The animal's real tag colour, as a thin band */}
+        <span className="absolute top-0 inset-x-0 h-1" style={{ backgroundColor: tagColor }} />
 
         {pending && !isBulkSelectMode && (
-          <span className="shrink-0 w-2.5 h-2.5 rounded-full bg-red-500 ring-4 ring-red-500/15" title={tr("تحصين مستحق")} />
+          <span className="absolute top-2 start-2 w-2 h-2 rounded-full bg-red-500 ring-2 ring-red-500/20" title={tr("تحصين مستحق")} />
         )}
-
         {isBulkSelectMode && (
-          <div className={`shrink-0 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
+          <span className={`absolute top-1.5 end-1.5 w-4 h-4 rounded-full border-2 flex items-center justify-center ${
             isSelected ? 'bg-brand-600 border-brand-600' : 'bg-white border-gray-300 dark:bg-slate-800 dark:border-slate-600'
           }`}>
-            {isSelected && <Check size={11} strokeWidth={3} className="text-white" />}
-          </div>
+            {isSelected && <Check size={9} strokeWidth={3} className="text-white" />}
+          </span>
         )}
+
+        <span className="font-bold text-lg leading-tight tabular-nums text-gray-900 dark:text-gray-100">{sheep.serialNumber}</span>
+        <span className="mt-0.5 text-[11px] font-medium text-gray-500 dark:text-gray-400 truncate max-w-full">
+          {tr(sheep.type)} · <span className={isMale ? 'text-sky-600 dark:text-sky-400' : 'text-rose-500 dark:text-rose-400'}>{isMale ? tr("ذكر") : tr("أنثى")}</span>
+        </span>
+        <span className="text-[10px] text-gray-400 dark:text-slate-500 truncate max-w-full">
+          {tr(getAnimalAgeLabel(sheep.birthDate, sheep.type, sheep.gender))}
+          {shouldShowPen && pen ? ` · ${pen.name}` : ''}
+        </span>
       </div>
     );
   };
@@ -3165,7 +3157,7 @@ function App() {
                             )}
 
                             {filteredSheepList.length > 0 ? (
-                              <div className={`stagger grid ${ (selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? 'grid-cols-1 md:grid-cols-2 gap-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2' }`}>
+                              <div className={`stagger grid ${ (selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? 'grid-cols-1 md:grid-cols-2 gap-4' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2' }`}>
                                 {(selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') && !isBulkSelectMode ? (
                                    Object.values(filteredSheepList.reduce((acc, s) => {
                                       const key = `${s.type}-${s.tagColor || 'none'}`;
@@ -3205,7 +3197,7 @@ function App() {
                         <div className="px-4 md:px-8 mt-2">
                           <div className="bg-white/80 rounded-[2.5rem] shadow-sm border border-gray-100 p-6 dark:bg-slate-900 animate-slide-up">
                             {displayedSheep.length > 0 ? (
-                              <div className={`grid ${ (selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? 'grid-cols-1 md:grid-cols-2 gap-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2' }`}>
+                              <div className={`grid ${ (selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? 'grid-cols-1 md:grid-cols-2 gap-4' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2' }`}>
                                 {(selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? (
                                    Object.values(displayedSheep.reduce((acc, s) => {
                                       const key = `${s.type}-${s.tagColor || 'none'}`;
@@ -3539,7 +3531,7 @@ function App() {
 
              <div className="bg-white/80 rounded-[2.5rem] shadow-sm border border-gray-100 p-6 dark:bg-slate-900">
                 {displayedSheep.length > 0 ? (
-                  <div className={`grid ${ (selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? 'grid-cols-1 md:grid-cols-2 gap-4' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2' }`}>
+                  <div className={`grid ${ (selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? 'grid-cols-1 md:grid-cols-2 gap-4' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2' }`}>
                     {(selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? (
                        Object.values(displayedSheep.reduce((acc, s) => {
                           const key = `${s.type}-${s.tagColor || 'none'}`;
