@@ -59,7 +59,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const [importStatus, setImportStatus] = useState<string | null>(null);
     const [isSavingProfile, setIsSavingProfile] = useState(false);
     const [isTestingNotifications, setIsTestingNotifications] = useState(false);
-    
+
 
     // Profile Secure Actions State
     const [activeAction, setActiveAction] = useState<'editName' | 'editUsername' | 'editPassword' | 'editEmail' | null>(null);
@@ -107,7 +107,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             const data = getBackupData();
             const jsonString = JSON.stringify(data, null, 2);
             const fileName = `barn_backup_${new Date().toISOString().slice(0, 10)}.json`;
-            
+
             // --- NATIVE APP (Capacitor) Logic ---
             if (Capacitor.isNativePlatform()) {
                 try {
@@ -176,7 +176,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         if (!file) return;
 
         setImportStatus(tr("⏳ جاري استيراد البيانات..."));
-        
+
         const reader = new FileReader();
         reader.onload = async (ev) => {
             try {
@@ -222,7 +222,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             }
         };
         reader.readAsText(file);
-        
+
         if (fileInputRef.current) fileInputRef.current.value = '';
     };
 
@@ -237,24 +237,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             />
 
             {/* Modal Content */}
-            <div className="bg-paper rounded-[2.5rem] w-full max-w-sm shadow-2xl scale-100 relative overflow-hidden dark:bg-slate-900 dark:border dark:border-slate-800 max-h-[90vh] flex flex-col animate-scale-in">
+            <div className="bg-paper rounded-sheet w-full max-w-sm shadow-2xl scale-100 relative overflow-hidden dark:bg-slate-900 dark:border dark:border-slate-800 max-h-[90vh] flex flex-col animate-scale-in">
 
                 {/* Header */}
-                <div className="home-hero p-8 text-white text-center relative shrink-0">
-                    <button
-                        onClick={handleClose}
-                        className="absolute top-6 start-6 text-white/60 hover:text-white hover:bg-white/10 p-2 rounded-full transition"
-                    >
-                        <X size={24} />
-                    </button>
-                    <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 border border-white/20 shadow-xl">
-                        <Settings className="w-8 h-8 text-orange-100" />
+                <div className="home-hero px-5 py-4 text-white flex items-center justify-between gap-3 shrink-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 shrink-0 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center">
+                            <Settings size={20} className="text-orange-200" />
+                        </div>
+                        <div className="min-w-0">
+                            <h2 className="text-lg font-bold leading-tight">{language === 'en' ? 'Settings' : tr("الإعدادات")}</h2>
+                            <p className="text-white/60 text-xs">{language === 'en' ? 'Core Preferences' : tr("تفضيلات النظام")}</p>
+                        </div>
                     </div>
-                    <h2 className="text-3xl font-black mb-1">{language === 'en' ? 'Settings' : tr("الإعدادات")}</h2>
-                    <p className="text-orange-100/60 text-xs font-bold">{language === 'en' ? 'Core Preferences' : tr("تفضيلات النظام")}</p>
+                    <button onClick={handleClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
+                        <X size={20} />
+                    </button>
                 </div>
 
-                <div className="p-6 space-y-10 overflow-y-auto custom-scrollbar flex-1">
+                <div className="p-5 space-y-7 overflow-y-auto custom-scrollbar flex-1">
 
                     {/* Farm Profile Section */}
                     {currentUser?.role === 'owner' ? (
@@ -263,10 +264,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 <User size={22} className="text-brand-500 dark:text-orange-500" />
                                 {tr("الملف الشخصي")}
                             </h3>
-                            
+
                             {activeAction === null && (
                                 <div className="space-y-4 animate-fade-in">
-                                    <div className="bg-white/50 border border-gray-100/80 rounded-[2rem] p-5 dark:bg-slate-800/40 dark:border-slate-700/30">
+                                    <div className="bg-white/50 border border-gray-100/80 rounded-card p-5 dark:bg-slate-800/40 dark:border-slate-700/30">
                                         <div className="flex justify-between items-center text-sm">
                                             <span className="text-gray-400 font-bold">{tr("اسم المالك:")}</span>
                                             <span className="text-gray-800 font-black dark:text-gray-200">{currentUser?.name}</span>
@@ -310,7 +311,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             )}
 
                             {activeAction !== null && step === 'askPassword' && (
-                                <div className="space-y-4 p-5 bg-orange-50/40 rounded-[2rem] border border-orange-100 dark:bg-slate-800/40 dark:border-slate-700/50 animate-scale-in">
+                                <div className="space-y-4 p-5 bg-orange-50/40 rounded-card border border-orange-100 dark:bg-slate-800/40 dark:border-slate-700/50 animate-scale-in">
                                     <div className="flex items-center gap-3 text-brand-500 dark:text-orange-400 mb-1">
                                         <Lock size={20} />
                                         <h4 className="font-black text-sm">
@@ -395,13 +396,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             )}
 
                             {activeAction !== null && step === 'editField' && (
-                                <div className="space-y-4 p-5 bg-orange-50/40 rounded-[2rem] border border-orange-100 dark:bg-slate-800/40 dark:border-slate-700/50 animate-scale-in">
+                                <div className="space-y-4 p-5 bg-orange-50/40 rounded-card border border-orange-100 dark:bg-slate-800/40 dark:border-slate-700/50 animate-scale-in">
                                     <div className="flex items-center gap-3 text-brand-500 dark:text-orange-400 mb-1">
                                         {activeAction === 'editName' && <User size={20} />}
                                         {activeAction === 'editUsername' && <User size={20} />}
                                         {activeAction === 'editEmail' && <Mail size={20} />}
                                         {activeAction === 'editPassword' && <Lock size={20} />}
-                                        
+
                                         <h4 className="font-black text-sm">
                                             {activeAction === 'editName' && tr("تعديل اسم المالك")}
                                             {activeAction === 'editUsername' && tr("تعديل اسم المستخدم")}
@@ -489,7 +490,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             )}
                         </div>
                     ) : (
-                        <div className="p-8 bg-gray-50/50 rounded-[2.5rem] border border-gray-100 dark:bg-slate-800 dark:border-slate-700 text-center animate-fade-in">
+                        <div className="p-8 bg-gray-50/50 rounded-sheet border border-gray-100 dark:bg-slate-800 dark:border-slate-700 text-center animate-fade-in">
                             <div className="w-16 h-16 bg-white rounded-2xl shadow-sm mx-auto mb-4 flex items-center justify-center text-gray-300 dark:bg-slate-700 dark:text-slate-500">
                                 <User size={32} />
                             </div>
@@ -570,7 +571,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <Info size={22} className="text-brand-500 dark:text-orange-500" />
                             {language === 'en' ? 'Push Notifications' : tr("إشعارات الهاتف الفورية")}
                         </h3>
-                        
+
                         <div className="p-5 bg-orange-50/40 rounded-[1.5rem] border border-orange-100 dark:bg-slate-800 dark:border-slate-700 space-y-4">
                             <div className="flex justify-between items-center text-xs font-bold text-gray-600 dark:text-gray-300">
                                 <span>{language === 'en' ? 'Browser Permission:' : tr("حالة صلاحية المتصفح:")}</span>
@@ -605,7 +606,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     disabled={isTestingNotifications}
                                     onClick={async () => {
                                         if (isTestingNotifications) return;
-                                        
+
                                         setIsTestingNotifications(true);
                                         try {
                                             await onTestNotifications();
@@ -619,8 +620,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                         isTestingNotifications ? 'opacity-60 cursor-not-allowed' : ''
                                     }`}
                                 >
-                                    <span>{isTestingNotifications 
-                                        ? (language === 'en' ? '⏳ Activating...' : tr("⏳ جاري التفعيل والاختبار...")) 
+                                    <span>{isTestingNotifications
+                                        ? (language === 'en' ? '⏳ Activating...' : tr("⏳ جاري التفعيل والاختبار..."))
                                         : (language === 'en' ? '🔔 Activate & Test Now' : tr("🔔 تفعيل واختبار الإشعارات الآن"))
                                     }</span>
                                 </button>
@@ -709,7 +710,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     <Monitor size={18} className="text-gray-300 group-hover:text-indigo-500 dark:text-slate-600" />
                                 </button>
                             </div>
-                            
+
                             <input
                                 ref={fileInputRef}
                                 type="file"
@@ -731,7 +732,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                 {/* Footer */}
                 <div className="p-6 bg-gray-50 text-center dark:bg-slate-950 shrink-0 border-t border-gray-100 dark:border-slate-900">
-                    <p 
+                    <p
                         className="text-xs text-gray-400 font-black tracking-[0.2em] dark:text-slate-700 uppercase cursor-pointer select-none"
                         onClick={() => {
                             const newCount = versionTapCount + 1;

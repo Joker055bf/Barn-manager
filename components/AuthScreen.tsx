@@ -171,7 +171,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onRegisterOwner
                   type="button"
                   disabled={isBusy}
                   onClick={handleSendReset}
-                  className="flex-1 bg-white text-brand-900 py-3.5 rounded-xl font-black text-xs hover:bg-amber-50 transition cursor-pointer disabled:opacity-50"
+                  className="flex-1 bg-white dark:bg-white text-brand-900 dark:text-brand-900 py-3.5 rounded-xl font-black text-xs hover:bg-amber-50 transition cursor-pointer disabled:opacity-50"
                 >
                   {isBusy ? tr("جاري الإرسال...") : tr("إرسال رابط الاستعادة")}
                 </button>
@@ -240,7 +240,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onRegisterOwner
               ) : (
                 <button
                   type="submit"
-                  className="w-full bg-white text-brand-900 py-4 rounded-xl font-black text-base hover:bg-amber-50 transition shadow-lg active:scale-[0.98] flex items-center justify-center gap-2 mt-2 cursor-pointer"
+                  className="w-full bg-white dark:bg-white text-brand-900 dark:text-brand-900 py-4 rounded-xl font-black text-base hover:bg-amber-50 transition shadow-lg active:scale-[0.98] flex items-center justify-center gap-2 mt-2 cursor-pointer"
                 >
                   <LogIn size={20} />
                   {tr("دخول")}
@@ -345,7 +345,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onRegisterOwner
 
               <button
                 type="submit"
-                className="w-full bg-white text-brand-900 py-4 rounded-xl font-black text-base hover:bg-amber-50 transition shadow-lg active:scale-[0.98] flex items-center justify-center gap-2 mt-2 cursor-pointer"
+                className="w-full bg-white dark:bg-white text-brand-900 dark:text-brand-900 py-4 rounded-xl font-black text-base hover:bg-amber-50 transition shadow-lg active:scale-[0.98] flex items-center justify-center gap-2 mt-2 cursor-pointer"
               >
                 <UserPlus size={20} />
                 {isBusy ? tr("جاري إنشاء الحساب...") : tr("تأكيد التسجيل (مالك)")}

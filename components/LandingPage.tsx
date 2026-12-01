@@ -118,7 +118,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onRegister })
             <button
               type="button"
               onClick={onRegister}
-              className="flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-white text-brand-900 font-bold text-base shadow-2xl hover:bg-orange-50 transition"
+              className="flex items-center justify-center gap-2 px-7 py-4 rounded-2xl bg-white dark:bg-white text-brand-900 dark:text-brand-900 font-bold text-base shadow-2xl hover:bg-orange-50 transition"
             >
               <UserPlus size={20} />
               {tr("أنشئ حساب المالك")}
@@ -138,7 +138,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onRegister })
           </a>
         </div>
         {/* Soft curve into the page */}
-        <div className="absolute bottom-0 inset-x-0 h-10 bg-paper dark:bg-slate-950 rounded-t-[2.5rem]" />
+        <div className="absolute bottom-0 inset-x-0 h-10 bg-paper dark:bg-slate-950 rounded-t-sheet" />
       </header>
 
       {/* ===== What is Rai ===== */}
@@ -236,7 +236,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onRegister })
             <h2 className="text-2xl sm:text-3xl font-bold">{tr("جاهز ترتّب حلالك؟")}</h2>
             <p className="mt-2 text-white/70">{tr("سجّل حساب المالك وابدأ خلال دقيقة.")}</p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center max-w-sm sm:max-w-none mx-auto">
-              <button type="button" onClick={onRegister} className="flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white text-brand-900 font-bold shadow-2xl hover:bg-orange-50 transition">
+              <button type="button" onClick={onRegister} className="flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white dark:bg-white text-brand-900 dark:text-brand-900 font-bold shadow-2xl hover:bg-orange-50 transition">
                 <UserPlus size={19} />{tr("أنشئ حساب المالك")}
               </button>
               <button type="button" onClick={onLogin} className="flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl bg-white/10 border border-white/25 font-bold hover:bg-white/20 transition">

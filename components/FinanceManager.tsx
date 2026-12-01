@@ -159,7 +159,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
     return (
         <div className="space-y-6 animate-fade-in pb-24">
             {/* Header / Summary (Shrunk) */}
-            <div className="bg-white rounded-[2rem] p-4 shadow-sm border border-gray-100 dark:bg-slate-900 dark:border-slate-800">
+            <div className="bg-white rounded-card p-4 shadow-sm border border-gray-100 dark:bg-slate-900 dark:border-slate-800">
                 <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                     <div className="flex items-center gap-3">
                         <div className="bg-brand-500 p-2 rounded-xl text-white">
@@ -277,14 +277,14 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
             {/* Form Modal */}
             {isFormOpen && (
                 <div className="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-                    <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative">
+                    <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-sheet shadow-2xl overflow-hidden flex flex-col relative">
                         <div className={`px-6 pt-6 pb-5 text-white text-center relative ${activeTab === 'expenses' ? 'bg-red-600' : 'home-hero'}`}>
                             <button onClick={() => setIsFormOpen(false)} className="absolute top-4 end-4 w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
                                 <X size={20} />
                             </button>
                             <div className="flex flex-col items-center gap-2">
-                                <div className="bg-white/20 p-3 rounded-2xl mb-1">
-                                    {activeTab === 'expenses' ? <Receipt size={28} /> : <ShoppingBag size={28} />}
+                                <div className="bg-white/15 p-2.5 rounded-xl">
+                                    {activeTab === 'expenses' ? <Receipt size={22} /> : <ShoppingBag size={22} />}
                                 </div>
                                 <h3 className="text-xl font-bold">
                                     {activeTab === 'expenses' ? tr("إضافة مصروف") : tr("إضافة مبيعات")}

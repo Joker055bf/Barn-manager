@@ -66,19 +66,18 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
       </div>
 
       {activeTab === 'guide' && (
-        <div className="bg-paper rounded-[2.5rem] shadow-2xl border border-gray-100/50 overflow-hidden animate-scale-in dark:border-slate-800 dark:bg-slate-900">
-          <div className="home-hero p-8 text-white relative overflow-hidden flex flex-col items-center text-center">
-            <div className="relative z-10 flex flex-col items-center">
-              <h2 className="text-2xl font-black flex items-center gap-3 justify-center">
-                <ShieldCheck className="w-10 h-10" />
-                {tr("دليل التطعيمات")}
-              </h2>
-              <p className="text-purple-100 mt-3 text-sm font-bold opacity-90 max-w-xs">{tr("الجدول الاسترشادي للتحصينات الدورية للأغنام والماعز")}</p>
+        <div className="bg-paper rounded-sheet shadow-2xl border border-gray-100/50 overflow-hidden animate-scale-in dark:border-slate-800 dark:bg-slate-900">
+          <div className="home-hero px-5 py-4 text-white flex items-center gap-3">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center">
+              <ShieldCheck size={20} className="text-orange-200" />
             </div>
-            <Syringe className="absolute -start-8 -bottom-8 w-40 h-40 text-white/10 rotate-12" />
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold leading-tight">{tr("دليل التطعيمات")}</h2>
+              <p className="text-white/65 text-xs mt-0.5">{tr("الجدول الاسترشادي للتحصينات الدورية للأغنام والماعز")}</p>
+            </div>
           </div>
 
-          <div className="p-4 sm:p-8">
+          <div className="p-3 sm:p-6">
             <div className="overflow-x-auto overflow-y-auto max-h-[50vh] rounded-2xl border border-gray-50 dark:border-slate-800">
               <table className="w-full text-start border-collapse">
                 <thead>
@@ -119,7 +118,7 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
       )}
 
       {activeTab === 'log' && (
-        <div className="bg-paper rounded-[2.5rem] shadow-2xl border border-gray-100/50 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
+        <div className="bg-paper rounded-sheet shadow-2xl border border-gray-100/50 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
           <div className="p-4 sm:p-5 border-b border-gray-50 flex flex-col md:flex-row items-center justify-between gap-4 dark:border-slate-800">
             <div>
               <h2 className="text-lg font-black text-gray-900 dark:text-gray-100 flex items-center gap-2">
@@ -167,8 +166,8 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
                         <tr key={record.recordId} className="hover:bg-gray-50/50 transition dark:hover:bg-slate-800/20">
                           <td className="p-1.5">
                              <div className="flex items-center gap-1.5">
-                               <div 
-                                 className="w-2.5 h-2.5 rounded-full border border-black/10 dark:border-white/10 shrink-0" 
+                               <div
+                                 className="w-2.5 h-2.5 rounded-full border border-black/10 dark:border-white/10 shrink-0"
                                  style={{ backgroundColor: record.tagColor || '#795548' }}
                                />
                                <span className="font-black text-gray-900 dark:text-gray-100 text-[13px]">{record.serialNumber}</span>

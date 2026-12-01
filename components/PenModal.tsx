@@ -66,7 +66,7 @@ export const PenModal: React.FC<PenModalProps> = ({ isOpen, onClose, onSave, ini
 
   return (
     <div className="modal-backdrop fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-paper rounded-[2.5rem] w-full max-w-sm shadow-2xl overflow-hidden animate-scale-in dark:bg-slate-900">
+      <div className="bg-paper rounded-sheet w-full max-w-sm shadow-2xl overflow-hidden animate-scale-in dark:bg-slate-900">
         {/* Header */}
         <div className="home-hero flex justify-between items-center px-5 py-4 text-white">
           <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">

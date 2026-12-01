@@ -132,7 +132,7 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
 
   return (
     <div className="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-      <div className="bg-paper rounded-[2.5rem] w-full max-w-xl h-[85vh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900">
+      <div className="bg-paper rounded-sheet w-full max-w-xl h-[85vh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900">
 
         {/* Header */}
         <div className="home-hero flex justify-between items-center px-5 py-4 shrink-0">

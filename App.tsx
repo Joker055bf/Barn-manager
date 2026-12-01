@@ -2375,7 +2375,7 @@ function App() {
       <div
         key={pen.id}
         onClick={() => pen.isGroup ? enterGroup(pen.id) : enterSheepList(pen.id)}
-        className="flex-none w-[48%] md:w-[280px] snap-center flex flex-col bg-paper rounded-[2.5rem] p-5 shadow-sm border border-gray-100/50 transition-all duration-500 relative cursor-pointer hover:shadow-xl hover:border-brand-500/20 group hover-glow dark:bg-slate-900 dark:border-slate-800"
+        className="flex-none w-[48%] md:w-[280px] snap-center flex flex-col bg-paper rounded-sheet p-5 shadow-sm border border-gray-100/50 transition-all duration-500 relative cursor-pointer hover:shadow-xl hover:border-brand-500/20 group hover-glow dark:bg-slate-900 dark:border-slate-800"
       >
         <div className="flex justify-between items-start mb-2">
           <h3 className="font-black text-lg text-brand-900 dark:text-gray-200 group-hover:text-brand-500 transition-colors line-clamp-1 w-full text-center">
@@ -2862,7 +2862,7 @@ function App() {
 
 
                       {!selectedPenId && isAnimalFilterOpen && (
-                        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-[2rem] p-5 shadow-sm border border-gray-100 dark:border-slate-800 mx-4 md:mx-8 mb-6 mt-2 animate-fade-in-down" dir={isEnglish ? 'ltr' : 'rtl'}>
+                        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-card p-5 shadow-sm border border-gray-100 dark:border-slate-800 mx-4 md:mx-8 mb-6 mt-2 animate-fade-in-down" dir={isEnglish ? 'ltr' : 'rtl'}>
                           <h4 className="text-xs font-black text-gray-400 mb-3">{tr("البحث والتصفية في الحظيرة")}</h4>
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-start">
                             {/* Search by Number */}
@@ -3084,7 +3084,7 @@ function App() {
                       {/* Display Animal Search Results if active (instead of section cards) */}
                       {!selectedPenId && isAnimalSearchActive && (
                         <div className="px-4 md:px-8 pb-10">
-                          <div className="bg-white/80 rounded-[2.5rem] shadow-sm border border-gray-100 p-6 dark:bg-slate-900 animate-slide-up">
+                          <div className="bg-white/80 rounded-sheet shadow-sm border border-gray-100 p-6 dark:bg-slate-900 animate-slide-up">
                             <div className="flex flex-wrap items-center justify-between gap-3 mb-4" dir={isEnglish ? 'ltr' : 'rtl'}>
                               <div className="flex items-center gap-2 flex-wrap">
                                 <h3 className="text-sm font-black text-brand-900 dark:text-gray-100 whitespace-nowrap">
@@ -3203,7 +3203,7 @@ function App() {
                       {/* Inside Section View (ONLY shown when selectedPenId is set, clean with no filters) */}
                       {selectedPenId && (
                         <div className="px-4 md:px-8 mt-2">
-                          <div className="bg-white/80 rounded-[2.5rem] shadow-sm border border-gray-100 p-6 dark:bg-slate-900 animate-slide-up">
+                          <div className="bg-white/80 rounded-sheet shadow-sm border border-gray-100 p-6 dark:bg-slate-900 animate-slide-up">
                             {displayedSheep.length > 0 ? (
                               <div className={`grid ${ (selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? 'grid-cols-1 md:grid-cols-2 gap-4' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2' }`}>
                                 {(selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? (
@@ -3278,7 +3278,7 @@ function App() {
                                 </div>
                                 <div
                                   onDoubleClick={() => setIsTypeAgeStatsOpen(true)}
-                                  className="bg-white/90 rounded-[2rem] p-4 shadow-sm border border-gray-100 flex items-center justify-between gap-6 dark:bg-slate-900 dark:border-slate-800 backdrop-blur-md cursor-pointer hover:shadow-md transition-shadow"
+                                  className="bg-white/90 rounded-card p-4 shadow-sm border border-gray-100 flex items-center justify-between gap-6 dark:bg-slate-900 dark:border-slate-800 backdrop-blur-md cursor-pointer hover:shadow-md transition-shadow"
                                   title={tr("انقر مزدوجاً لعرض تفاصيل الأعمار")}
                                 >
                                   <div className="flex-1 grid gap-2 max-h-24 overflow-y-auto ps-2 custom-scrollbar">
@@ -3315,7 +3315,7 @@ function App() {
                               {/* Recent Events Section (Inside Barn View) - Under Type Stats */}
                               {can('canViewEvents') && (
                                 <div className="mt-8 px-4 md:px-8 animate-fade-in">
-                                  <div className="bg-white/95 rounded-[2rem] p-5 shadow-sm border border-gray-100 dark:bg-slate-900 dark:border-slate-800 backdrop-blur-md">
+                                  <div className="bg-white/95 rounded-card p-5 shadow-sm border border-gray-100 dark:bg-slate-900 dark:border-slate-800 backdrop-blur-md">
                                     <div className="flex justify-between items-center mb-6">
                                       <button onClick={() => setIsRecentsOpen(true)} className="text-xs font-bold text-gray-400 hover:text-brand-500 flex items-center gap-1 bg-gray-50 px-2 py-1.5 rounded-lg transition dark:bg-slate-800">
                                         {tr("سجل كامل")} <ChevronLeft size={10} className="rotate-180" />
@@ -3537,7 +3537,7 @@ function App() {
                </div>
              )}
 
-             <div className="bg-white/80 rounded-[2.5rem] shadow-sm border border-gray-100 p-6 dark:bg-slate-900">
+             <div className="bg-white/80 rounded-sheet shadow-sm border border-gray-100 p-6 dark:bg-slate-900">
                 {displayedSheep.length > 0 ? (
                   <div className={`grid ${ (selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? 'grid-cols-1 md:grid-cols-2 gap-4' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2' }`}>
                     {(selectedGroup?.animalType === 'chickens' || selectedGroup?.animalType === 'pigeons') ? (
@@ -3577,7 +3577,7 @@ function App() {
       {/* Dashboard Summary Modal - Restored and Restricted */}
       {isDashboardOpen && (
         <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-          <div className="bg-paper w-full max-w-sm h-[85vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col relative border border-paper-edge animate-scale-in dark:bg-slate-950 dark:border-slate-800">
+          <div className="bg-paper w-full max-w-sm h-[85vh] rounded-sheet shadow-2xl overflow-hidden flex flex-col relative border border-paper-edge animate-scale-in dark:bg-slate-950 dark:border-slate-800">
             {/* Header */}
             <div className="home-hero px-5 py-4 mb-5 flex justify-between items-center text-white no-print">
               <button
@@ -3620,7 +3620,7 @@ function App() {
               </div>
 
               {/* Recent Worker Activities Card (Timeline Style) - Only for owner */}
-              {isOwner && <div className="bg-white border border-gray-100 rounded-[2rem] p-5 shadow-sm space-y-4 dark:bg-slate-900 dark:border-slate-800">
+              {isOwner && <div className="bg-white border border-gray-100 rounded-card p-5 shadow-sm space-y-4 dark:bg-slate-900 dark:border-slate-800">
                 <div className="flex items-center justify-between">
                   <button
                     onClick={async () => {
@@ -3745,7 +3745,7 @@ function App() {
       {/* Recent Events Full Modal */}
       {isRecentsOpen && (
         <div className="modal-backdrop fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-paper w-full max-w-lg h-[80vh] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col">
+          <div className="bg-paper w-full max-w-lg h-[80vh] rounded-card shadow-2xl overflow-hidden flex flex-col">
             <div className="p-5 border-b border-gray-100 bg-white dark:bg-slate-900 dark:border-slate-800">
               <div className="home-hero -mx-5 -mt-5 mb-4 px-5 py-4 flex justify-between items-center text-white">
                 <h3 className="font-bold text-lg text-white flex items-center gap-2">
@@ -4237,7 +4237,7 @@ function App() {
 
         return (
           <div className="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-            <div className="bg-paper rounded-[2rem] w-full max-w-sm shadow-2xl overflow-hidden border border-gray-100 dark:bg-slate-900 dark:border-slate-800">
+            <div className="bg-paper rounded-card w-full max-w-sm shadow-2xl overflow-hidden border border-gray-100 dark:bg-slate-900 dark:border-slate-800">
               <div className="p-6 text-center">
                 <div className="w-16 h-16 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mx-auto mb-4 dark:bg-purple-900/30 dark:text-purple-400">
                   <Baby size={32} />
@@ -4460,7 +4460,7 @@ function App() {
       {/* Worker Activity Log Modal */}
       {isWorkerActivityOpen && isOwner && (
         <div className="modal-backdrop fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-          <div className="bg-paper w-full max-w-xl h-[85vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
+          <div className="bg-paper w-full max-w-xl h-[85vh] rounded-sheet shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
             <div className="p-5 border-b border-gray-100 bg-white dark:bg-slate-900 dark:border-slate-800 shrink-0">
               <div className="home-hero -mx-5 -mt-5 mb-4 px-5 py-4 flex justify-between items-center text-white">
                 <h3 className="font-bold text-lg text-white flex items-center gap-2">

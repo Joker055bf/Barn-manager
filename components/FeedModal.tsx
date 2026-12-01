@@ -163,9 +163,9 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
 
   return (
     <div className="modal-backdrop fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-paper rounded-[2.5rem] w-full max-w-md shadow-2xl border border-paper-edge/50 animate-scale-in my-auto">
+      <div className="bg-paper rounded-sheet w-full max-w-md shadow-2xl border border-paper-edge/50 animate-scale-in my-auto">
         {/* Header */}
-        <div className="home-hero flex justify-between items-center px-5 py-4 rounded-t-[2.5rem] text-white">
+        <div className="home-hero flex justify-between items-center px-5 py-4 rounded-t-sheet text-white">
           <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
             <X size={20} />
           </button>

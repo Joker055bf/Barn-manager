@@ -220,6 +220,35 @@
 }
 
 /* ==========================================================================
+   Dark-mode safety net
+   Older screens set light surfaces/text with no dark: variant, so in dark mode
+   they showed white boxes and inputs. Anything light that does not declare its
+   own dark: colour falls back to the dark tokens here. Elements that are meant
+   to stay white in dark mode (e.g. buttons on the green sign-in screen) carry an
+   explicit dark:bg-white and are therefore left alone.
+   ========================================================================== */
+.dark .bg-white:not([class*="dark:bg-"]),
+.dark .bg-paper:not([class*="dark:bg-"]),
+.dark .bg-paper-tint:not([class*="dark:bg-"]) { background-color: rgb(var(--night-900)); }
+.dark .bg-gray-50:not([class*="dark:bg-"]),
+.dark .bg-gray-100:not([class*="dark:bg-"]),
+.dark .bg-paper-edge:not([class*="dark:bg-"]) { background-color: rgb(var(--night-800)); }
+.dark [class*="bg-white/"]:not([class*="dark:bg-"]):not([class*="text-white"]),
+.dark [class*="bg-paper/"]:not([class*="dark:bg-"]) { background-color: rgb(var(--night-900) / 0.85); }
+.dark [class*="bg-gray-50/"]:not([class*="dark:bg-"]),
+.dark [class*="bg-gray-100/"]:not([class*="dark:bg-"]) { background-color: rgb(var(--night-800) / 0.7); }
+.dark .text-gray-900:not([class*="dark:text-"]),
+.dark .text-gray-800:not([class*="dark:text-"]),
+.dark .text-brand-900:not([class*="dark:text-"]) { color: rgb(var(--night-100)); }
+.dark .text-gray-700:not([class*="dark:text-"]),
+.dark .text-gray-600:not([class*="dark:text-"]) { color: rgb(var(--night-300)); }
+.dark .border-gray-100:not([class*="dark:border-"]),
+.dark .border-gray-200:not([class*="dark:border-"]),
+.dark .border-gray-300:not([class*="dark:border-"]),
+.dark .border-paper-edge:not([class*="dark:border-"]) { border-color: rgb(var(--night-700)); }
+.dark :where(input, textarea, select)::placeholder { color: rgb(var(--night-500)); }
+
+/* ==========================================================================
    Motion
    ========================================================================== */
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }

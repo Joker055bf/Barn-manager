@@ -24,7 +24,7 @@ interface WorkerManageModalProps {
 
 const BarnAccessToggle: React.FC<{ pens: Pen[], selectedIds: string[], onChange: (ids: string[]) => void }> = ({ pens, selectedIds, onChange }) => {
   const mainPens = pens.filter(p => !p.parentId && p.isGroup);
-  
+
   return (
     <div className="space-y-2">
       {mainPens.length === 0 ? (
@@ -166,7 +166,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
 
   const [addError, setAddError] = useState('');
   const [isAddingWorker, setIsAddingWorker] = useState(false);
-  
+
   // Expanded & editing worker states
   const [expandedWorker, setExpandedWorker] = useState<string | null>(null);
   const [editPerms, setEditPerms] = useState<Record<string, WorkerPermissions>>({});
@@ -253,7 +253,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
       setAddError(tr("اسم المستخدم مستخدم بالفعل"));
       return;
     }
-    
+
     setIsAddingWorker(true);
     try {
       await onAddWorker(
@@ -311,7 +311,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
   const handlePermPerBarnChange = (workerId: string, barnId: string, key: keyof WorkerPermissions, value: boolean) => {
     const worker = users.find(u => u.id === workerId)!;
     const current = getWorkerEditPermsPerBarn(worker, barnId);
-    
+
     setEditPermsPerBarn(prev => {
       const workerBarns = prev[workerId] || {};
       return {
@@ -333,11 +333,11 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
     const access = editAccess[workerId] || users.find(u => u.id === workerId)?.accessiblePens || [];
     const avatar = editAvatars[workerId] !== undefined ? editAvatars[workerId] : (users.find(u => u.id === workerId)?.avatar || '');
     const permsPerBarn = editPermsPerBarn[workerId] || users.find(u => u.id === workerId)?.permissionsPerBarn || {};
-    
+
     onUpdateWorker(workerId, perms, access, avatar, permsPerBarn);
-    
+
     if (onShowAlert) onShowAlert('success', tr("تم التحديث"), tr("تم تحديث بيانات وصلاحيات العامل بنجاح."));
-    
+
     setEditPerms(prev => { const n = { ...prev }; delete n[workerId]; return n; });
     setEditAccess(prev => { const n = { ...prev }; delete n[workerId]; return n; });
     setEditAvatars(prev => { const n = { ...prev }; delete n[workerId]; return n; });
@@ -363,31 +363,27 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
 
   return (
     <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-      <div className="bg-paper rounded-[2.5rem] w-full max-w-lg max-h-[90vh] shadow-2xl overflow-hidden animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800 flex flex-col">
+      <div className="bg-paper rounded-sheet w-full max-w-lg max-h-[90vh] shadow-2xl overflow-hidden animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800 flex flex-col">
 
         {/* Header */}
-        <div className="home-hero p-8 text-white relative overflow-hidden shrink-0">
-          <div className="flex justify-between items-center relative z-10">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-white/10 rounded-2xl backdrop-blur-md border border-white/10">
-                <Shield size={28} className="text-white" />
+        <div className="home-hero px-5 py-4 text-white shrink-0">
+          <div className="flex justify-between items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 shrink-0 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center">
+                <Shield size={20} className="text-orange-200" />
               </div>
-              <div>
-                <h2 className="text-2xl font-black">{tr("إدارة العمال")}</h2>
-                <span className="text-xs font-bold opacity-60">{workers.length} {tr("حسابات نشطة")}</span>
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold leading-tight">{tr("إدارة العمال")}</h2>
+                <span className="text-xs text-white/60">{workers.length} {tr("حسابات نشطة")}</span>
               </div>
             </div>
-            <button 
-              onClick={onClose} 
-              className="bg-white/10 hover:bg-white/20 text-white p-2 rounded-full transition-all cursor-pointer"
-            >
-              <X size={22} />
+            <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition cursor-pointer">
+              <X size={20} />
             </button>
           </div>
-          <div className="absolute -start-10 -bottom-10 w-48 h-48 bg-white/5 rounded-full blur-3xl" />
         </div>
 
-        <div className="flex-1 overflow-y-auto p-8 space-y-6 custom-scrollbar bg-white/30 dark:bg-transparent">
+        <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
 
           {/* Add Worker Button */}
           {!showAddForm && (
@@ -402,7 +398,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
 
           {/* Add Worker Form */}
           {showAddForm && (
-            <form onSubmit={handleAddWorker} className="bg-white border border-gray-200 rounded-[2rem] p-6 space-y-5 animate-fade-in shadow-xl dark:bg-slate-800 dark:border-slate-700">
+            <form onSubmit={handleAddWorker} className="bg-white border border-gray-200 rounded-card p-6 space-y-5 animate-fade-in shadow-xl dark:bg-slate-800 dark:border-slate-700">
               <div className="flex items-center justify-between border-b border-gray-100 pb-4 dark:border-slate-700">
                 <h3 className="font-black text-brand-900 text-sm dark:text-orange-100">{tr("بيانات الحساب الجديد")}</h3>
                 <button type="button" onClick={() => { setShowAddForm(false); setAddError(''); }} className="text-gray-300 hover:text-red-500 hover:bg-red-50 p-2 rounded-full transition-all cursor-pointer">
@@ -412,7 +408,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
 
               {/* Avatar Selector */}
               <div className="flex flex-col items-center">
-                <div 
+                <div
                   onClick={() => avatarInputRef.current?.click()}
                   className="w-16 h-16 rounded-full border-2 border-dashed border-gray-300 hover:border-brand-500 dark:hover:border-orange-500 bg-paper dark:bg-slate-900 flex flex-col items-center justify-center cursor-pointer transition relative overflow-hidden group shadow-inner"
                   title={tr("تحميل صورة العامل")}
@@ -427,20 +423,20 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                   )}
                 </div>
                 {newAvatar && (
-                  <button 
-                    type="button" 
-                    onClick={() => setNewAvatar('')} 
+                  <button
+                    type="button"
+                    onClick={() => setNewAvatar('')}
                     className="text-[11px] text-red-500 font-bold mt-1.5 hover:underline cursor-pointer"
                   >
                     {tr("حذف الصورة")}
                   </button>
                 )}
-                <input 
-                  ref={avatarInputRef} 
-                  type="file" 
-                  accept="image/*" 
-                  onChange={(e) => handleAvatarChange(e)} 
-                  className="hidden" 
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleAvatarChange(e)}
+                  className="hidden"
                 />
               </div>
 
@@ -453,7 +449,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                     className="w-full border border-gray-200 rounded-xl px-5 py-3.5 text-xs font-bold outline-none focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 bg-gray-50/50 dark:bg-slate-900 dark:border-slate-800 dark:text-white"
                   />
                 </div>
-                
+
                 <div className="group">
                   <label className="block text-xs font-black text-gray-400 mb-1.5 px-1">{tr("اسم المستخدم")}</label>
                   <input
@@ -569,7 +565,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
 
           {/* Workers List */}
           {workers.length === 0 && !showAddForm && (
-            <div className="text-center py-20 bg-gray-50/50 rounded-[2.5rem] border-2 border-dashed border-gray-100 dark:bg-slate-800 dark:border-slate-800">
+            <div className="text-center py-20 bg-gray-50/50 rounded-sheet border-2 border-dashed border-gray-100 dark:bg-slate-800 dark:border-slate-800">
               <Shield size={64} className="mx-auto mb-4 text-gray-200 dark:text-slate-700" />
               <p className="font-black text-gray-400 text-xs">{tr("لا يوجد عمال مسجلون")}</p>
               <p className="text-xs text-gray-300 mt-2">{tr("ابدأ بإضافة طاقم العمل وتحديد مستويات الوصول")}</p>
@@ -579,26 +575,26 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
           <div className="space-y-4">
             {workers.map(worker => {
               const isExpanded = expandedWorker === worker.id;
-              
+
               // Seed custom editing permissions/access
               const currentPerms = getWorkerEditPerms(worker);
               const workerAccess = getWorkerEditAccess(worker);
               const workerAvatar = getWorkerEditAvatar(worker);
               const workerActiveBarnId = getWorkerActiveBarnId(worker.id);
-              
+
               const hasChanges = !!editPerms[worker.id] || !!editAccess[worker.id] || editAvatars[worker.id] !== undefined || !!editPermsPerBarn[worker.id];
               const enabledCount = Object.values(currentPerms).filter(Boolean).length;
 
               return (
-                <div key={worker.id} className="bg-white border border-gray-100 rounded-[2rem] overflow-hidden shadow-xl transition-all hover:shadow-2xl dark:bg-slate-800 dark:border-slate-700">
+                <div key={worker.id} className="bg-white border border-gray-100 rounded-card overflow-hidden shadow-xl transition-all hover:shadow-2xl dark:bg-slate-800 dark:border-slate-700">
                   {/* Worker Header */}
                   <div className={`p-4 flex items-center justify-between transition-colors ${isExpanded ? 'bg-orange-50/30 dark:bg-slate-700/30' : ''}`}>
                     <div className="flex items-center gap-3">
                       {isValidAvatar(workerAvatar) ? (
-                        <img 
-                          src={workerAvatar} 
-                          className="w-10 h-10 rounded-2xl object-cover shadow-lg border border-white dark:border-slate-800 ring-2 ring-white/50" 
-                          alt={worker.name} 
+                        <img
+                          src={workerAvatar}
+                          className="w-10 h-10 rounded-2xl object-cover shadow-lg border border-white dark:border-slate-800 ring-2 ring-white/50"
+                          alt={worker.name}
                         />
                       ) : (
                         <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-900 flex items-center justify-center text-white font-black text-base shadow-lg ring-2 ring-white dark:ring-slate-800">
@@ -642,10 +638,10 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                   {/* Permissions & Access Panel */}
                   {isExpanded && (
                     <div className="border-t border-gray-50 p-6 animate-fade-in-down space-y-6 dark:border-slate-700">
-                      
+
                       {/* Avatar Editing */}
                       <div className="flex flex-col items-center border-b border-gray-50 pb-4 dark:border-slate-700">
-                        <div 
+                        <div
                           onClick={() => editAvatarInputRefs.current[worker.id]?.click()}
                           className="w-16 h-16 rounded-full border-2 border-dashed border-gray-300 hover:border-brand-500 dark:hover:border-orange-500 bg-paper dark:bg-slate-900 flex flex-col items-center justify-center cursor-pointer transition relative overflow-hidden group shadow-inner"
                           title={tr("تعديل صورة العامل")}
@@ -660,20 +656,20 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                           )}
                         </div>
                         {workerAvatar && (
-                          <button 
-                            type="button" 
+                          <button
+                            type="button"
                             onClick={() => setEditAvatars(prev => ({ ...prev, [worker.id]: '' }))}
                             className="text-[11px] text-red-500 font-bold mt-1.5 hover:underline cursor-pointer"
                           >
                             {tr("حذف الصورة")}
                           </button>
                         )}
-                        <input 
+                        <input
                           ref={el => editAvatarInputRefs.current[worker.id] = el}
-                          type="file" 
-                          accept="image/*" 
-                          onChange={(e) => handleAvatarChange(e, worker.id)} 
-                          className="hidden" 
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => handleAvatarChange(e, worker.id)}
+                          className="hidden"
                         />
                       </div>
 

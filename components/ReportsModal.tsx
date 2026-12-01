@@ -530,7 +530,7 @@ export function ReportsModal({
 
     return (
         <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/40 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-            <div className="bg-paper rounded-[1.5rem] sm:rounded-[2.5rem] w-full max-w-5xl h-[90vh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800">
+            <div className="bg-paper rounded-[1.5rem] sm:rounded-sheet w-full max-w-5xl h-[90vh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800">
 
                 {/* Header */}
                 <div className="home-hero px-4 py-3.5 sm:px-6 sm:py-4 shrink-0 text-white flex items-center justify-between no-print">

@@ -59,7 +59,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
           className="min-h-screen flex items-center justify-center p-6 bg-paper dark:bg-slate-950 text-gray-800 dark:text-gray-100 font-sans"
           dir={isArabic ? 'rtl' : 'ltr'}
         >
-          <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-red-100 dark:border-red-950/30 rounded-[2.5rem] p-8 md:p-10 shadow-2xl flex flex-col items-center text-center">
+          <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-red-100 dark:border-red-950/30 rounded-sheet p-8 md:p-10 shadow-2xl flex flex-col items-center text-center">
             {/* Error Icon */}
             <div className="w-20 h-20 bg-red-50 dark:bg-red-950/20 text-red-500 rounded-3xl flex items-center justify-center mb-6 shadow-md shadow-red-500/5 animate-bounce-subtle">
               <AlertOctagon size={44} />

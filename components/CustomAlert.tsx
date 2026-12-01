@@ -30,12 +30,12 @@ const CustomAlert: React.FC<CustomAlertProps> = ({
   const getIcon = () => {
     switch (type) {
       case 'success':
-        return <CheckCircle className="text-emerald-500" size={60} />;
+        return <CheckCircle className="text-brand-600 dark:text-orange-400" size={30} />;
       case 'warning':
       case 'confirm':
-        return <AlertTriangle className="text-amber-500" size={60} />;
+        return <AlertTriangle className="text-amber-600" size={30} />;
       case 'error':
-        return <AlertCircle className="text-red-500" size={60} />;
+        return <AlertCircle className="text-red-600" size={30} />;
       default:
         return null;
     }
@@ -43,27 +43,27 @@ const CustomAlert: React.FC<CustomAlertProps> = ({
 
   const getThemeColor = () => {
     switch (type) {
-      case 'success': return 'bg-emerald-500';
+      case 'success': return 'bg-brand-600 hover:bg-brand-700';
       case 'warning':
-      case 'confirm': return 'bg-amber-500';
-      case 'error': return 'bg-red-500';
+      case 'confirm': return 'bg-brand-600 hover:bg-brand-700';
+      case 'error': return 'bg-red-600 hover:bg-red-700';
       default: return 'bg-brand-500';
     }
   };
 
   return (
     <div className="modal-backdrop fixed inset-0 z-[999] flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-      <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] w-full max-w-sm shadow-2xl overflow-hidden animate-scale-in border border-white/20">
-        <div className="p-8 flex flex-col items-center text-center">
-          <div className="mb-6 animate-bounce-subtle">
+      <div className="bg-paper dark:bg-slate-900 rounded-sheet w-full max-w-sm shadow-2xl overflow-hidden animate-scale-in">
+        <div className="p-6 flex flex-col items-center text-center">
+          <div className={`mb-4 w-16 h-16 rounded-2xl flex items-center justify-center ${type === 'error' ? 'bg-red-50 dark:bg-red-950/30' : type === 'success' ? 'bg-brand-50 dark:bg-orange-400/10' : 'bg-amber-50 dark:bg-amber-900/20'}`}>
             {getIcon()}
           </div>
           
-          <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-2">
+          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-1.5">
             {title}
           </h3>
           
-          <div className="text-gray-500 dark:text-slate-400 font-bold leading-relaxed mb-8 w-full">
+          <div className="text-sm text-gray-500 dark:text-slate-400 leading-relaxed mb-6 w-full">
             {message}
           </div>
           
@@ -71,14 +71,14 @@ const CustomAlert: React.FC<CustomAlertProps> = ({
             {type === 'confirm' && onCancel && (
               <button
                 onClick={onCancel}
-                className="flex-1 py-4 bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 rounded-2xl font-black hover:bg-gray-200 dark:hover:bg-slate-700 transition-all active:scale-95"
+                className="flex-1 py-3.5 bg-white border border-gray-200 dark:bg-slate-800 dark:border-slate-700 text-gray-600 dark:text-slate-300 rounded-2xl font-bold hover:bg-gray-50 dark:hover:bg-slate-700 transition-all active:scale-95"
               >
                 {cancelLabel}
               </button>
             )}
             <button
               onClick={onConfirm}
-              className={`flex-1 py-4 ${getThemeColor()} text-white rounded-2xl font-black shadow-lg shadow-current/20 hover:opacity-90 transition-all active:scale-95`}
+              className={`flex-1 py-3.5 ${getThemeColor()} text-white rounded-2xl font-bold shadow-md transition-all active:scale-95`}
             >
               {confirmLabel}
             </button>
