@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Save, Calculator, Check, Hash, ChevronDown, Calendar, Tag, ShoppingBag, Skull } from 'lucide-react';
+import { X, Save, Calculator, Check, Hash, ChevronDown, Calendar, Tag, ShoppingBag, Skull, Baby } from 'lucide-react';
 import { Sheep, SheepType, Pen } from '../types';
 import { CustomDatePicker } from './CustomDatePicker';
 import { getAnimalMetadata, generateId } from '../utils/animalHelpers';
@@ -24,10 +24,10 @@ interface SheepModalProps {
   onShowAlert?: (type: any, title: string, message: string) => void;
   onShowConfirm?: (title: string, message: string, onConfirm: () => void) => void;
   /** New animal with these fields filled in (e.g. a newborn right after "confirm birth"). Ignored when editing. */
-  prefill?: { motherId?: string; birthDate?: string; type?: string; penId?: string };
+  prefill?: { motherId?: string; birthDate?: string; type?: string; penId?: string; motherSerial?: string; requiredBirth?: boolean };
 }
 
-export const SheepModal: React.FC<SheepModalProps> = ({ 
+export const SheepModal: React.FC<SheepModalProps> = ({
   isOpen, onClose, onSave, initialData, penId, animalType = 'sheep', existingSheep = [], pens = [], currentGroupId, onMarkAsSold, onMarkAsDead, language = 'ar',
   onShowAlert, onShowConfirm, prefill
 }) => {
@@ -98,7 +98,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
       setFatherId(initialData.fatherId || '');
       setMotherId(initialData.motherId || '');
       setNotes(initialData.notes || '');
-      
+
       let initialTagColor = initialData.tagColor || '';
       if (!initialTagColor && initialData.color) {
         const cleaned = initialData.color.trim();
@@ -183,7 +183,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
       if (initialData && initialData.type === type && initialData.tagColor === tagColor) {
         return; // Keep original serial number if editing and type/color haven't changed
       }
-      
+
       const matchingAnimals = existingSheep.filter(
         (s) => s.type === type && (s.tagColor || '') === tagColor && s.id !== initialData?.id && !s.exclusionDate && !s.penId.includes('mortality') && !s.penId.includes('sold')
       );
@@ -420,8 +420,8 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                 {tr("نظام إدارة")} {tr(metadata.label.plural)}
               </p>
             </div>
-            <button 
-              onClick={onClose} 
+            <button
+              onClick={onClose}
               className="bg-white/10 hover:bg-white/20 text-white p-1.5 rounded-full transition-all cursor-pointer"
             >
               <X size={18} />
@@ -431,6 +431,15 @@ export const SheepModal: React.FC<SheepModalProps> = ({
         </div>
 
         <form onSubmit={handleSubmit} className="p-4 space-y-3.5 overflow-y-auto custom-scrollbar flex-1 bg-white/30 dark:bg-transparent">
+          {prefill?.requiredBirth && !initialData && (
+            <div className="flex items-start gap-2.5 rounded-2xl border border-brand-200 bg-brand-50 px-3.5 py-3 text-sm text-brand-800 dark:border-orange-400/30 dark:bg-orange-400/10 dark:text-orange-200">
+              <Baby size={18} className="shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold">{tr("سجّل المولود لتأكيد ولادة الأم #{0}", prefill.motherSerial || '')}</p>
+                <p className="text-xs mt-0.5 opacity-80">{tr("إذا أغلقت النافذة بدون حفظ، تبقى الأم مضرع ولا تتحول إلى أم مرضعة.")}</p>
+              </div>
+            </div>
+          )}
 
           {/* Type Selection and Count / Serial logic */}
           {isBatchMode && !initialData ? (

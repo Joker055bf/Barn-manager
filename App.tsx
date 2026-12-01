@@ -1401,8 +1401,9 @@ function App() {
     setActiveTab('sheepList');
   }
 
-  const handleSaveSheep = async (sheepData: Sheep | Sheep[], expense?: { amount: number, date: string }) => {
-    if (!ownerId) return;
+  const handleSaveSheep = async (sheepData: Sheep | Sheep[], expense?: { amount: number, date: string }): Promise<boolean> => {
+    if (!ownerId) return false;
+    let saved = false;
     const sheepList = Array.isArray(sheepData) ? sheepData : [sheepData];
 
     try {
@@ -1474,12 +1475,32 @@ function App() {
           logActivity('إضافة حيوان', `تمت إضافة ${sheepList.length} رأس`);
         }
       }
+      saved = true;
     } catch (e: any) {
       console.error('Sheep Save Error:', e);
       showAlert('error', tr("فشل الحفظ"), tr("خطأ في حفظ الحيوانات: {0}", e.message || e));
     }
     setEditingSheep(undefined);
     setIsSheepModalOpen(false);
+    return saved;
+  };
+
+  /** The newborn is saved: now the mother really becomes a nursing mother. */
+  const completePendingBirth = async (birth: { mother: Sheep; date: string }, kids: Sheep[]) => {
+    if (!ownerId) return;
+    const d = new Date(birth.date).toISOString();
+    try {
+      await updateDoc(doc(db, 'farms', ownerId, 'sheep', birth.mother.id), {
+        reproductionStatus: 'mother',
+        lactationStartDate: d,
+        lastBirthDate: d,
+      });
+      const kidsText = kids.map(k => `#${k.serialNumber}`).join('، ');
+      logActivity('تأكيد ولادة', `تم تسجيل ولادة للحيوان #${birth.mother.serialNumber} (المولود ${kidsText})`, birth.mother.serialNumber, birth.mother.tagColor);
+    } catch (e: any) {
+      console.error('Birth confirm error:', e);
+      showAlert('error', tr("خطأ"), tr("تم حفظ المولود لكن تعذّر تحويل الأم إلى أم مرضعة. أكّد الولادة مرة ثانية."));
+    }
   };
 
   const handleDeleteSheep = async (id: string, skipConfirm: boolean = false) => {
@@ -1502,7 +1523,11 @@ function App() {
   };
 
   // Filled-in fields for the next "add animal" form (set when a birth is confirmed).
-  const [newbornPrefill, setNewbornPrefill] = useState<{ motherId?: string; birthDate?: string; type?: string; penId?: string } | undefined>(undefined);
+  const [newbornPrefill, setNewbornPrefill] = useState<{ motherId?: string; birthDate?: string; type?: string; penId?: string; motherSerial?: string; requiredBirth?: boolean } | undefined>(undefined);
+  // A birth waiting for its newborn to be registered: the mother stays pregnant until the kid is saved.
+  const [pendingBirth, setPendingBirth] = useState<{ mother: Sheep; date: string } | null>(null);
+  // SheepModal calls onClose right after onSave (without waiting); this tells the two apart.
+  const newbornSaveStartedRef = useRef(false);
 
   const openNewSheepModal = (penId?: string) => {
     setNewbornPrefill(undefined);
@@ -4126,8 +4151,27 @@ function App() {
       <ReorderPensModal isOpen={isReorderPensOpen} onClose={() => setIsReorderPensOpen(false)} pens={pens} selectedGroupId={selectedGroupId} onSave={handleReorderPens} />
       <SheepModal
         isOpen={isSheepModalOpen}
-        onClose={() => { setIsSheepModalOpen(false); setNewbornPrefill(undefined); }}
-        onSave={handleSaveSheep}
+        onClose={() => {
+          setIsSheepModalOpen(false);
+          setNewbornPrefill(undefined);
+          if (newbornSaveStartedRef.current) {
+            newbornSaveStartedRef.current = false;
+          } else if (pendingBirth) {
+            showAlert('warning', tr("لم تُؤكَّد الولادة"), tr("ما تم تسجيل المولود، فبقيت الأم #{0} مضرع. أكّد الولادة مرة ثانية وسجّل المولود.", pendingBirth.mother.serialNumber));
+            setPendingBirth(null);
+          }
+        }}
+        onSave={async (data, expense) => {
+          newbornSaveStartedRef.current = true; // set before the first await, so the onClose that follows sees it
+          const birth = pendingBirth;
+          const kids = Array.isArray(data) ? data : [data];
+          // The newborn always belongs to the mother being confirmed.
+          if (birth) kids.forEach(k => { k.motherId = birth.mother.id; });
+          const saved = await handleSaveSheep(data, expense);
+          if (birth && saved) await completePendingBirth(birth, kids);
+          setPendingBirth(null);
+          setNewbornPrefill(undefined);
+        }}
         initialData={editingSheep}
         prefill={newbornPrefill}
         penId={selectedPenId || (selectedGroupId ? pens.find(p => p.parentId === selectedGroupId && p.isMain)?.id : '') || ''}
@@ -4326,6 +4370,20 @@ function App() {
                       <button
                         onClick={async () => {
                           const { sheep, nextStatus, expectedDurationDays } = reproductionConfirmState;
+                          if (nextStatus === 'mother') {
+                            // A birth is confirmed by registering the newborn; the mother changes only after it is saved.
+                            if (!can('canAddAnimals')) {
+                              showAlert('warning', tr("لا يمكن تأكيد الولادة"), tr("تأكيد الولادة يحتاج تسجيل المولود، وحسابك ما عنده صلاحية إضافة حيوانات."));
+                              return;
+                            }
+                            setPendingBirth({ mother: sheep, date: reproductionDate });
+                            setNewbornPrefill({ motherId: sheep.id, birthDate: reproductionDate, type: sheep.type, penId: sheep.penId, motherSerial: sheep.serialNumber, requiredBirth: true });
+                            setViewingSheep(undefined);
+                            setEditingSheep(undefined);
+                            closeReproductionConfirmModal();
+                            setIsSheepModalOpen(true);
+                            return;
+                          }
                           try {
                             let updates: any = { reproductionStatus: nextStatus };
                             const selDate = new Date(reproductionDate);
@@ -4347,16 +4405,6 @@ function App() {
 
                             if (nextStatus === 'pregnant') {
                               logActivity('تأكيد حمل', `تم تسجيل حالة حمل للحيوان #${sheep.serialNumber}`, sheep.serialNumber, sheep.tagColor);
-                            } else if (nextStatus === 'mother') {
-                              logActivity('تأكيد ولادة', `تم تسجيل ولادة للحيوان #${sheep.serialNumber}`, sheep.serialNumber, sheep.tagColor);
-                              // The births count only sees animals registered with this mother, so open the
-                              // add form for the newborn with mother, date, breed and section filled in.
-                              if (can('canAddAnimals')) {
-                                setViewingSheep(undefined);
-                                setEditingSheep(undefined);
-                                setNewbornPrefill({ motherId: sheep.id, birthDate: reproductionDate, type: sheep.type, penId: sheep.penId });
-                                setIsSheepModalOpen(true);
-                              }
                             } else if (nextStatus === 'empty') {
                               logActivity('فطام / إنهاء حضانة', `تم إنهاء حضانة ونقل الأنثى #${sheep.serialNumber} للحالة العادية`, sheep.serialNumber, sheep.tagColor);
                             }
@@ -4366,7 +4414,7 @@ function App() {
                         }}
                         className="w-full py-3.5 rounded-2xl bg-brand-600 text-white font-bold text-sm hover:bg-brand-700 transition shadow-brand dark:bg-orange-500 dark:text-slate-950"
                       >
-                        {tr("تأكيد")} {reproductionConfirmState.nextStatus === 'pregnant' ? tr("الحمل") : reproductionConfirmState.nextStatus === 'mother' ? tr("الولادة") : tr("إنهاء الحضانة")}
+                        {reproductionConfirmState.nextStatus === 'mother' ? tr("التالي: سجّل المولود") : tr("تأكيد")} {reproductionConfirmState.nextStatus === 'pregnant' ? tr("الحمل") : reproductionConfirmState.nextStatus === 'mother' ? '' : tr("إنهاء الحضانة")}
                       </button>
 
                       {reproductionConfirmState.currentStatus === 'pregnant' && (

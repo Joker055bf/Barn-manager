@@ -1073,4 +1073,13 @@ export const en: Record<string, string> = {
   "أقسام": "sections",
   "فارغ": "Empty",
   "تحصين مستحق": "Vaccine due",
+  // Birth requires the newborn
+  "سجّل المولود لتأكيد ولادة الأم #{0}": "Register the newborn to confirm dam #{0}'s birth",
+  "إذا أغلقت النافذة بدون حفظ، تبقى الأم مضرع ولا تتحول إلى أم مرضعة.": "If you close without saving, the dam stays pregnant and doesn't become a nursing mother.",
+  "لم تُؤكَّد الولادة": "Birth not confirmed",
+  "ما تم تسجيل المولود، فبقيت الأم #{0} مضرع. أكّد الولادة مرة ثانية وسجّل المولود.": "The newborn wasn't registered, so dam #{0} is still pregnant. Confirm the birth again and register the newborn.",
+  "لا يمكن تأكيد الولادة": "Can't confirm the birth",
+  "تأكيد الولادة يحتاج تسجيل المولود، وحسابك ما عنده صلاحية إضافة حيوانات.": "Confirming a birth requires registering the newborn, and your account can't add animals.",
+  "تم حفظ المولود لكن تعذّر تحويل الأم إلى أم مرضعة. أكّد الولادة مرة ثانية.": "The newborn was saved but the dam couldn't be set to nursing. Confirm the birth again.",
+  "التالي: سجّل المولود": "Next: register the newborn",
 };
