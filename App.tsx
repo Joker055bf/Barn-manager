@@ -1501,7 +1501,11 @@ function App() {
     }
   };
 
+  // Filled-in fields for the next "add animal" form (set when a birth is confirmed).
+  const [newbornPrefill, setNewbornPrefill] = useState<{ motherId?: string; birthDate?: string; type?: string; penId?: string } | undefined>(undefined);
+
   const openNewSheepModal = (penId?: string) => {
+    setNewbornPrefill(undefined);
     setEditingSheep(undefined);
     if (penId) setSelectedPenId(penId);
     setIsSheepModalOpen(true);
@@ -4122,9 +4126,10 @@ function App() {
       <ReorderPensModal isOpen={isReorderPensOpen} onClose={() => setIsReorderPensOpen(false)} pens={pens} selectedGroupId={selectedGroupId} onSave={handleReorderPens} />
       <SheepModal
         isOpen={isSheepModalOpen}
-        onClose={() => setIsSheepModalOpen(false)}
+        onClose={() => { setIsSheepModalOpen(false); setNewbornPrefill(undefined); }}
         onSave={handleSaveSheep}
         initialData={editingSheep}
+        prefill={newbornPrefill}
         penId={selectedPenId || (selectedGroupId ? pens.find(p => p.parentId === selectedGroupId && p.isMain)?.id : '') || ''}
         animalType={selectedGroup?.animalType}
         existingSheep={allSheep}
@@ -4344,6 +4349,14 @@ function App() {
                               logActivity('تأكيد حمل', `تم تسجيل حالة حمل للحيوان #${sheep.serialNumber}`, sheep.serialNumber, sheep.tagColor);
                             } else if (nextStatus === 'mother') {
                               logActivity('تأكيد ولادة', `تم تسجيل ولادة للحيوان #${sheep.serialNumber}`, sheep.serialNumber, sheep.tagColor);
+                              // The births count only sees animals registered with this mother, so open the
+                              // add form for the newborn with mother, date, breed and section filled in.
+                              if (can('canAddAnimals')) {
+                                setViewingSheep(undefined);
+                                setEditingSheep(undefined);
+                                setNewbornPrefill({ motherId: sheep.id, birthDate: reproductionDate, type: sheep.type, penId: sheep.penId });
+                                setIsSheepModalOpen(true);
+                              }
                             } else if (nextStatus === 'empty') {
                               logActivity('فطام / إنهاء حضانة', `تم إنهاء حضانة ونقل الأنثى #${sheep.serialNumber} للحالة العادية`, sheep.serialNumber, sheep.tagColor);
                             }

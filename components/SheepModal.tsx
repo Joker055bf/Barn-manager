@@ -23,11 +23,13 @@ interface SheepModalProps {
   language?: 'ar' | 'en';
   onShowAlert?: (type: any, title: string, message: string) => void;
   onShowConfirm?: (title: string, message: string, onConfirm: () => void) => void;
+  /** New animal with these fields filled in (e.g. a newborn right after "confirm birth"). Ignored when editing. */
+  prefill?: { motherId?: string; birthDate?: string; type?: string; penId?: string };
 }
 
 export const SheepModal: React.FC<SheepModalProps> = ({ 
   isOpen, onClose, onSave, initialData, penId, animalType = 'sheep', existingSheep = [], pens = [], currentGroupId, onMarkAsSold, onMarkAsDead, language = 'ar',
-  onShowAlert, onShowConfirm
+  onShowAlert, onShowConfirm, prefill
 }) => {
   const t = translations[language];
 
@@ -153,8 +155,22 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
     } else {
       resetForm();
+      if (prefill) {
+        if (prefill.motherId) {
+          setMotherId(prefill.motherId);
+          const mother = existingSheep.find(s => s.id === prefill.motherId);
+          setMotherSearchQuery(mother ? mother.serialNumber : prefill.motherId);
+        }
+        if (prefill.type) setType(prefill.type as SheepType);
+        if (prefill.birthDate) {
+          setBirthDate(prefill.birthDate);
+          setIncludeBirthDate(true);
+        }
+        if (prefill.penId) setSelectedPenId(prefill.penId);
+        setSource('born');
+      }
     }
-  }, [initialData, isOpen]);
+  }, [initialData, isOpen, prefill]);
 
   // Calculate age whenever birthDate changes
   useEffect(() => {
