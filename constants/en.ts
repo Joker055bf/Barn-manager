@@ -1082,4 +1082,7 @@ export const en: Record<string, string> = {
   "تأكيد الولادة يحتاج تسجيل المولود، وحسابك ما عنده صلاحية إضافة حيوانات.": "Confirming a birth requires registering the newborn, and your account can't add animals.",
   "تم حفظ المولود لكن تعذّر تحويل الأم إلى أم مرضعة. أكّد الولادة مرة ثانية.": "The newborn was saved but the dam couldn't be set to nursing. Confirm the birth again.",
   "التالي: سجّل المولود": "Next: register the newborn",
+  "القسم": "Section",
+  "اختر القسم": "Choose section",
+  "لا يوجد أقسام": "No sections",
 };

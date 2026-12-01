@@ -245,8 +245,9 @@ body::before {
   padding-bottom: max(1rem, env(safe-area-inset-bottom));
   overscroll-behavior: contain;
 }
-/* Scrolling inside a window or list doesn't drag the page behind it. */
-.overflow-y-auto, .overflow-auto { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* Scrolling inside a window doesn't drag the page behind it. Only inside windows:
+   on the page itself a non-scrolling overflow box would otherwise swallow the swipe. */
+.modal-backdrop .overflow-y-auto, .modal-backdrop .overflow-auto { overscroll-behavior: contain; }
 
 /* Long-press on a button shouldn't select its text or open the image menu. */
 button, [role="button"], .nav-tab { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
