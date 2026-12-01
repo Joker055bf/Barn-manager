@@ -275,14 +275,14 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
                 <button
                   type="button"
                   onClick={() => setConsumptionMethod('uniform')}
-                  className={`flex-1 py-3 rounded-xl text-[11px] font-bold transition ${consumptionMethod === 'uniform' ? 'bg-white text-orange-600 shadow-sm border border-orange-100' : 'text-gray-400 hover:text-gray-600'}`}
+                  className={`flex-1 py-3 rounded-xl text-[12.5px] font-bold transition ${consumptionMethod === 'uniform' ? 'bg-white text-orange-600 shadow-sm border border-orange-100' : 'text-gray-400 hover:text-gray-600'}`}
                 >
                   {tr("استهلاك يومي موحد")}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConsumptionMethod('varied')}
-                  className={`flex-1 py-3 rounded-xl text-[11px] font-bold transition ${consumptionMethod === 'varied' ? 'bg-white text-orange-600 shadow-sm border border-orange-100' : 'text-gray-400 hover:text-gray-600'}`}
+                  className={`flex-1 py-3 rounded-xl text-[12.5px] font-bold transition ${consumptionMethod === 'varied' ? 'bg-white text-orange-600 shadow-sm border border-orange-100' : 'text-gray-400 hover:text-gray-600'}`}
                 >
                   {tr("يختلف استهلاك اليوم")}
                 </button>
@@ -291,11 +291,11 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
              {consumptionMethod === 'uniform' ? (
                <div className="flex gap-3">
                  <div className="flex-1 bg-gray-50 rounded-2xl p-3 border border-gray-100 flex flex-col items-center justify-center">
-                    <span className="text-[10px] text-gray-400 font-bold mb-1">{tr("يكفي لمدة (يوم)")}</span>
+                    <span className="text-xs text-gray-400 font-bold mb-1">{tr("يكفي لمدة (يوم)")}</span>
                     <span className="text-xl font-black text-gray-400">{calculatedDaysLeft()}</span>
                  </div>
                  <div className="flex-1">
-                    <label className="block text-[10px] font-bold text-gray-500 mb-1 text-start">
+                    <label className="block text-xs font-bold text-gray-500 mb-1 text-start">
                       {tr("كم يتم استهلاكه في اليوم")}
                     </label>
                     <input
@@ -313,7 +313,7 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
                <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 grid grid-cols-2 gap-3 max-h-48 overflow-y-auto">
                  {DAYS.map(day => (
                    <div key={day.id} className="flex flex-col">
-                     <label className="text-[10px] font-bold text-gray-500 mb-1 text-start">{day.name}</label>
+                     <label className="text-xs font-bold text-gray-500 mb-1 text-start">{day.name}</label>
                      <div className="relative">
                        <input
                          type="number"
@@ -324,7 +324,7 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
                          placeholder="0"
                          className="w-full ps-4 pe-10 py-2.5 bg-white text-gray-800 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none text-sm font-bold text-start shadow-sm transition"
                        />
-                       <span className="absolute end-2 top-1/2 -translate-y-1/2 text-[9px] text-gray-400">{category === 'grain' ? tr("كجم") : tr("حزمة")}</span>
+                       <span className="absolute end-2 top-1/2 -translate-y-1/2 text-[11px] text-gray-400">{category === 'grain' ? tr("كجم") : tr("حزمة")}</span>
                      </div>
                    </div>
                  ))}

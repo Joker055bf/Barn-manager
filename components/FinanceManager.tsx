@@ -167,24 +167,24 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                         </div>
                         <div>
                             <h2 className="text-lg font-black text-gray-800 dark:text-gray-100">{tr("الإدارة المالية")}</h2>
-                            <p className="text-gray-400 text-[10px]">{tr("تتبع الأرباح، المبيعات والمصاريف")}</p>
+                            <p className="text-gray-400 text-xs">{tr("تتبع الأرباح، المبيعات والمصاريف")}</p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-6 text-center bg-gray-50/50 dark:bg-slate-800 p-3 rounded-2xl border border-gray-100 dark:border-slate-700">
                         <div>
-                            <span className="text-[9px] font-bold text-red-400 block">{tr("المصاريف")}</span>
-                            <span className="text-base font-black text-red-600" dir="ltr">{totalExpenses} <small className="text-[8px]">{tr("ريال")}</small></span>
+                            <span className="text-[11px] font-bold text-red-400 block">{tr("المصاريف")}</span>
+                            <span className="text-base font-black text-red-600" dir="ltr">{totalExpenses} <small className="text-[10px]">{tr("ريال")}</small></span>
                         </div>
                         <div className="w-px h-6 bg-gray-200 dark:bg-slate-700"></div>
                         <div>
-                            <span className="text-[9px] font-bold text-emerald-400 block">{tr("المبيعات")}</span>
-                            <span className="text-base font-black text-emerald-600" dir="ltr">{totalSales} <small className="text-[8px]">{tr("ريال")}</small></span>
+                            <span className="text-[11px] font-bold text-emerald-400 block">{tr("المبيعات")}</span>
+                            <span className="text-base font-black text-emerald-600" dir="ltr">{totalSales} <small className="text-[10px]">{tr("ريال")}</small></span>
                         </div>
                         <div className="w-px h-6 bg-gray-200 dark:bg-slate-700"></div>
                         <div>
-                            <span className="text-[9px] font-bold text-brand-500 block">{tr("صافي الربح")}</span>
-                            <span className={`text-lg font-black ${profit >= 0 ? 'text-emerald-700' : 'text-red-700'}`} dir="ltr">{profit} <small className="text-[8px]">{tr("ريال")}</small></span>
+                            <span className="text-[11px] font-bold text-brand-500 block">{tr("صافي الربح")}</span>
+                            <span className={`text-lg font-black ${profit >= 0 ? 'text-emerald-700' : 'text-red-700'}`} dir="ltr">{profit} <small className="text-[10px]">{tr("ريال")}</small></span>
                         </div>
                     </div>
                 </div>
@@ -221,7 +221,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                                 setCategory(activeTab === 'expenses' ? 'feed' : 'sheep');
                                 setIsFormOpen(true);
                             }}
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border font-bold text-[10px] transition ${activeTab === 'expenses' ? 'bg-red-600 text-white border-red-600 hover:bg-red-700' : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'}`}
+                            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border font-bold text-xs transition ${activeTab === 'expenses' ? 'bg-red-600 text-white border-red-600 hover:bg-red-700' : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'}`}
                         >
                             <PlusCircle size={14} />
                             {tr("إضافة")} {activeTab === 'expenses' ? tr("مصروف") : tr("بيع")}
@@ -244,7 +244,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                                             </div>
                                             <div>
                                                 <h4 className="font-bold text-gray-800 dark:text-gray-100 text-sm">{item.title}</h4>
-                                                <div className="flex items-center gap-3 text-[10px] text-gray-400 mt-1">
+                                                <div className="flex items-center gap-3 text-xs text-gray-400 mt-1">
                                                     <span className="flex items-center gap-1">
                                                         <Calendar size={10} /> 
                                                         {item.date ? (item.date.includes('T') ? item.date.split('T')[0] : item.date) : ''}
@@ -254,8 +254,8 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                                         </div>
                                         <div className="flex items-center gap-4">
                                             <div className="text-start">
-                                                <span className={`text-base font-black ${activeTab === 'expenses' ? 'text-red-600' : 'text-emerald-600'}`} dir="ltr">{item.amount} <small className="text-[10px] font-normal">{tr("ريال")}</small></span>
-                                                {item.buyer && <span className="block text-[9px] text-gray-400">{tr("المشتري:")} {item.buyer}</span>}
+                                                <span className={`text-base font-black ${activeTab === 'expenses' ? 'text-red-600' : 'text-emerald-600'}`} dir="ltr">{item.amount} <small className="text-xs font-normal">{tr("ريال")}</small></span>
+                                                {item.buyer && <span className="block text-[11px] text-gray-400">{tr("المشتري:")} {item.buyer}</span>}
                                             </div>
                                             {canDelete && (
                                                 <button 
@@ -289,7 +289,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                                 <h3 className="text-2xl font-black">
                                     {activeTab === 'expenses' ? tr("إضافة مصروف") : tr("إضافة مبيعات")}
                                 </h3>
-                                <p className="text-white/60 text-[10px] font-bold">{tr("أدخل بيانات العملية المالية بدقة")}</p>
+                                <p className="text-white/60 text-xs font-bold">{tr("أدخل بيانات العملية المالية بدقة")}</p>
                             </div>
                         </div>
 
@@ -297,7 +297,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                             {activeTab === 'sales' && (
                                 <div className="space-y-3 animate-fade-in bg-gray-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-gray-100 dark:border-slate-800">
                                     <div>
-                                        <label className="text-[10px] font-bold text-gray-400 block mb-1">{tr("رأس محدد (اختياري)")}</label>
+                                        <label className="text-xs font-bold text-gray-400 block mb-1">{tr("رأس محدد (اختياري)")}</label>
                                         <select 
                                             value={relatedAnimalId}
                                             onChange={e => handleAnimalSelect(e.target.value)}
@@ -315,7 +315,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                             )}
 
                             <div>
-                                <label className="text-[10px] font-bold text-gray-400 block mb-1">{tr("العنوان / البيان")}</label>
+                                <label className="text-xs font-bold text-gray-400 block mb-1">{tr("العنوان / البيان")}</label>
                                 <input 
                                     type="text" required value={title} onChange={e => setTitle(e.target.value)}
                                     placeholder={activeTab === 'expenses' ? tr("شراء أعلاف، صيانة...") : tr("بيع أغنام، مبيع إنتاج...")}
@@ -325,14 +325,14 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label className="text-[10px] font-bold text-gray-400 block mb-1">{tr("المبلغ (ريال)")}</label>
+                                    <label className="text-xs font-bold text-gray-400 block mb-1">{tr("المبلغ (ريال)")}</label>
                                     <input 
                                         type="number" required value={amount} onChange={e => setAmount(e.target.value)}
                                         className="w-full border border-gray-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 bg-gray-50 dark:bg-slate-800 dark:text-white"
                                     />
                                 </div>
                                 <div>
-                                    <label className="text-[10px] font-bold text-gray-400 block mb-1">{tr("التاريخ")}</label>
+                                    <label className="text-xs font-bold text-gray-400 block mb-1">{tr("التاريخ")}</label>
                                     <input 
                                         type="date" required value={date} onChange={e => setDate(e.target.value)}
                                         className="w-full border border-gray-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 bg-gray-50 dark:bg-slate-800 dark:text-white"
@@ -342,7 +342,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
 
                             {activeTab === 'sales' && (
                                 <div>
-                                    <label className="text-[10px] font-bold text-gray-400 block mb-1">{tr("المشتري (اختياري)")}</label>
+                                    <label className="text-xs font-bold text-gray-400 block mb-1">{tr("المشتري (اختياري)")}</label>
                                     <input 
                                         type="text" value={buyer} onChange={e => setBuyer(e.target.value)}
                                         placeholder={tr("اسم العميل")}
@@ -352,7 +352,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                             )}
 
                             <div>
-                                <label className="text-[10px] font-bold text-gray-400 block mb-1">{tr("ملاحظات إضافية")}</label>
+                                <label className="text-xs font-bold text-gray-400 block mb-1">{tr("ملاحظات إضافية")}</label>
                                 <textarea 
                                     value={notes} onChange={e => setNotes(e.target.value)}
                                     className="w-full border border-gray-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 bg-gray-50 dark:bg-slate-800 dark:text-white h-20 resize-none"

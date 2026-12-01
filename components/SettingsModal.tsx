@@ -250,8 +250,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div className="w-16 h-16 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 border border-white/20 shadow-xl">
                         <Settings className="w-8 h-8 text-orange-100" />
                     </div>
-                    <h2 className="text-3xl font-black mb-1 tracking-tight">{language === 'en' ? 'Settings' : tr("الإعدادات")}</h2>
-                    <p className="text-orange-100/60 text-xs font-bold uppercase tracking-widest">{language === 'en' ? 'Core Preferences' : tr("تفضيلات النظام")}</p>
+                    <h2 className="text-3xl font-black mb-1">{language === 'en' ? 'Settings' : tr("الإعدادات")}</h2>
+                    <p className="text-orange-100/60 text-xs font-bold">{language === 'en' ? 'Core Preferences' : tr("تفضيلات النظام")}</p>
                 </div>
 
                 <div className="p-6 space-y-10 overflow-y-auto custom-scrollbar flex-1">
@@ -259,7 +259,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     {/* Farm Profile Section */}
                     {currentUser?.role === 'owner' ? (
                         <div className="space-y-5">
-                            <h3 className="font-black text-gray-900 flex items-center gap-3 dark:text-gray-100 tracking-tight">
+                            <h3 className="font-black text-gray-900 flex items-center gap-3 dark:text-gray-100">
                                 <User size={22} className="text-brand-500 dark:text-orange-500" />
                                 {tr("الملف الشخصي")}
                             </h3>
@@ -494,13 +494,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 <User size={32} />
                             </div>
                             <p className="text-xl font-black text-gray-800 dark:text-gray-100">{tr("مرحباً")} {currentUser?.name}</p>
-                            <p className="text-xs text-gray-400 mt-2 font-bold uppercase tracking-widest">{tr("نمط التشغيل: عامل")}</p>
+                            <p className="text-xs text-gray-400 mt-2 font-bold">{tr("نمط التشغيل: عامل")}</p>
                         </div>
                     )}
 
                     {/* Language Section */}
                     <div className="space-y-5">
-                        <h3 className="font-black text-gray-900 flex items-center gap-3 dark:text-gray-100 tracking-tight">
+                        <h3 className="font-black text-gray-900 flex items-center gap-3 dark:text-gray-100">
                             <Globe size={22} className="text-brand-500 dark:text-orange-500" />
                             {language === 'en' ? 'Language' : tr("لغة الواجهة")}
                         </h3>
@@ -533,7 +533,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                     {/* Theme Section */}
                     <div className="space-y-5">
-                        <h3 className="font-black text-gray-900 flex items-center gap-3 dark:text-gray-100 tracking-tight">
+                        <h3 className="font-black text-gray-900 flex items-center gap-3 dark:text-gray-100">
                             <Moon size={22} className="text-brand-500 dark:text-orange-500" />
                             {language === 'en' ? 'Visual Theme' : tr("السمة البصرية")}
                         </h3>
@@ -547,7 +547,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     }`}
                             >
                                 <Sun size={28} className={theme === 'light' ? 'text-orange-500' : 'text-gray-300 dark:text-slate-700'} />
-                                <span className="text-xs uppercase tracking-widest">{tr("النهار")}</span>
+                                <span className="text-xs">{tr("النهار")}</span>
                             </button>
 
                             <button
@@ -559,14 +559,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     }`}
                             >
                                 <Moon size={28} className={theme === 'dark' ? 'text-indigo-400' : 'text-gray-300 dark:text-slate-700'} />
-                                <span className="text-xs uppercase tracking-widest">{tr("الليل")}</span>
+                                <span className="text-xs">{tr("الليل")}</span>
                             </button>
                         </div>
                     </div>
 
                     {/* Notifications Section */}
                     <div className="space-y-5">
-                        <h3 className="font-black text-gray-900 flex items-center gap-3 dark:text-gray-100 tracking-tight">
+                        <h3 className="font-black text-gray-900 flex items-center gap-3 dark:text-gray-100">
                             <Info size={22} className="text-brand-500 dark:text-orange-500" />
                             {language === 'en' ? 'Push Notifications' : tr("إشعارات الهاتف الفورية")}
                         </h3>
@@ -593,7 +593,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 </span>
                             </div>
 
-                            <p className="text-[10px] text-gray-500 leading-relaxed dark:text-slate-400 font-bold">
+                            <p className="text-xs text-gray-500 leading-relaxed dark:text-slate-400 font-bold">
                                 {language === 'en'
                                     ? 'To receive instant push notifications for new chat messages, activate notifications and trigger a test to confirm.'
                                     : tr("لتلقي إشعارات فورية عند وصول رسائل جديدة، تأكد من الضغط على زر التفعيل واختبار وصول التنبيهات مباشرة لهاتفك.")}
@@ -655,7 +655,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                                 </label>
                                             );
                                         })}
-                                    <p className="text-[10px] text-gray-400 leading-relaxed">{tr('تنبيهات العلف والتطعيمات والولادات تصل يومياً الساعة 8 صباحاً تقريباً.')}</p>
+                                    <p className="text-xs text-gray-400 leading-relaxed">{tr('تنبيهات العلف والتطعيمات والولادات تصل يومياً الساعة 8 صباحاً تقريباً.')}</p>
                                 </div>
                             )}
 
@@ -665,7 +665,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     {/* Data Section - Restricted to Owner & Hidden by Default */}
                     {(currentUser?.role === 'owner' && (showDataSection || versionTapCount >= 5)) && (
                         <div className="space-y-4 pb-4 animate-fade-in">
-                            <h3 className="font-black text-gray-900 flex items-center gap-3 dark:text-gray-100 tracking-tight">
+                            <h3 className="font-black text-gray-900 flex items-center gap-3 dark:text-gray-100">
                                 <Database size={22} className="text-brand-500 dark:text-orange-500" />
                                 {tr("إدارة البيانات")}
                             </h3>
@@ -687,7 +687,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                         </div>
                                         <div className="text-start">
                                             <span className="font-black text-sm text-brand-900 block dark:text-gray-100">{tr("تصدير النسخة الاحتياطية")}</span>
-                                            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Download Data (.json)</span>
+                                            <span className="text-xs text-gray-400 font-bold">Download Data (.json)</span>
                                         </div>
                                     </div>
                                     <Share2 size={18} className="text-gray-300 group-hover:text-brand-500 dark:text-slate-600" />
@@ -703,7 +703,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                         </div>
                                         <div className="text-start">
                                             <span className="font-black text-sm text-brand-900 block dark:text-gray-100">{tr("استيراد بيانات خارجية")}</span>
-                                            <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Restore from Backup</span>
+                                            <span className="text-xs text-gray-400 font-bold">Restore from Backup</span>
                                         </div>
                                     </div>
                                     <Monitor size={18} className="text-gray-300 group-hover:text-indigo-500 dark:text-slate-600" />
@@ -720,7 +720,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                             <div className="flex items-start gap-3 p-4 bg-red-50/50 rounded-2xl border border-red-100 dark:bg-red-900/10 dark:border-red-900/20">
                                 <Info size={16} className="text-red-400 shrink-0 mt-0.5" />
-                                <p className="text-[10px] text-red-700 font-black leading-relaxed dark:text-red-400">
+                                <p className="text-xs text-red-700 font-black leading-relaxed dark:text-red-400">
                                     {tr("تنبيه: استعادة نسخة احتياطية سيؤدي إلى مسح جميع البيانات الحالية واستبدالها بالكامل. يرجى الحذر.")}
                                 </p>
                             </div>
@@ -732,7 +732,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 {/* Footer */}
                 <div className="p-6 bg-gray-50 text-center dark:bg-slate-950 shrink-0 border-t border-gray-100 dark:border-slate-900">
                     <p 
-                        className="text-[10px] text-gray-400 font-black tracking-[0.2em] dark:text-slate-700 uppercase cursor-pointer select-none"
+                        className="text-xs text-gray-400 font-black tracking-[0.2em] dark:text-slate-700 uppercase cursor-pointer select-none"
                         onClick={() => {
                             const newCount = versionTapCount + 1;
                             setVersionTapCount(newCount);

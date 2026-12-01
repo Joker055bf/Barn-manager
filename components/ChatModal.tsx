@@ -147,7 +147,7 @@ const AudioPlayer = ({ url, isMe, peaks }: { url: string; isMe: boolean; peaks?:
         </div>
       </div>
 
-      <div className="flex justify-between items-center px-1 text-[8px] font-bold opacity-75">
+      <div className="flex justify-between items-center px-1 text-[10px] font-bold opacity-75">
         <span className={isMe ? 'text-white' : 'text-gray-500'}>
           {formatDuration(isPlaying ? currentTime : duration)}
         </span>
@@ -469,10 +469,10 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
                     )}
                     <div className="flex-1 min-w-0">
                       <h4 className="font-extrabold text-gray-800 dark:text-gray-100 text-sm truncate">{worker.name}</h4>
-                      <p className="text-[10px] text-gray-400 mt-1">{tr("اضغط لفتح المحادثة والدردشة")}</p>
+                      <p className="text-xs text-gray-400 mt-1">{tr("اضغط لفتح المحادثة والدردشة")}</p>
                     </div>
                     {unreadCounts[worker.id] > 0 && (
-                      <div className="bg-red-500 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full shrink-0 animate-pulse">
+                      <div className="bg-red-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full shrink-0 animate-pulse">
                         {unreadCounts[worker.id]}
                       </div>
                     )}
@@ -542,7 +542,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
                     <AudioPlayer url={msg.content} isMe={isMe} peaks={msg.peaks} />
                   )}
                   <div className={`flex items-center justify-end gap-1 mt-1.5 ${isMe ? 'text-white/60' : 'text-gray-400'}`}>
-                    <span className="text-[8px] font-bold">
+                    <span className="text-[10px] font-bold">
                       {new Date(msg.timestamp).toLocaleTimeString(appLocale, { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' })}
                     </span>
                     {isMe && <DoubleCheck read={msg.read} isMe={isMe} />}
@@ -555,7 +555,7 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
             <div className="flex justify-end">
               <div className="bg-gradient-to-br from-brand-500 to-brand-700 text-white rounded-[1.25rem] p-3 rounded-ss-sm flex items-center gap-2 shadow-sm opacity-90 animate-pulse">
                 <Loader2 size={12} className="animate-spin" />
-                <span className="text-[10px] font-bold">{tr("جاري إرسال التسجيل...")}</span>
+                <span className="text-xs font-bold">{tr("جاري إرسال التسجيل...")}</span>
               </div>
             </div>
           )}

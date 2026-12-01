@@ -99,7 +99,7 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
                         
                         <div className="flex items-center gap-3">
                             <div>
-                                <h2 className="text-xl font-black tracking-tighter">{tr("سجل الاستبعاد")}</h2>
+                                <h2 className="text-xl font-black">{tr("سجل الاستبعاد")}</h2>
                             </div>
                             <div className="p-2.5 bg-white/10 rounded-xl backdrop-blur-md border border-white/10">
                                 <Skull size={20} className="text-white" />
@@ -111,8 +111,8 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
 
                 <div className="px-6 mt-4 space-y-3 shrink-0">
                     <div className="bg-red-50/50 backdrop-blur-md border border-red-100 p-3 rounded-xl flex items-center justify-between dark:bg-red-900/10 dark:border-red-900/20">
-                       <span className="text-[10px] font-black text-red-900 uppercase tracking-widest dark:text-red-400">{barnName}</span>
-                       <span className="bg-red-600 text-white text-[9px] px-2.5 py-1 rounded-lg font-black uppercase tracking-tighter">
+                       <span className="text-xs font-black text-red-900 dark:text-red-400">{barnName}</span>
+                       <span className="bg-red-600 text-white text-[11px] px-2.5 py-1 rounded-lg font-black">
                            {filteredDeaths.length} {tr("من")} {deaths.length} {tr("حالات استبعاد")}
                        </span>
                     </div>
@@ -121,7 +121,7 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
                     <div className="space-y-2.5 bg-gray-50/50 dark:bg-slate-800/30 border border-gray-100 dark:border-slate-800/80 p-3 rounded-2xl">
                         {/* Type Filter */}
                         <div className="flex flex-col gap-1.5">
-                            <span className="text-[9px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest text-start">{tr("نوع الاستبعاد")}</span>
+                            <span className="text-[11px] font-black text-gray-400 dark:text-gray-500 text-start">{tr("نوع الاستبعاد")}</span>
                             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                                 {[
                                     { id: 'all', label: tr("الكل") },
@@ -134,7 +134,7 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
                                         key={t.id}
                                         type="button"
                                         onClick={() => setTypeFilter(t.id as any)}
-                                        className={`px-3 py-1.5 rounded-lg text-[10px] font-black transition-all duration-200 border cursor-pointer shrink-0 ${
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all duration-200 border cursor-pointer shrink-0 ${
                                             typeFilter === t.id
                                                 ? 'bg-red-900 border-red-900 text-white shadow-md shadow-red-950/20'
                                                 : 'bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-slate-600'
@@ -148,7 +148,7 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
 
                         {/* Date Filter */}
                         <div className="flex flex-col gap-1.5">
-                            <span className="text-[9px] font-black text-gray-400 dark:text-gray-500 uppercase tracking-widest text-start">{tr("تاريخ الاستبعاد")}</span>
+                            <span className="text-[11px] font-black text-gray-400 dark:text-gray-500 text-start">{tr("تاريخ الاستبعاد")}</span>
                             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                                 {[
                                     { id: 'all', label: tr("الكل") },
@@ -161,7 +161,7 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
                                         key={d.id}
                                         type="button"
                                         onClick={() => setDateFilter(d.id as any)}
-                                        className={`px-3 py-1.5 rounded-lg text-[10px] font-black transition-all duration-200 border cursor-pointer shrink-0 ${
+                                        className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all duration-200 border cursor-pointer shrink-0 ${
                                             dateFilter === d.id
                                                 ? 'bg-red-900 border-red-900 text-white shadow-md shadow-red-950/20'
                                                 : 'bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-slate-600'
@@ -185,19 +185,19 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
                                         <div className="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center text-red-600 relative shrink-0 dark:bg-red-900/20">
                                             <Skull size={18} />
                                             {sheep._count && sheep._count > 1 && (
-                                                <span className="absolute -top-1 -start-1 bg-red-600 text-white text-[9px] w-4.5 h-4.5 rounded-md flex items-center justify-center font-black">
+                                                <span className="absolute -top-1 -start-1 bg-red-600 text-white text-[11px] w-4.5 h-4.5 rounded-md flex items-center justify-center font-black">
                                                     {sheep._count}
                                                 </span>
                                             )}
                                         </div>
                                         <div>
-                                            <h4 className="font-black text-gray-900 text-sm dark:text-white flex items-center gap-1.5 tracking-tighter">
+                                            <h4 className="font-black text-gray-900 text-sm dark:text-white flex items-center gap-1.5">
                                                 {sheep.tagColor && (
                                                     <div className="w-2 h-2 rounded-full border border-gray-100 shadow-sm" style={{ backgroundColor: sheep.tagColor }} />
                                                 )}
                                                 #{sheep.serialNumber}
                                             </h4>
-                                            <div className="text-[9px] text-gray-400 font-bold uppercase tracking-widest flex items-center gap-1.5 mt-0.5">
+                                            <div className="text-[11px] text-gray-400 font-bold flex items-center gap-1.5 mt-0.5">
                                                 <span>{tr(sheep.type)}</span>
                                                 <span className="text-gray-200">/</span>
                                                 <span>{sheep.gender === 'male' ? tr("ذكر") : tr("أنثى")}</span>
@@ -216,13 +216,13 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
 
                                 <div className="grid grid-cols-2 gap-3">
                                     <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-50 dark:bg-slate-900 dark:border-slate-800">
-                                        <p className="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-0.5 leading-none">{tr("العمر عند الاستبعاد")}</p>
+                                        <p className="text-[10px] font-black text-gray-400 mb-0.5 leading-none">{tr("العمر عند الاستبعاد")}</p>
                                         <p className="text-xs font-black text-gray-800 dark:text-gray-200">
                                             {calculateAgeDisplay(sheep.birthDate)}
                                         </p>
                                     </div>
                                     <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-50 dark:bg-slate-900 dark:border-slate-800">
-                                        <p className="text-[8px] font-black text-gray-400 uppercase tracking-widest mb-0.5 leading-none">{tr("تاريخ الاستبعاد")}</p>
+                                        <p className="text-[10px] font-black text-gray-400 mb-0.5 leading-none">{tr("تاريخ الاستبعاد")}</p>
                                         <p className="text-xs font-black text-red-600">
                                             {sheep.exclusionDate ? new Date(sheep.exclusionDate).toLocaleDateString('en-GB') : '-'}
                                         </p>
@@ -230,13 +230,13 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
                                 </div>
 
                                 <div className="mt-3 p-3 bg-orange-50/30 rounded-xl border border-orange-50 dark:bg-orange-900/5 dark:border-orange-900/10">
-                                    <p className="text-[8px] font-black text-brand-500 uppercase tracking-widest mb-0.5 leading-none">{tr("ملاحظات وسبب الاستبعاد")}</p>
-                                    <p className="text-[11px] font-bold text-gray-600 italic ltr:text-end rtl:text-start dark:text-gray-400">
+                                    <p className="text-[10px] font-black text-brand-500 mb-0.5 leading-none">{tr("ملاحظات وسبب الاستبعاد")}</p>
+                                    <p className="text-[12.5px] font-bold text-gray-600 italic ltr:text-end rtl:text-start dark:text-gray-400">
                                         "{sheep.notes || tr("لم يتم تحديد سبب الاستبعاد بالتفصيل")}"
                                     </p>
                                 </div>
 
-                                <div className="mt-4 flex items-center justify-between text-[8px] font-black uppercase tracking-widest text-gray-400 border-t border-gray-50 pt-3 dark:border-slate-700">
+                                <div className="mt-4 flex items-center justify-between text-[10px] font-black text-gray-400 border-t border-gray-50 pt-3 dark:border-slate-700">
                                     <div className="flex items-center gap-1.5">
                                         <Dna size={10} className="opacity-40" />
                                         <span>{tr("الأم:")}{getParentSerial(sheep.motherId)} {tr("/ الأب:")}{getParentSerial(sheep.fatherId)}</span>
@@ -253,16 +253,16 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
                             <div className="bg-gray-50 p-6 rounded-xl mb-4 dark:bg-slate-900">
                                 <Skull size={48} className="text-gray-200 dark:text-slate-700" />
                             </div>
-                            <p className="font-black text-sm text-gray-400 dark:text-gray-500 uppercase tracking-widest">{tr("لا توجد نتائج مطابقة")}</p>
-                            <p className="text-[9px] font-bold text-gray-300 dark:text-gray-600 mt-1">{tr("جرب تغيير خيارات الفلترة المحددة")}</p>
+                            <p className="font-black text-sm text-gray-400 dark:text-gray-500">{tr("لا توجد نتائج مطابقة")}</p>
+                            <p className="text-[11px] font-bold text-gray-300 dark:text-gray-600 mt-1">{tr("جرب تغيير خيارات الفلترة المحددة")}</p>
                         </div>
                     ) : (
                         <div className="flex flex-col items-center justify-center py-16 text-gray-400 bg-white border border-gray-100 rounded-2xl dark:bg-slate-800 dark:border-slate-700">
                             <div className="bg-gray-50 p-6 rounded-xl mb-4 dark:bg-slate-900">
                                 <Skull size={48} className="text-gray-100 dark:text-slate-800" />
                             </div>
-                            <p className="font-black text-sm text-gray-400 uppercase tracking-widest">{tr("السجل نظيف تماماً")}</p>
-                            <p className="text-[9px] font-bold text-gray-300 mt-1">{tr("لا توجد حالات استبعاد مسجلة في هذه المزرعة")}</p>
+                            <p className="font-black text-sm text-gray-400">{tr("السجل نظيف تماماً")}</p>
+                            <p className="text-[11px] font-bold text-gray-300 mt-1">{tr("لا توجد حالات استبعاد مسجلة في هذه المزرعة")}</p>
                         </div>
                     )}
                 </div>

@@ -20,18 +20,18 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['"Readex Pro"', 'Tajawal', 'system-ui', 'sans-serif'],
+                sans: ['var(--font-sans)'],
             },
             colors: {
-                // Coffee brown — the brand.
+                // Pasture green — the brand.
                 brand: scale('brand', STEPS),
-                // Warm sand neutrals (light UI) — replaces Tailwind's cool grays.
-                gray: scale('sand', STEPS),
-                // Espresso darks (dark UI) — the app's dark: classes use slate.
+                // Neutral greys (light UI).
+                gray: scale('neutral', STEPS),
+                // Green-black darks (dark UI) — the app's dark: classes use slate.
                 slate: scale('night', STEPS),
-                // Caramel accent — used for highlights and as the dark-mode brand.
-                orange: scale('caramel', STEPS),
-                // Sand paper surfaces.
+                // Gold accent — highlights, and the dark-mode brand.
+                orange: scale('gold', STEPS),
+                // Page surfaces.
                 paper: {
                     DEFAULT: 'rgb(var(--paper) / <alpha-value>)',
                     tint: 'rgb(var(--paper-tint) / <alpha-value>)',

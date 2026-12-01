@@ -397,10 +397,10 @@ export const SheepModal: React.FC<SheepModalProps> = ({
         <div className="bg-gradient-to-br from-brand-500 to-brand-700 py-3.5 px-5 text-white relative overflow-hidden rounded-t-3xl dark:from-slate-800 dark:to-slate-950 shrink-0">
           <div className="flex justify-between items-center relative z-10">
             <div>
-              <h2 className="text-xl font-bold tracking-tight">
+              <h2 className="text-xl font-bold">
                 {initialData ? tr("تعديل {0}", metadata.headLabel) : tr("إضافة {0}", metadata.headLabel)}
               </h2>
-              <p className="text-orange-100/60 text-[9px] font-bold mt-0.5 uppercase tracking-widest leading-none">
+              <p className="text-orange-100/60 text-[11px] font-bold mt-0.5 leading-none">
                 {tr("نظام إدارة")} {tr(metadata.label.plural)}
               </p>
             </div>
@@ -460,7 +460,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                 </div>
                 {/* Count Input */}
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("العدد")}</label>
+                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("العدد")}</label>
                   <input
                     type="number"
                     min="1"
@@ -473,7 +473,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
               {/* Gender Selection for Batch */}
               <div className="space-y-1">
-                <label className="text-[10px] font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("الجنس")}</label>
+                <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("الجنس")}</label>
                 <div className="grid grid-cols-2 gap-2">
                   <label className={`cursor-pointer relative overflow-hidden rounded-xl border transition-all h-[36px] flex items-center justify-center gap-2 ${gender === 'male' ? 'border-brand-500 bg-brand-500/10' : 'border-gray-200 bg-white dark:bg-slate-800 dark:border-slate-700 hover:border-brand-500'}`}>
                     <input type="radio" name="batch-gender" value="male" checked={gender === 'male'} onChange={() => setGender('male')} className="hidden" />
@@ -497,7 +497,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <div className="flex items-center justify-between mb-1">
-                    <label className="text-[10px] font-bold text-gray-700 dark:text-gray-300">{tr("تاريخ الميلاد")}</label>
+                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300">{tr("تاريخ الميلاد")}</label>
                     <label className="flex items-center gap-1 cursor-pointer bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded-md border border-gray-200 dark:border-slate-700 hover:bg-gray-100 transition">
                       <input
                         type="checkbox"
@@ -511,7 +511,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                         }}
                         className="w-3 h-3 text-brand-500 rounded focus:ring-brand-500"
                       />
-                      <span className="text-[8px] font-bold text-gray-600 dark:text-gray-300">{tr("تفعيل")}</span>
+                      <span className="text-[10px] font-bold text-gray-600 dark:text-gray-300">{tr("تفعيل")}</span>
                     </label>
                   </div>
 
@@ -524,14 +524,14 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                       className="w-full h-[36px] px-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all font-bold text-center text-xs shadow-sm"
                     />
                   ) : (
-                    <div className="w-full h-[36px] flex items-center justify-center bg-white dark:bg-slate-800 text-gray-400 dark:text-gray-500 border border-gray-200 dark:border-slate-700 rounded-xl text-[10px] text-center font-medium shadow-sm">
+                    <div className="w-full h-[36px] flex items-center justify-center bg-white dark:bg-slate-800 text-gray-400 dark:text-gray-500 border border-gray-200 dark:border-slate-700 rounded-xl text-xs text-center font-medium shadow-sm">
                       {tr("بدون تاريخ")}
                     </div>
                   )}
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("العمر (تلقائي)")}</label>
+                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("العمر (تلقائي)")}</label>
                   <div className="w-full h-[36px] bg-brand-500/10 text-brand-500 border border-gray-200 dark:border-slate-700 rounded-xl flex items-center justify-center gap-1 shadow-sm">
                     <Calculator size={12} className="text-brand-500" />
                     <span className="font-bold text-xs">{ageString || '-'}</span>
@@ -611,7 +611,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
                   {/* Serial Number (الرقم) - col-span-3 */}
                   <div className="col-span-3 space-y-1">
-                    <label className="text-[10px] font-bold text-gray-700 dark:text-gray-300 block text-center mb-1">{tr("الرقم")}</label>
+                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-center mb-1">{tr("الرقم")}</label>
                     <input
                       required
                       type="text"
@@ -629,7 +629,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
                   {/* Nickname (الكنية) - col-span-3 */}
                   <div className="col-span-3 space-y-1">
-                    <label className="text-[10px] font-bold text-gray-700 dark:text-gray-300 block text-center mb-1">{tr("الكنية")}</label>
+                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-center mb-1">{tr("الكنية")}</label>
                     <input
                       type="text"
                       value={nickname}
@@ -644,7 +644,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                 <div className="grid grid-cols-2 gap-3">
                   {/* Date */}
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("تاريخ الميلاد")}</label>
+                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("تاريخ الميلاد")}</label>
                     <input
                       type="date"
                       required
@@ -656,7 +656,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
                   {/* Age */}
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("العمر")}</label>
+                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("العمر")}</label>
                     <div className="w-full h-[36px] px-2 bg-brand-500/10 text-brand-500 border border-gray-200 dark:border-slate-700 rounded-xl flex items-center justify-center gap-1 shadow-sm overflow-hidden">
                       <span className="font-bold text-xs whitespace-nowrap">{ageString || '-'}</span>
                     </div>
@@ -665,7 +665,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
                 {/* Row 3: الجنس */}
                 <div className="space-y-1">
-                  <label className="text-[10px] font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("الجنس")}</label>
+                  <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("الجنس")}</label>
                   <div className="flex items-center gap-1.5 bg-gray-50/70 dark:bg-slate-800/70 border border-gray-200/80 dark:border-slate-700 p-1 rounded-2xl shadow-xs">
                     {/* Male Button */}
                     <button
@@ -728,7 +728,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
               {source === 'purchase' && (
                 <div className="grid grid-cols-2 gap-3 animate-fade-in bg-white dark:bg-slate-800 p-2.5 rounded-xl border border-gray-100 dark:border-slate-700 shadow-sm">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("سعر الشراء")}</label>
+                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("سعر الشراء")}</label>
                     <input
                       type="number"
                       required
@@ -740,7 +740,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("تاريخ الشراء")}</label>
+                    <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("تاريخ الشراء")}</label>
                     <input
                       type="date"
                       required
@@ -754,7 +754,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
               {source === 'born' && (
                 <>
-                  <label className="text-[10px] font-bold text-gray-600 dark:text-gray-300 block mb-1">{tr("بيانات الأب والأم")} <span className="text-[9px] text-gray-400 font-normal">{tr("(اختياري)")}</span></label>
+                  <label className="text-xs font-bold text-gray-600 dark:text-gray-300 block mb-1">{tr("بيانات الأب والأم")} <span className="text-[11px] text-gray-400 font-normal">{tr("(اختياري)")}</span></label>
 
                   <div className="grid grid-cols-2 gap-3">
                     {/* Mother Selector */}
@@ -769,7 +769,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
                       return (
                         <div className="space-y-1.5 relative group/parent">
-                          <label className="text-[10px] font-bold text-pink-400 block text-center mb-0.5">{tr("الأم")}</label>
+                          <label className="text-xs font-bold text-pink-400 block text-center mb-0.5">{tr("الأم")}</label>
                           <div className="flex flex-col gap-2">
                             {/* Number Input with Tooltip */}
                             <div className="relative w-full">
@@ -834,7 +834,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                                   <span className="font-bold text-gray-700 dark:text-gray-200 group-hover:text-pink-700 dark:group-hover:text-pink-500 truncate flex-1">
                                     {match.serialNumber}
                                   </span>
-                                  <span className="text-[10px] text-gray-400 dark:text-gray-500 group-hover:text-pink-400">
+                                  <span className="text-xs text-gray-400 dark:text-gray-500 group-hover:text-pink-400">
                                     {pens.find(p => p.id === match.penId)?.name}
                                   </span>
                                 </button>
@@ -844,7 +844,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                           {!motherId && matches.length === 0 && motherSearchQuery.length >= 2 && (
                             <div className="absolute top-[40px] end-0 start-0 z-30 mt-1 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl shadow-sm p-2 text-center">
                               <p className="text-xs font-bold text-gray-800 dark:text-gray-300">{tr("لا يوجد نتائج")}</p>
-                              <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">{tr("تأكد من رقم الأم")}</p>
+                              <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{tr("تأكد من رقم الأم")}</p>
                             </div>
                           )}
                         </div>
@@ -863,7 +863,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
                       return (
                         <div className="space-y-1.5 relative group/parent">
-                          <label className="text-[10px] font-bold text-blue-400 block text-center mb-0.5">{tr("الأب")}</label>
+                          <label className="text-xs font-bold text-blue-400 block text-center mb-0.5">{tr("الأب")}</label>
                           <div className="flex flex-col gap-2">
                             {/* Number Input with Tooltip */}
                             <div className="relative w-full">
@@ -927,7 +927,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                                   <span className="font-bold text-gray-700 dark:text-gray-200 group-hover:text-blue-700 truncate flex-1">
                                     {match.serialNumber}
                                   </span>
-                                  <span className="text-[10px] text-gray-400 dark:text-gray-500 group-hover:text-blue-400">
+                                  <span className="text-xs text-gray-400 dark:text-gray-500 group-hover:text-blue-400">
                                     {pens.find(p => p.id === match.penId)?.name}
                                   </span>
                                 </button>
@@ -937,7 +937,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                           {!fatherId && matches.length === 0 && fatherSearchQuery.length >= 2 && (
                             <div className="absolute top-[40px] end-0 start-0 z-30 mt-1 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-xl shadow-sm p-2 text-center">
                               <p className="text-xs font-bold text-gray-800 dark:text-gray-300">{tr("لا يوجد نتائج")}</p>
-                              <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5">{tr("تأكد من رقم الأب")}</p>
+                              <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{tr("تأكد من رقم الأب")}</p>
                             </div>
                           )}
                         </div>

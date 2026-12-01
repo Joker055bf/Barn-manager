@@ -92,7 +92,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
             >
                 {/* Modal Header */}
                 <div className="px-6 py-5 border-b border-white/10 flex items-center justify-between">
-                    <h3 className="text-xl font-black text-white text-start tracking-tight">
+                    <h3 className="text-xl font-black text-white text-start">
                         {titleText}
                     </h3>
                     <button
@@ -135,7 +135,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                                             style={{ backgroundColor: option.color === 'none' ? '#6B7280' : option.color }}
                                         />
                                     )}
-                                    <span className="text-base font-bold tracking-wide">
+                                    <span className="text-base font-bold">
                                         {tr(option.label)}
                                     </span>
                                 </div>
@@ -222,7 +222,7 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
         <div className={`space-y-1 ${className}`} dir={dir}>
             {label && (
                 <label className={`font-bold text-gray-700 dark:text-gray-300 block mb-1 ${
-                    textSize === 'text-xs' ? 'text-[10px] text-center' : 'text-xs text-start'
+                    textSize === 'text-xs' ? 'text-xs text-center' : 'text-xs text-start'
                 }`}>
                     {label} {required && <span className="text-red-500">*</span>}
                 </label>

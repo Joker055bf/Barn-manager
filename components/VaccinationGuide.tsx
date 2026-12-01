@@ -51,14 +51,14 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
       <div className="flex bg-white rounded-xl shadow-sm border border-gray-100 p-1 dark:bg-slate-900 dark:border-slate-800">
         <button
           onClick={() => setActiveTab('log')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all duration-300 font-black text-xs uppercase tracking-wider ${activeTab === 'log' ? 'bg-purple-600 text-white shadow-sm premium-shadow' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800'}`}
+          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all duration-300 font-black text-xs ${activeTab === 'log' ? 'bg-purple-600 text-white shadow-sm premium-shadow' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800'}`}
         >
           <FileText size={16} />
           {language === 'en' ? 'Operation Log' : tr("سجل العمليات")} ({medicalHistory.length})
         </button>
         <button
           onClick={() => setActiveTab('guide')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all duration-300 font-black text-xs uppercase tracking-wider ${activeTab === 'guide' ? 'bg-purple-600 text-white shadow-sm premium-shadow' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800'}`}
+          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all duration-300 font-black text-xs ${activeTab === 'guide' ? 'bg-purple-600 text-white shadow-sm premium-shadow' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800'}`}
         >
           <BookOpen size={16} />
           {language === 'en' ? 'Vaccination Guide' : tr("دليل التحصين")}
@@ -69,7 +69,7 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
         <div className="bg-paper rounded-[2.5rem] shadow-2xl border border-gray-100/50 overflow-hidden animate-scale-in dark:border-slate-800 dark:bg-slate-900">
           <div className="bg-gradient-to-br from-purple-600 to-indigo-700 p-8 text-white relative overflow-hidden flex flex-col items-center text-center">
             <div className="relative z-10 flex flex-col items-center">
-              <h2 className="text-2xl font-black flex items-center gap-3 tracking-tighter justify-center">
+              <h2 className="text-2xl font-black flex items-center gap-3 justify-center">
                 <ShieldCheck className="w-10 h-10" />
                 {tr("دليل التطعيمات")}
               </h2>
@@ -83,10 +83,10 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
               <table className="w-full text-start border-collapse">
                 <thead>
                   <tr className="bg-purple-50/50 text-purple-900 border-b border-purple-100/30 dark:bg-purple-900/10 dark:text-purple-300 dark:border-purple-800/30">
-                    <th className="p-3 font-black text-[10px] uppercase tracking-widest whitespace-nowrap text-center">{tr("المرض / اللقاح")}</th>
-                    <th className="p-3 font-black text-[10px] uppercase tracking-widest whitespace-nowrap text-center">{tr("العمر")}</th>
-                    <th className="p-3 font-black text-[10px] uppercase tracking-widest whitespace-nowrap text-center">{tr("التكرار")}</th>
-                    <th className="p-3 font-black text-[10px] uppercase tracking-widest text-center">{tr("ملاحظات")}</th>
+                    <th className="p-3 font-black text-xs whitespace-nowrap text-center">{tr("المرض / اللقاح")}</th>
+                    <th className="p-3 font-black text-xs whitespace-nowrap text-center">{tr("العمر")}</th>
+                    <th className="p-3 font-black text-xs whitespace-nowrap text-center">{tr("التكرار")}</th>
+                    <th className="p-3 font-black text-xs text-center">{tr("ملاحظات")}</th>
                   </tr>
                 </thead>
                 <tbody className="text-gray-700 dark:text-gray-300">
@@ -102,11 +102,11 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
                       </td>
                       <td className="p-3 font-bold text-xs text-center">{tr(v.age)}</td>
                       <td className="p-3 text-xs text-center">
-                        <span className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-[10px] font-black uppercase dark:bg-indigo-900/20 dark:text-indigo-300">
+                        <span className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-xs font-black uppercase dark:bg-indigo-900/20 dark:text-indigo-300">
                           {tr(v.frequency)}
                         </span>
                       </td>
-                      <td className="p-3 text-[9px] text-gray-500 leading-relaxed dark:text-gray-400 text-center">
+                      <td className="p-3 text-[11px] text-gray-500 leading-relaxed dark:text-gray-400 text-center">
                         {tr(v.notes)}
                       </td>
                     </tr>
@@ -122,7 +122,7 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
         <div className="bg-paper rounded-[2.5rem] shadow-2xl border border-gray-100/50 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
           <div className="p-4 sm:p-5 border-b border-gray-50 flex flex-col md:flex-row items-center justify-between gap-4 dark:border-slate-800">
             <div>
-              <h2 className="text-lg font-black text-gray-900 dark:text-gray-100 flex items-center gap-2 tracking-tighter">
+              <h2 className="text-lg font-black text-gray-900 dark:text-gray-100 flex items-center gap-2">
                 <FileText className="text-purple-600 w-5 h-5" />
                 {tr("سجل العمليات")}
               </h2>
@@ -154,14 +154,14 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
                 <table className="w-full text-start border-collapse">
                   <thead>
                     <tr className="bg-gray-50/50 dark:bg-slate-800 text-gray-400">
-                      <th className="p-2 font-black text-[9px] uppercase tracking-widest whitespace-nowrap">{tr("رقم الرأس")}</th>
-                      <th className="p-2 font-black text-[9px] uppercase tracking-widest whitespace-nowrap">{tr("الإجراء")}</th>
-                      <th className="p-2 font-black text-[9px] uppercase tracking-widest whitespace-nowrap">{tr("الاسم")}</th>
-                      <th className="p-2 font-black text-[9px] uppercase tracking-widest whitespace-nowrap">{tr("التاريخ")}</th>
-                      <th className="p-2 font-black text-[9px] uppercase tracking-widest">{tr("ملاحظات")}</th>
+                      <th className="p-2 font-black text-[11px] whitespace-nowrap">{tr("رقم الرأس")}</th>
+                      <th className="p-2 font-black text-[11px] whitespace-nowrap">{tr("الإجراء")}</th>
+                      <th className="p-2 font-black text-[11px] whitespace-nowrap">{tr("الاسم")}</th>
+                      <th className="p-2 font-black text-[11px] whitespace-nowrap">{tr("التاريخ")}</th>
+                      <th className="p-2 font-black text-[11px]">{tr("ملاحظات")}</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-slate-800 text-[10px]">
+                  <tbody className="divide-y divide-gray-100 dark:divide-slate-800 text-xs">
                     {filteredHistory.length > 0 ? (
                       filteredHistory.map((record) => (
                         <tr key={record.recordId} className="hover:bg-gray-50/50 transition dark:hover:bg-slate-800/20">
@@ -171,26 +171,26 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
                                  className="w-2.5 h-2.5 rounded-full border border-black/10 dark:border-white/10 shrink-0" 
                                  style={{ backgroundColor: record.tagColor || '#795548' }}
                                />
-                               <span className="font-black text-gray-900 dark:text-gray-100 text-[11.5px]">{record.serialNumber}</span>
+                               <span className="font-black text-gray-900 dark:text-gray-100 text-[13px]">{record.serialNumber}</span>
                              </div>
                           </td>
                           <td className="p-1.5">
-                            <span className={`px-2 py-0.5 rounded-full text-[8.5px] font-black uppercase tracking-tighter ${record.type === 'vaccine' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30' :
+                            <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-black ${record.type === 'vaccine' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30' :
                               record.type === 'treatment' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30'
                               }`}>
                               {record.type === 'vaccine' ? (language === 'en' ? 'Vaccine' : tr("تحصين")) : (record.type === 'treatment' ? (language === 'en' ? 'Treatment' : tr("علاج")) : (language === 'en' ? 'Checkup' : tr("فحص")))}
                             </span>
                           </td>
-                          <td className="p-1.5 font-black text-[11px] text-gray-800 dark:text-gray-200">
+                          <td className="p-1.5 font-black text-[12.5px] text-gray-800 dark:text-gray-200">
                             {record.name}
                           </td>
-                          <td className="p-1.5 text-gray-500 text-[9.5px] font-bold whitespace-nowrap">
+                          <td className="p-1.5 text-gray-500 text-[11px] font-bold whitespace-nowrap">
                             <div className="flex items-center gap-1">
                                <Calendar size={10} />
                                {record.date ? (record.date.includes('T') ? record.date.split('T')[0] : record.date) : ''}
                             </div>
                           </td>
-                          <td className="p-1.5 text-gray-400 text-[9.5px] font-medium max-w-[150px] truncate">
+                          <td className="p-1.5 text-gray-400 text-[11px] font-medium max-w-[150px] truncate">
                             {record.notes || '-'}
                           </td>
                         </tr>

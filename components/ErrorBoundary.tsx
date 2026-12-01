@@ -66,7 +66,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             </div>
 
             {/* Error Title */}
-            <h1 className="text-2xl md:text-3xl font-black text-brand-900 dark:text-white tracking-tight mb-3">
+            <h1 className="text-2xl md:text-3xl font-black text-brand-900 dark:text-white mb-3">
               {isArabic ? tr("عذراً، حدث خطأ غير متوقع") : 'Oops, an unexpected error occurred'}
             </h1>
 
@@ -79,8 +79,8 @@ export class ErrorBoundary extends React.Component<Props, State> {
 
             {/* Error Message Details (collapsible or small) */}
             {this.state.error && (
-              <div className="w-full bg-gray-50 dark:bg-slate-950/50 border border-gray-100 dark:border-slate-800 rounded-2xl p-4 text-start mb-8 max-h-32 overflow-y-auto font-mono text-[10px] text-red-600 dark:text-red-400">
-                <span className="font-black text-gray-400 block mb-1 text-[9px] uppercase tracking-wider">
+              <div className="w-full bg-gray-50 dark:bg-slate-950/50 border border-gray-100 dark:border-slate-800 rounded-2xl p-4 text-start mb-8 max-h-32 overflow-y-auto font-mono text-xs text-red-600 dark:text-red-400">
+                <span className="font-black text-gray-400 block mb-1 text-[11px]">
                   {isArabic ? tr("تفاصيل الخطأ البرمجي") : 'Error Details'}
                 </span>
                 <p className="whitespace-pre-wrap break-all leading-normal">{this.state.error.toString()}</p>
@@ -107,7 +107,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
             </div>
 
             {/* Footer */}
-            <span className="text-[10px] text-gray-400 font-bold mt-6 uppercase tracking-wider">
+            <span className="text-xs text-gray-400 font-bold mt-6">
               Raai App • {isArabic ? tr("مدير الحظائر الذكي") : 'Smart Barn Manager'}
             </span>
           </div>

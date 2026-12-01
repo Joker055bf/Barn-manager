@@ -223,7 +223,7 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
             <div className="space-y-4">
               <div className="bg-gradient-to-r from-purple-50 to-indigo-50 p-4 rounded-xl border border-purple-100/50 flex items-start gap-3">
                 <ShieldCheck size={20} className="text-purple-600 shrink-0 mt-0.5 animate-bounce-subtle" />
-                <p className="text-[11px] font-bold text-purple-950 leading-relaxed">
+                <p className="text-[12.5px] font-bold text-purple-950 leading-relaxed">
                   {tr("يعرض هذا التبويب")} <strong>{tr("التطبيعات الفعّالة والمأخوذة")}</strong> {tr("لهذا الحيوان من دليل التحصين المعتمد لـ")} <strong>{tr(metadata.label.plural)}</strong>.
                 </p>
               </div>
@@ -233,19 +233,19 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
                 <div className="space-y-3 bg-amber-50/50 p-4 rounded-[1.5rem] border border-amber-100">
                   <div className="flex items-center gap-2 mb-1">
                     <AlertTriangle size={16} className="text-amber-600 shrink-0" />
-                    <h4 className="text-[11px] font-black text-amber-800">{tr("تطعيمات متبقية/مطلوبة (لم يتم أخذها):")}</h4>
+                    <h4 className="text-[12.5px] font-black text-amber-800">{tr("تطعيمات متبقية/مطلوبة (لم يتم أخذها):")}</h4>
                   </div>
                   <div className="space-y-2">
                     {untakenVaccines.map((v, idx) => (
                       <div key={idx} className="bg-white rounded-xl p-3 border border-amber-100 flex items-center justify-between gap-3 shadow-sm">
                         <div className="space-y-0.5">
                           <h5 className="font-extrabold text-gray-800 text-xs">{tr(v.name)}</h5>
-                          <p className="text-[9px] text-gray-400">{tr("العمر المستهدف:")} {tr(v.age)} {tr("• التكرار:")} {tr(v.frequency) || tr("مرة واحدة")}</p>
+                          <p className="text-[11px] text-gray-400">{tr("العمر المستهدف:")} {tr(v.age)} {tr("• التكرار:")} {tr(v.frequency) || tr("مرة واحدة")}</p>
                         </div>
                         <button
                           type="button"
                           onClick={() => handleQuickRegister(v.name)}
-                          className="px-2.5 py-1.5 text-[9px] font-black bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-all shadow-sm active:scale-95 whitespace-nowrap cursor-pointer"
+                          className="px-2.5 py-1.5 text-[11px] font-black bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-all shadow-sm active:scale-95 whitespace-nowrap cursor-pointer"
                         >
                           {tr("+ تسجيل سريع")}
                         </button>
@@ -260,7 +260,7 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
                   <div className="text-center py-10 bg-gray-50/50 rounded-2xl border border-gray-100 text-gray-400">
                     <Info size={36} className="mx-auto mb-2 opacity-20" />
                     <p className="text-xs font-bold">{tr("لم يتم تسجيل أي تطعيم مأخوذ بعد.")}</p>
-                    <p className="text-[10px] text-gray-300 mt-1">{tr("تظهر هنا فقط التطعيمات التي تم إعطاؤها للحيوان.")}</p>
+                    <p className="text-xs text-gray-300 mt-1">{tr("تظهر هنا فقط التطعيمات التي تم إعطاؤها للحيوان.")}</p>
                   </div>
                 ) : (
                   takenVaccines.map((v, idx) => (
@@ -270,15 +270,15 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
                           <span className="w-2.5 h-2.5 rounded-full shrink-0 bg-green-500" />
                           {v.name}
                         </h4>
-                        <div className="text-[10px] text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <div className="text-xs text-gray-500 flex flex-wrap items-center gap-x-2 gap-y-1">
                           <span>{tr("العمر المستهدف:")} <strong className="text-gray-700">{v.age}</strong></span>
                           <span>•</span>
                           <span>{tr("التكرار:")} <strong className="text-gray-700">{v.frequency || tr("مرة واحدة")}</strong></span>
                         </div>
-                        {v.notes && <p className="text-[9px] text-gray-400 mt-1 italic">{v.notes}</p>}
+                        {v.notes && <p className="text-[11px] text-gray-400 mt-1 italic">{v.notes}</p>}
                       </div>
 
-                      <span className="px-2.5 py-1 text-[9px] font-black bg-green-50 text-green-700 border border-green-100 rounded-lg whitespace-nowrap shrink-0">
+                      <span className="px-2.5 py-1 text-[11px] font-black bg-green-50 text-green-700 border border-green-100 rounded-lg whitespace-nowrap shrink-0">
                         {tr("✓ تم إعطاؤه")}
                       </span>
                     </div>
@@ -290,7 +290,7 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
             <div className="space-y-5">
               {/* General Records History */}
               <div className="space-y-3">
-                <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest px-1">{tr("سجل التطعيمات والعلاجات السابقة:")}</h4>
+                <h4 className="text-xs font-black text-gray-400 px-1">{tr("سجل التطعيمات والعلاجات السابقة:")}</h4>
                 {records.length === 0 ? (
                   <div className="text-center py-10 text-gray-400 bg-gray-50/50 rounded-2xl border border-gray-100">
                     <Syringe size={40} className="mx-auto mb-2 opacity-20" />
@@ -308,11 +308,11 @@ export const MedicalModal: React.FC<MedicalModalProps> = ({
                       <div className="flex-1 min-w-0">
                         <div className="flex justify-between items-start gap-2">
                           <h4 className="font-extrabold text-gray-800 text-xs truncate">{rec.name}</h4>
-                          <span className="text-[10px] text-gray-400 bg-white px-2 py-0.5 rounded-md border border-gray-200 shrink-0 font-bold">
+                          <span className="text-xs text-gray-400 bg-white px-2 py-0.5 rounded-md border border-gray-200 shrink-0 font-bold">
                             {rec.date ? (rec.date.includes('T') ? rec.date.split('T')[0] : rec.date) : ''}
                           </span>
                         </div>
-                        <p className="text-[10px] text-gray-400 mt-1">
+                        <p className="text-xs text-gray-400 mt-1">
                             {rec.type === 'vaccine' ? tr("تطعيم") : (rec.type === 'treatment' ? tr("علاج") : tr("فحص دوري"))}
                         </p>
                         {rec.notes && <p className="text-xs text-gray-600 mt-2 bg-white p-2.5 rounded-lg border border-gray-100/50 leading-relaxed">{rec.notes}</p>}

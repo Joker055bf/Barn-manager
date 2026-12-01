@@ -105,7 +105,7 @@ export const FeedManager: React.FC<FeedManagerProps> = ({ items, onUpdate, curre
              {tr("إدارة الأعلاف والمخزون")}
              <Wheat className="text-brand-600" size={14} />
            </h2>
-           <p className="text-[9px] font-bold text-gray-400 mt-0.5">{tr("متابعة وإدارة استهلاك الأعلاف والحبوب")}</p>
+           <p className="text-[11px] font-bold text-gray-400 mt-0.5">{tr("متابعة وإدارة استهلاك الأعلاف والحبوب")}</p>
          </div>
 
          {canEdit && <button
@@ -186,15 +186,15 @@ export const FeedManager: React.FC<FeedManagerProps> = ({ items, onUpdate, curre
                       <div className="flex items-center gap-2 mt-1 flex-wrap justify-end">
                         <span className="text-xs text-gray-400 font-medium">{displayQty} {isGrain ? tr("كجم") : tr("حزمة")}</span>
                         {isLow ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-red-50 text-red-600 border border-red-100 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900/30">
+                          <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-red-50 text-red-600 border border-red-100 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900/30">
                             {tr("نفد")}
                           </span>
                         ) : daysLeft !== null && daysLeft <= 15 ? (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-50 text-amber-600 border border-amber-200 animate-pulse flex items-center gap-0.5 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900/30 shadow-sm">
+                          <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-amber-50 text-amber-600 border border-amber-200 animate-pulse flex items-center gap-0.5 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900/30 shadow-sm">
                             {tr("⚠️ ينتهي خلال")} {daysLeft} {daysLeft >= 3 && daysLeft <= 10 ? tr("أيام") : tr("يوم")}
                           </span>
                         ) : (
-                          <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-green-50 text-green-600 border border-green-100 dark:bg-green-950/40 dark:text-green-400 dark:border-green-900/30">
+                          <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-green-50 text-green-600 border border-green-100 dark:bg-green-950/40 dark:text-green-400 dark:border-green-900/30">
                             {tr("متوفر")}
                           </span>
                         )}
@@ -206,7 +206,7 @@ export const FeedManager: React.FC<FeedManagerProps> = ({ items, onUpdate, curre
                             : (item.dailyConsumption || 0);
                           
                           return (
-                            <span className="text-[9px] font-black text-amber-800 bg-amber-50/80 px-2 py-0.5 rounded-full border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/40 shrink-0 leading-none shadow-sm">
+                            <span className="text-[11px] font-black text-amber-800 bg-amber-50/80 px-2 py-0.5 rounded-full border border-amber-200/60 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/40 shrink-0 leading-none shadow-sm">
                               {todayAr}: {todayConsumption} {isGrain ? tr("كجم") : tr("حزمة")}
                             </span>
                           );
@@ -227,13 +227,13 @@ export const FeedManager: React.FC<FeedManagerProps> = ({ items, onUpdate, curre
                     <div className="flex justify-between items-center mb-6">
                        {canEdit && <button
                          onClick={(e) => handleDelete(item.id, e)}
-                         className="flex items-center gap-1 text-red-400 hover:text-red-600 transition text-[11px] font-bold px-3 py-1.5 rounded-lg hover:bg-red-50"
+                         className="flex items-center gap-1 text-red-400 hover:text-red-600 transition text-[12.5px] font-bold px-3 py-1.5 rounded-lg hover:bg-red-50"
                        >
                          <Trash2 size={14} /> {tr("حذف الصنف")}
                        </button>}
                        {canEdit && <button
                          onClick={(e) => openEditModal(item, e)}
-                         className="flex items-center gap-1 text-blue-400 hover:text-blue-600 transition text-[11px] font-bold px-3 py-1.5 rounded-lg hover:bg-blue-50"
+                         className="flex items-center gap-1 text-blue-400 hover:text-blue-600 transition text-[12.5px] font-bold px-3 py-1.5 rounded-lg hover:bg-blue-50"
                        >
                          {tr("تحديث الاستهلاك")} <Edit2 size={14} />
                        </button>}
@@ -242,7 +242,7 @@ export const FeedManager: React.FC<FeedManagerProps> = ({ items, onUpdate, curre
                     {/* Current Balance */}
                     <div className="bg-gray-50 rounded-2xl p-4 flex items-center justify-between mb-4 border border-gray-100">
                        <div className="font-black text-gray-800 text-lg flex items-baseline gap-1">
-                          {isGrain ? (displayQty / 50).toFixed(1) : displayQty} <span className="text-[11px] text-gray-500 font-medium">{isGrain ? tr("كيس") : tr("حزمة")}</span>
+                          {isGrain ? (displayQty / 50).toFixed(1) : displayQty} <span className="text-[12.5px] text-gray-500 font-medium">{isGrain ? tr("كيس") : tr("حزمة")}</span>
                        </div>
                        <span className="text-xs font-bold text-gray-500">{tr("الرصيد الحالي:")}</span>
                     </div>
@@ -250,11 +250,11 @@ export const FeedManager: React.FC<FeedManagerProps> = ({ items, onUpdate, curre
                     {/* Summary Cards */}
                     <div className="grid grid-cols-2 gap-3 mb-6">
                        <div className="bg-emerald-50/50 p-2.5 rounded-xl border border-emerald-100 flex flex-col items-center justify-center text-center">
-                          <p className="text-emerald-500 text-[9.5px] mb-0.5 font-bold flex items-center gap-1">
+                          <p className="text-emerald-500 text-[11px] mb-0.5 font-bold flex items-center gap-1">
                             <CalendarDays size={12} /> {tr("يكفي لمدة")}
                           </p>
                           <p className="font-black text-emerald-700 text-lg">
-                             {daysLeft !== null && daysLeft !== Infinity ? daysLeft : '-'} <span className="text-[10px] font-medium text-emerald-600">{tr("يوم")}</span>
+                             {daysLeft !== null && daysLeft !== Infinity ? daysLeft : '-'} <span className="text-xs font-medium text-emerald-600">{tr("يوم")}</span>
                           </p>
                        </div>
 
@@ -262,27 +262,27 @@ export const FeedManager: React.FC<FeedManagerProps> = ({ items, onUpdate, curre
                           <div className="absolute top-1.5 end-1.5 text-orange-400">
                              <Clock size={10} />
                           </div>
-                          <p className="text-orange-500 text-[9.5px] mb-0.5 font-bold flex items-center gap-1">
+                          <p className="text-orange-500 text-[11px] mb-0.5 font-bold flex items-center gap-1">
                             {tr("استهلاك تلقائي")} <Droplets size={10} />
                           </p>
                           {isVaried ? (
                              <p className="font-black text-gray-800 text-xs">{tr("حسب اليوم")}</p>
                           ) : (
-                             <p className="font-black text-gray-800 text-base">{dailyAvg > 0 ? dailyAvg : '-'} <span className="text-[9px] font-medium">{displayUnit}</span></p>
+                             <p className="font-black text-gray-800 text-base">{dailyAvg > 0 ? dailyAvg : '-'} <span className="text-[11px] font-medium">{displayUnit}</span></p>
                           )}
-                          <p className="text-[8px] text-orange-400 mt-0.5 font-bold">{tr("يومياً 8:00 ص")}</p>
+                          <p className="text-[10px] text-orange-400 mt-0.5 font-bold">{tr("يومياً 8:00 ص")}</p>
                        </div>
                     </div>
 
                     {/* Varied Consumption Details (if applicable) */}
                     {isVaried && item.variedDailyConsumption && (
                       <div className="mb-6 bg-gray-50 rounded-2xl p-4 border border-gray-100">
-                         <h4 className="text-[11px] font-bold text-gray-500 mb-3 text-start">{tr("جدول الاستهلاك المتغير (كجم/يوم)")}</h4>
+                         <h4 className="text-[12.5px] font-bold text-gray-500 mb-3 text-start">{tr("جدول الاستهلاك المتغير (كجم/يوم)")}</h4>
                          <div className="grid grid-cols-4 gap-2">
                             {(Object.entries(item.variedDailyConsumption) as [string, number][]).map(([dayId, val]) => (
                                val > 0 && (
                                  <div key={dayId} className="bg-white p-2 rounded-xl text-center shadow-sm border border-gray-100">
-                                   <div className="text-[9px] text-gray-400 font-bold mb-1">{getDayName(Number(dayId))}</div>
+                                   <div className="text-[11px] text-gray-400 font-bold mb-1">{getDayName(Number(dayId))}</div>
                                    <div className="text-xs font-black text-orange-600">{val}</div>
                                  </div>
                                )
@@ -301,11 +301,11 @@ export const FeedManager: React.FC<FeedManagerProps> = ({ items, onUpdate, curre
                             <div className="divide-y divide-gray-50">
                               {item.logs.map(log => (
                                 <div key={log.id} className="flex justify-between items-center py-2.5 px-2">
-                                   <div className="text-end text-[9px] text-gray-400 font-medium">
+                                   <div className="text-end text-[11px] text-gray-400 font-medium">
                                      {new Date(log.date).toLocaleDateString('en-GB')}
                                    </div>
                                    <div className="flex items-center gap-2 text-start">
-                                     <span className={`font-bold text-[11px] ${log.type === 'add' ? 'text-gray-800' : 'text-gray-600'}`}>
+                                     <span className={`font-bold text-[12.5px] ${log.type === 'add' ? 'text-gray-800' : 'text-gray-600'}`}>
                                        {log.type === 'add' ? tr("إضافة") : tr("استهلاك")} {log.amount} {isGrain && log.type === 'add' ? tr("كجم") : ''}
                                      </span>
                                      <div className={`w-1.5 h-1.5 rounded-full ${log.type === 'add' ? 'bg-emerald-500' : 'bg-orange-500'}`}></div>
@@ -314,7 +314,7 @@ export const FeedManager: React.FC<FeedManagerProps> = ({ items, onUpdate, curre
                               ))}
                             </div>
                           ) : (
-                            <p className="text-center text-gray-400 text-[10px] py-4">{tr("لا توجد عمليات")}</p>
+                            <p className="text-center text-gray-400 text-xs py-4">{tr("لا توجد عمليات")}</p>
                           )}
                        </div>
                     </div>

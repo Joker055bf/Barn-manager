@@ -1066,4 +1066,10 @@ export const en: Record<string, string> = {
   "راعي من تطوير JokeR_β. بديناه لأننا نعرف تعب متابعة الحلال يدوياً، فسوّينا أداة بسيطة بلغتنا ولهجتنا، تمشي مع شغل الحظيرة اليومي وتكبر معك سواء عندك عشرة رؤوس أو ألف.": "Rai is built by JokeR_β. We started it because we know how tiring it is to keep track of livestock by hand, so we made a simple tool in our own language that fits daily barn work and grows with you — whether you have ten head or a thousand.",
   "جاهز ترتّب حلالك؟": "Ready to organise your herd?",
   "سجّل حساب المالك وابدأ خلال دقيقة.": "Create the owner account and start in a minute.",
+  // Home / barn redesign
+  "أهلاً": "Hi",
+  "الحظائر": "Barns",
+  "الأقسام": "Sections",
+  "أقسام": "sections",
+  "فارغ": "Empty",
 };

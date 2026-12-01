@@ -254,7 +254,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                         {(selectedType || selectedMotherForDetails || selectedAgeClassBreakdown) && (
                             <button
                                 onClick={handleBack}
-                                className="flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-gray-500 rounded-lg text-[9px] font-black transition-all dark:bg-slate-800 dark:text-gray-300 shadow-sm border border-gray-200/50 dark:border-slate-700 shrink-0 me-1.5"
+                                className="flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-emerald-50 hover:text-emerald-700 text-gray-500 rounded-lg text-[11px] font-black transition-all dark:bg-slate-800 dark:text-gray-300 shadow-sm border border-gray-200/50 dark:border-slate-700 shrink-0 me-1.5"
                                 title={tr("رجوع")}
                             >
                                 <ArrowRight size={10} className="stroke-[3]" />
@@ -264,7 +264,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                         <h2 className="text-sm font-black text-gray-800 flex items-center gap-1.5 dark:text-gray-100">
                             <Activity className="text-emerald-600" size={16} />
                             <span>{tr("سجل الإنتاج والإحصائيات")}</span>
-                            {selectedType && <span className="text-[9px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded-lg dark:bg-emerald-950/20 dark:text-emerald-400 font-black">({selectedType})</span>}
+                            {selectedType && <span className="text-[11px] bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded-lg dark:bg-emerald-950/20 dark:text-emerald-400 font-black">({selectedType})</span>}
                         </h2>
                     </div>
                     <button onClick={onClose} className="text-gray-400 hover:text-red-500 hover:bg-red-50 p-1.5 rounded-full transition dark:hover:bg-red-900/20">
@@ -288,8 +288,8 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                         className="bg-white border border-gray-100 p-3 rounded-xl shadow-sm hover:shadow-md hover:border-emerald-200 hover:bg-brand-700/20 transition flex flex-col items-center justify-center group h-24"
                                     >
                                         <span className="text-gray-600 font-bold text-sm mb-0.5 group-hover:text-emerald-700">{type}</span>
-                                        <div className="text-xl font-black text-gray-800 tracking-tight">{count}</div>
-                                        <span className="text-[9px] text-gray-400 mt-0.5">{tr("رأس")}</span>
+                                        <div className="text-xl font-black text-gray-800">{count}</div>
+                                        <span className="text-[11px] text-gray-400 mt-0.5">{tr("رأس")}</span>
                                     </button>
                                 ))}
                                 {Object.keys(statsByType).length === 0 && (
@@ -326,7 +326,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                                 disabled={count === 0}
                                                 className={`p-1.5 rounded-lg text-center shadow-sm border transition ${count > 0 ? 'bg-white border-blue-50 hover:bg-blue-50 cursor-pointer' : 'bg-gray-50 border-gray-100 cursor-default opacity-60'}`}
                                             >
-                                                <span className="block text-[9px] text-gray-400 mb-0.5">{cls}</span>
+                                                <span className="block text-[11px] text-gray-400 mb-0.5">{cls}</span>
                                                 <span className="block font-bold text-blue-900 text-sm">{count}</span>
                                             </button>
                                         ))}
@@ -351,7 +351,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                                 disabled={count === 0}
                                                 className={`p-1.5 rounded-lg text-center shadow-sm border transition ${count > 0 ? 'bg-white border-pink-50 hover:bg-pink-50 cursor-pointer' : 'bg-gray-50 border-gray-100 cursor-default opacity-60'}`}
                                             >
-                                                <span className="block text-[9px] text-gray-400 mb-0.5">{cls}</span>
+                                                <span className="block text-[11px] text-gray-400 mb-0.5">{cls}</span>
                                                 <span className="block font-bold text-pink-900 text-sm">{count}</span>
                                             </button>
                                         ))}
@@ -378,7 +378,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                     <div className="flex items-center gap-2">
                                         <div className="flex flex-col items-center justify-center w-10 h-10 rounded-full border-2 border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm">
                                             <span className="text-sm font-black leading-none">{productiveCount}</span>
-                                            <span className="text-[7px] font-bold leading-none mt-0.5">{tr("منتجة")}</span>
+                                            <span className="text-[10px] font-bold leading-none mt-0.5">{tr("منتجة")}</span>
                                         </div>
                                     </div>
                                 </button>
@@ -393,13 +393,13 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                                 value={searchTerm}
                                                 onChange={e => setSearchTerm(e.target.value)}
                                                 onClick={e => e.stopPropagation()}
-                                                className="w-full ps-7 pe-2 py-1 bg-white border border-gray-200 rounded-lg text-[10px] outline-none focus:border-emerald-400 transition"
+                                                className="w-full ps-7 pe-2 py-1 bg-white border border-gray-200 rounded-lg text-xs outline-none focus:border-emerald-400 transition"
                                             />
                                         </div>
 
                                         <div className="max-h-[300px] overflow-y-auto">
                                             <table className="w-full text-start">
-                                                <thead className="bg-paper text-gray-400 text-[9px] font-bold sticky top-0 z-10">
+                                                <thead className="bg-paper text-gray-400 text-[11px] font-bold sticky top-0 z-10">
                                                     <tr>
                                                         <th className="px-1.5 py-1 font-bold">{tr("الأم")}</th>
                                                         <th className="px-1 py-1 font-bold">{tr("العمر")}</th>
@@ -408,7 +408,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                                         <th className="px-1.5 py-1 font-bold">{tr("سجل الولادات")}</th>
                                                     </tr>
                                                 </thead>
-                                                <tbody className="divide-y divide-gray-50 text-[10px]">
+                                                <tbody className="divide-y divide-gray-50 text-xs">
                                                     {filteredMothers.map((mother) => (
                                                         <tr key={mother.id} className="hover:bg-paper transition-colors group">
                                                             <td className="px-1.5 py-1 font-bold text-gray-700">
@@ -418,14 +418,14 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                                                         style={{ backgroundColor: mother.tagColor || 'transparent' }}
                                                                     />
                                                                     <div className="flex flex-col text-start">
-                                                                        <button onClick={() => setViewingRegistryAnimal(mother)} className="hover:underline text-start font-black text-[10px]">
+                                                                        <button onClick={() => setViewingRegistryAnimal(mother)} className="hover:underline text-start font-black text-xs">
                                                                             {mother.serialNumber}
                                                                         </button>
-                                                                        {mother.nickname && <span className="text-[8px] text-gray-400 font-normal leading-none mt-0.5">{mother.nickname}</span>}
+                                                                        {mother.nickname && <span className="text-[10px] text-gray-400 font-normal leading-none mt-0.5">{mother.nickname}</span>}
                                                                     </div>
                                                                 </div>
                                                             </td>
-                                                            <td className="px-1 py-1 text-gray-500 text-[9px]">
+                                                            <td className="px-1 py-1 text-gray-500 text-[11px]">
                                                                 {tr(getAnimalAgeLabel(mother.birthDate, mother.type, mother.gender))}
                                                             </td>
                                                             <td className="px-1 py-1 text-center align-middle">
@@ -433,19 +433,19 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                                                     const status = mother.reproductionStatus;
                                                                     if (!status || status === 'empty') {
                                                                         return (
-                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[8px] font-black bg-amber-500 text-white shadow-sm whitespace-nowrap">
+                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[10px] font-black bg-amber-500 text-white shadow-sm whitespace-nowrap">
                                                                                 {tr("غير مضرع")}
                                                                             </span>
                                                                         );
                                                                     } else if (status === 'pregnant') {
                                                                         return (
-                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[8px] font-black bg-rose-500 text-white shadow-sm animate-pulse whitespace-nowrap">
+                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[10px] font-black bg-rose-500 text-white shadow-sm animate-pulse whitespace-nowrap">
                                                                                 {tr("مضرع")}
                                                                             </span>
                                                                         );
                                                                     } else if (status === 'mother') {
                                                                         return (
-                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[8px] font-black bg-pink-500 text-white shadow-sm whitespace-nowrap">
+                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[10px] font-black bg-pink-500 text-white shadow-sm whitespace-nowrap">
                                                                                 {tr("ام مرضعه")}
                                                                             </span>
                                                                         );
@@ -454,7 +454,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                                                 })()}
                                                             </td>
                                                             <td className="px-1 py-1 text-center">
-                                                                <span className={`inline-flex items-center justify-center w-4 h-4 rounded text-[9px] font-bold ${mother.totalBirths > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-400'}`}>
+                                                                <span className={`inline-flex items-center justify-center w-4 h-4 rounded text-[11px] font-bold ${mother.totalBirths > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-400'}`}>
                                                                     {mother.totalBirths}
                                                                 </span>
                                                             </td>
@@ -463,12 +463,12 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                                                     {mother.birthDates.length > 0 ? (
                                                                         <button
                                                                             onClick={() => setSelectedMotherForDetails(mother)}
-                                                                            className="flex-shrink-0 text-[8px] bg-blue-50 text-brand-500 px-1.5 py-0.5 rounded border border-blue-100 whitespace-nowrap hover:bg-brand-700 hover:text-white transition"
+                                                                            className="flex-shrink-0 text-[10px] bg-blue-50 text-brand-500 px-1.5 py-0.5 rounded border border-blue-100 whitespace-nowrap hover:bg-brand-700 hover:text-white transition"
                                                                         >
                                                                             {tr("عرض (")}{mother.birthDates.length})
                                                                         </button>
                                                                     ) : (
-                                                                        <span className="text-gray-300 text-[8px]">-</span>
+                                                                        <span className="text-gray-300 text-[10px]">-</span>
                                                                     )}
                                                                 </div>
                                                             </td>
@@ -505,7 +505,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
 
                                 <div className="max-h-[500px] overflow-y-auto">
                                     <table className="w-full text-start">
-                                        <thead className="bg-paper text-gray-400 text-[10px] font-medium sticky top-0">
+                                        <thead className="bg-paper text-gray-400 text-xs font-medium sticky top-0">
                                             <tr>
                                                 <th className="px-4 py-3 font-normal">{tr("الرقم")}</th>
                                                 <th className="px-4 py-3 font-normal">{tr("اللون")}</th>
@@ -521,13 +521,13 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                                         {s.tagColor ? (
                                                             <div className="flex items-center gap-1">
                                                                 <div className="w-4 h-4 rounded-full border border-gray-200 shadow-sm" style={{ backgroundColor: s.tagColor }}></div>
-                                                                {/* <span className="text-gray-500 text-[10px]">{s.tagColor}</span> */}
+                                                                {/* <span className="text-gray-500 text-xs">{s.tagColor}</span> */}
                                                             </div>
                                                         ) : (
                                                             <span className="text-gray-300">-</span>
                                                         )}
                                                     </td>
-                                                    <td className="px-4 py-3 text-gray-600 font-medium text-[11px]">{calculateExactAge(s.birthDate)}</td>
+                                                    <td className="px-4 py-3 text-gray-600 font-medium text-[12.5px]">{calculateExactAge(s.birthDate)}</td>
                                                     <td className="px-4 py-3 text-gray-600 font-medium">{getPenName(s.penId)}</td>
                                                 </tr>
                                             ))}
@@ -558,14 +558,14 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                         </div>
                                         <div className="text-center">
                                             <span className="block text-2xl font-black text-emerald-600">{selectedMotherForDetails.totalBirths}</span>
-                                            <span className="text-[10px] text-gray-400">{tr("عدد المواليد")}</span>
+                                            <span className="text-xs text-gray-400">{tr("عدد المواليد")}</span>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div className="max-h-[400px] overflow-y-auto">
                                     <table className="w-full text-start">
-                                        <thead className="bg-paper text-gray-400 text-[10px] font-medium sticky top-0">
+                                        <thead className="bg-paper text-gray-400 text-xs font-medium sticky top-0">
                                             <tr>
                                                 <th className="px-4 py-3 font-normal">{tr("رقم الطفل")}</th>
                                                 <th className="px-4 py-3 font-normal">{tr("الجنس")}</th>
@@ -586,7 +586,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                                         </div>
                                                     </td>
                                                     <td className="px-4 py-3">
-                                                        <span className={`px-2 py-0.5 rounded text-[10px] ${child.gender === 'male' ? 'bg-blue-50 text-brand-500' : 'bg-pink-50 text-pink-600'}`}>
+                                                        <span className={`px-2 py-0.5 rounded text-xs ${child.gender === 'male' ? 'bg-blue-50 text-brand-500' : 'bg-pink-50 text-pink-600'}`}>
                                                             {child.gender === 'male' ? tr("ذكر") : tr("أنثى")}
                                                         </span>
                                                     </td>

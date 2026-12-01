@@ -156,7 +156,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onLogin, onRegisterOwner
                 />
               </div>
 
-              <p className="text-white/50 text-[11px] leading-relaxed">
+              <p className="text-white/50 text-[12.5px] leading-relaxed">
                 {tr("نسيت اسم المستخدم؟ يمكنك تسجيل الدخول بالبريد الإلكتروني بدلاً منه. العمال: اطلب من المالك تعيين كلمة مرور جديدة من إدارة العمال.")}
               </p>
 

@@ -183,20 +183,20 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
               {/* Detailed Strip grid */}
               <div className="bg-white rounded-3xl p-5 border border-paper-edge shadow-sm grid grid-cols-2 gap-4">
                 <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-[10px] font-bold text-brand-400">{tr("النوع")}</span>
+                  <span className="text-xs font-bold text-brand-400">{tr("النوع")}</span>
                   <span className="text-sm font-black text-brand-700">{tr(sheep.type)}</span>
                 </div>
                 <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-[10px] font-bold text-brand-400">{tr("الجنس")}</span>
+                  <span className="text-xs font-bold text-brand-400">{tr("الجنس")}</span>
                   <span className="text-sm font-black text-brand-700">{sheep.gender === 'male' ? tr("ذكر") : tr("أنثى")}</span>
                 </div>
 
                 <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-[10px] font-bold text-brand-400">{tr("رقم المعرف / التاج")}</span>
+                  <span className="text-xs font-bold text-brand-400">{tr("رقم المعرف / التاج")}</span>
                   <span className="text-sm font-black text-brand-700">#{sheep.serialNumber}</span>
                 </div>
                 <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-[10px] font-bold text-brand-400">{tr("اللون")}</span>
+                  <span className="text-xs font-bold text-brand-400">{tr("اللون")}</span>
                   <div className="flex items-center gap-2 mt-0.5">
                     {sheep.tagColor && (
                       <div className="w-3.5 h-3.5 rounded-full border border-gray-200" style={{ backgroundColor: sheep.tagColor }}></div>
@@ -208,20 +208,20 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
                 </div>
 
                 <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-[10px] font-bold text-brand-400">{tr("العمر بالتدقيق")}</span>
+                  <span className="text-xs font-bold text-brand-400">{tr("العمر بالتدقيق")}</span>
                   <span className="text-sm font-black text-emerald-700">{calculateDetailedAge(sheep.birthDate)}</span>
                 </div>
                 <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-[10px] font-bold text-brand-400">{tr("مسمى العمر")}</span>
+                  <span className="text-xs font-bold text-brand-400">{tr("مسمى العمر")}</span>
                   <span className="text-sm font-black text-brand-700">{tr(getAnimalAgeLabel(sheep.birthDate, sheep.type, sheep.gender))}</span>
                 </div>
 
                 <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-[10px] font-bold text-brand-400">{tr("تاريخ الميلاد")}</span>
+                  <span className="text-xs font-bold text-brand-400">{tr("تاريخ الميلاد")}</span>
                   <span className="text-sm font-black text-brand-700">{sheep.birthDate || '-'}</span>
                 </div>
                 <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-[10px] font-bold text-brand-400">{tr("الأم")}</span>
+                  <span className="text-xs font-bold text-brand-400">{tr("الأم")}</span>
                   {sheep.motherId ? (() => {
                     const motherSheep = allSheep.find(s => s.id === sheep.motherId || s.serialNumber === sheep.motherId);
                     return (
@@ -238,7 +238,7 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
                 </div>
 
                 <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-[10px] font-bold text-brand-400">{tr("المكان / القسم الحالي")}</span>
+                  <span className="text-xs font-bold text-brand-400">{tr("المكان / القسم الحالي")}</span>
                   <span className="text-sm font-black text-brand-700">{getPenName(sheep.penId)}</span>
                 </div>
                 <div className="flex flex-col border-b border-paper-tint pb-2 border-transparent">
@@ -246,14 +246,14 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
                 </div>
 
                 <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-[10px] font-bold text-brand-400">{tr("الحالة الصحية")}</span>
+                  <span className="text-xs font-bold text-brand-400">{tr("الحالة الصحية")}</span>
                   <span className={`text-sm font-black ${sheep.status === 'sick' ? 'text-red-600' : 'text-green-600'}`}>
                     {sheep.status === 'sick' ? tr("مريض / تحت الملاحظة") : tr("سليم")}
                   </span>
                 </div>
                 {sheep.gender === 'female' && !isBaby ? (
                   <div className="flex flex-col border-b border-paper-tint pb-2">
-                    <span className="text-[10px] font-bold text-brand-400">{tr("حالة الإخصاب والتناسل")}</span>
+                    <span className="text-xs font-bold text-brand-400">{tr("حالة الإخصاب والتناسل")}</span>
                     <span className={`text-sm font-black ${
                       sheep.reproductionStatus === 'pregnant' ? 'text-rose-600' :
                       sheep.reproductionStatus === 'mother' ? 'text-pink-600' : 'text-amber-600'
@@ -277,11 +277,11 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
                       <div className="space-y-4">
                         {/* Current pregnancy status info banner */}
                         {isPregnancyOverdue() ? (
-                          <div className="bg-red-50 border border-red-200 text-red-700 text-[10px] font-bold p-3 rounded-2xl text-center flex items-center gap-2 justify-center dark:bg-red-950/20 dark:border-red-900/50">
+                          <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-bold p-3 rounded-2xl text-center flex items-center gap-2 justify-center dark:bg-red-950/20 dark:border-red-900/50">
                             <span>{tr("⚠️ تنبيه: مضى أكثر من 5 أشهر على الحمل! موعد الولادة المتوقع قد حان.")}</span>
                           </div>
                         ) : (
-                          <div className="bg-gray-50 border border-gray-100 text-gray-500 text-[10px] font-bold p-2.5 rounded-2xl text-center flex flex-col gap-1 items-center justify-center dark:bg-slate-800 dark:border-slate-700">
+                          <div className="bg-gray-50 border border-gray-100 text-gray-500 text-xs font-bold p-2.5 rounded-2xl text-center flex flex-col gap-1 items-center justify-center dark:bg-slate-800 dark:border-slate-700">
                             <div className="flex items-center gap-2">
                               <Clock size={12} />
                               <span>{tr("تاريخ التلقيح المتوقع:")} {sheep.pregnancyDate ? new Date(sheep.pregnancyDate).toLocaleDateString('en-GB') : '-'}</span>
@@ -291,13 +291,13 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
                               const now = new Date();
                               const diffMs = expected.getTime() - now.getTime();
                               if (diffMs <= 0) {
-                                return <span className="text-[10px] font-black text-red-500 mt-1">{tr("موعد الولادة المتوقع قد حان")}</span>;
+                                return <span className="text-xs font-black text-red-500 mt-1">{tr("موعد الولادة المتوقع قد حان")}</span>;
                               }
                               const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
                               const months = Math.floor(diffDays / 30);
                               const days = diffDays % 30;
                               const durationStr = months > 0 ? tr('{0} شهر و {1} يوم', months, days) : tr('{0} يوم', days);
-                              return <span className="text-[10px] font-black text-rose-600 mt-1">{tr("المدة المتبقية للحمل:")} {durationStr}</span>;
+                              return <span className="text-xs font-black text-rose-600 mt-1">{tr("المدة المتبقية للحمل:")} {durationStr}</span>;
                             })()}
                           </div>
                         )}
@@ -305,7 +305,7 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
                     )}
 
                     {sheep.reproductionStatus === 'mother' && (
-                      <div className="bg-pink-50 border border-pink-100 text-pink-700 text-[10px] font-bold p-3 rounded-2xl text-center flex items-center gap-2 justify-center">
+                      <div className="bg-pink-50 border border-pink-100 text-pink-700 text-xs font-bold p-3 rounded-2xl text-center flex items-center gap-2 justify-center">
                         <Clock size={12} />
                         <span>{tr("الوضع الحالي: حضانة ورضاعة طبيعية (متبقي")} {getLactationRemainingDays()} {tr("يوم لتتحول تلقائياً إلى غير مضرع)")}</span>
                       </div>
@@ -336,13 +336,13 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
                           <span className="text-xs font-black text-brand-700">
                             {tr("من قسم [")}{move.fromPenName}{tr("] إلى [")}{move.toPenName}]
                           </span>
-                          <span className="text-[9px] text-brand-400 font-bold mt-0.5 flex items-center gap-1">
+                          <span className="text-[11px] text-brand-400 font-bold mt-0.5 flex items-center gap-1">
                             <User size={10} />
                             {tr("المسؤول:")} {move.movedBy}
                           </span>
                         </div>
                       </div>
-                      <span className="text-[9px] bg-gray-50 text-gray-500 font-bold px-2.5 py-1 rounded-xl border border-gray-100 whitespace-nowrap">
+                      <span className="text-[11px] bg-gray-50 text-gray-500 font-bold px-2.5 py-1 rounded-xl border border-gray-100 whitespace-nowrap">
                         {move.date}
                       </span>
                     </div>
@@ -371,18 +371,18 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
                         <div className="flex flex-col text-start">
                           <div className="flex items-center gap-1.5">
                             <span className="text-xs font-black text-brand-700">{tr(child.type)}</span>
-                            <span className={`px-2 py-0.5 rounded text-[8px] font-bold ${child.gender === 'male' ? 'bg-blue-50 text-blue-700' : 'bg-pink-50 text-pink-700'}`}>
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${child.gender === 'male' ? 'bg-blue-50 text-blue-700' : 'bg-pink-50 text-pink-700'}`}>
                               {child.gender === 'male' ? tr("ذكر") : tr("أنثى")}
                             </span>
                           </div>
-                          <span className="text-[9px] text-brand-400 font-bold mt-1">
+                          <span className="text-[11px] text-brand-400 font-bold mt-1">
                             {tr("العمر:")} {tr(getAnimalAgeLabel(child.birthDate, child.type, child.gender))} {tr("• الموقع:")} {getPenName(child.penId)}
                           </span>
                         </div>
                       </div>
                       <div className="text-end">
-                        <span className="text-[9px] text-gray-400 block font-bold">{tr("تاريخ الولادة")}</span>
-                        <span className="text-[10px] font-bold text-brand-700" dir="ltr">{child.birthDate}</span>
+                        <span className="text-[11px] text-gray-400 block font-bold">{tr("تاريخ الولادة")}</span>
+                        <span className="text-xs font-bold text-brand-700" dir="ltr">{child.birthDate}</span>
                       </div>
                     </div>
                   ))}

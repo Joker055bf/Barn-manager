@@ -28,7 +28,7 @@ const BarnAccessToggle: React.FC<{ pens: Pen[], selectedIds: string[], onChange:
   return (
     <div className="space-y-2">
       {mainPens.length === 0 ? (
-        <p className="text-[10px] text-gray-400 text-center py-2">{tr("لا توجد حظائر مسجلة حالياً")}</p>
+        <p className="text-xs text-gray-400 text-center py-2">{tr("لا توجد حظائر مسجلة حالياً")}</p>
       ) : (
         mainPens.map(pen => {
           const isSelected = selectedIds.includes(pen.id);
@@ -373,8 +373,8 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                 <Shield size={28} className="text-white" />
               </div>
               <div>
-                <h2 className="text-2xl font-black tracking-tighter">{tr("إدارة العمال")}</h2>
-                <span className="text-[10px] font-bold opacity-60 uppercase tracking-widest">{workers.length} {tr("حسابات نشطة")}</span>
+                <h2 className="text-2xl font-black">{tr("إدارة العمال")}</h2>
+                <span className="text-xs font-bold opacity-60">{workers.length} {tr("حسابات نشطة")}</span>
               </div>
             </div>
             <button 
@@ -393,7 +393,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
           {!showAddForm && (
             <button
               onClick={() => setShowAddForm(true)}
-              className="w-full flex items-center justify-center gap-3 py-3.5 bg-gradient-to-r from-brand-500 to-brand-700 text-white rounded-2xl font-black text-[10px] transition-all shadow-xl premium-shadow hover:scale-[1.02] active:scale-95 uppercase tracking-widest cursor-pointer"
+              className="w-full flex items-center justify-center gap-3 py-3.5 bg-gradient-to-r from-brand-500 to-brand-700 text-white rounded-2xl font-black text-xs transition-all shadow-xl premium-shadow hover:scale-[1.02] active:scale-95 cursor-pointer"
             >
               <UserPlus size={18} />
               {tr("إضافة حساب عامل جديد")}
@@ -422,7 +422,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                   ) : (
                     <div className="flex flex-col items-center">
                       <Camera size={18} className="text-gray-400 group-hover:text-brand-500 dark:group-hover:text-orange-500 transition-colors" />
-                      <span className="text-[8px] font-bold text-gray-400 mt-1">{tr("صورة العامل")}</span>
+                      <span className="text-[10px] font-bold text-gray-400 mt-1">{tr("صورة العامل")}</span>
                     </div>
                   )}
                 </div>
@@ -430,7 +430,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                   <button 
                     type="button" 
                     onClick={() => setNewAvatar('')} 
-                    className="text-[9px] text-red-500 font-bold mt-1.5 hover:underline cursor-pointer"
+                    className="text-[11px] text-red-500 font-bold mt-1.5 hover:underline cursor-pointer"
                   >
                     {tr("حذف الصورة")}
                   </button>
@@ -446,7 +446,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
 
               <div className="space-y-4">
                 <div className="group">
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1.5 px-1">{tr("الاسم الكامل")}</label>
+                  <label className="block text-xs font-black text-gray-400 mb-1.5 px-1">{tr("الاسم الكامل")}</label>
                   <input
                     type="text" value={newName} onChange={e => setNewName(e.target.value)}
                     placeholder={tr("مثال: محمد أحمد علي")}
@@ -455,7 +455,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                 </div>
                 
                 <div className="group">
-                  <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1.5 px-1">{tr("اسم المستخدم")}</label>
+                  <label className="block text-xs font-black text-gray-400 mb-1.5 px-1">{tr("اسم المستخدم")}</label>
                   <input
                     type="text" value={newUsername} onChange={e => setNewUsername(e.target.value)}
                     placeholder={tr("UserID لدخول النظام")}
@@ -465,7 +465,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="group">
-                    <label className="block text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1.5 px-1">{tr("كلمة المرور")}</label>
+                    <label className="block text-xs font-black text-gray-400 mb-1.5 px-1">{tr("كلمة المرور")}</label>
                     <div className="relative">
                       <input
                         type={showPass ? 'text' : 'password'} value={newPassword}
@@ -486,7 +486,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
               <div className="pt-2">
                 <div className="flex items-center gap-2 mb-4">
                   <div className="h-px bg-gray-100 flex-1 dark:bg-slate-700" />
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr("المناطق المتاحة")}</p>
+                  <p className="text-xs font-black text-gray-400">{tr("المناطق المتاحة")}</p>
                   <div className="h-px bg-gray-100 flex-1 dark:bg-slate-700" />
                 </div>
                 <div className="max-h-48 overflow-y-auto custom-scrollbar px-1">
@@ -508,21 +508,21 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
               <div className="pt-2">
                 <div className="flex items-center gap-2 mb-2">
                   <div className="h-px bg-gray-100 flex-1 dark:bg-slate-700" />
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr("تحديد الصلاحيات")}</p>
+                  <p className="text-xs font-black text-gray-400">{tr("تحديد الصلاحيات")}</p>
                   <div className="h-px bg-gray-100 flex-1 dark:bg-slate-700" />
                 </div>
 
                 {/* Barn Configuration tab switcher */}
                 {newAccessiblePens.length > 1 && (
                   <div className="space-y-1 my-3 bg-gray-100/50 dark:bg-slate-800/30 p-2.5 rounded-2xl">
-                    <span className="text-[9px] font-black text-gray-400 block mb-1">{tr("اختر الحظيرة لتخصيص صلاحيات مستقلة:")}</span>
+                    <span className="text-[11px] font-black text-gray-400 block mb-1">{tr("اختر الحظيرة لتخصيص صلاحيات مستقلة:")}</span>
                     <div className="flex gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
                       {pens.filter(p => !p.parentId && p.isGroup && newAccessiblePens.includes(p.id)).map(p => (
                         <button
                           key={p.id}
                           type="button"
                           onClick={() => setSelectedConfigBarnId(p.id)}
-                          className={`px-3 py-1.5 rounded-xl text-[9px] font-black transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
                             (selectedConfigBarnId === p.id || (selectedConfigBarnId === 'global' && newAccessiblePens[0] === p.id))
                               ? 'bg-orange-600 border-orange-600 text-white shadow-sm'
                               : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 dark:bg-slate-900 dark:border-slate-800 dark:text-gray-300'
@@ -559,7 +559,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
               <button
                 type="submit"
                 disabled={isAddingWorker}
-                className="w-full bg-brand-500 hover:bg-brand-700 text-white py-3.5 rounded-xl font-black text-[10px] transition-all shadow-xl premium-shadow flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-95 uppercase tracking-widest cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+                className="w-full bg-brand-500 hover:bg-brand-700 text-white py-3.5 rounded-xl font-black text-xs transition-all shadow-xl premium-shadow flex items-center justify-center gap-3 hover:scale-[1.02] active:scale-95 cursor-pointer disabled:opacity-60 disabled:cursor-wait"
               >
                 <Check size={18} />
                 {isAddingWorker ? tr("جارٍ إضافة العامل...") : tr("تثبيت وإضافة العامل")}
@@ -571,8 +571,8 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
           {workers.length === 0 && !showAddForm && (
             <div className="text-center py-20 bg-gray-50/50 rounded-[2.5rem] border-2 border-dashed border-gray-100 dark:bg-slate-800 dark:border-slate-800">
               <Shield size={64} className="mx-auto mb-4 text-gray-200 dark:text-slate-700" />
-              <p className="font-black text-gray-400 uppercase tracking-widest text-xs">{tr("لا يوجد عمال مسجلون")}</p>
-              <p className="text-[10px] text-gray-300 mt-2">{tr("ابدأ بإضافة طاقم العمل وتحديد مستويات الوصول")}</p>
+              <p className="font-black text-gray-400 text-xs">{tr("لا يوجد عمال مسجلون")}</p>
+              <p className="text-xs text-gray-300 mt-2">{tr("ابدأ بإضافة طاقم العمل وتحديد مستويات الوصول")}</p>
             </div>
           )}
 
@@ -608,11 +608,11 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                       <div>
                         <p className="font-black text-gray-800 text-sm dark:text-white">{worker.name}</p>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[9px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-black uppercase tracking-tighter dark:bg-emerald-900/20 dark:text-emerald-400">
+                          <span className="text-[11px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-black dark:bg-emerald-900/20 dark:text-emerald-400">
                             {enabledCount} {tr("صلاحيات عامة")}
                           </span>
                           {worker.permissionsPerBarn && Object.keys(worker.permissionsPerBarn).length > 0 && (
-                            <span className="text-[9px] bg-orange-50 text-orange-600 px-2 py-0.5 rounded-full font-black uppercase tracking-tighter dark:bg-orange-900/20 dark:text-orange-400">
+                            <span className="text-[11px] bg-orange-50 text-orange-600 px-2 py-0.5 rounded-full font-black dark:bg-orange-900/20 dark:text-orange-400">
                               {tr("صلاحيات حظائر مستقلة")}
                             </span>
                           )}
@@ -655,7 +655,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                           ) : (
                             <div className="flex flex-col items-center">
                               <Camera size={18} className="text-gray-400 group-hover:text-brand-500 transition-colors" />
-                              <span className="text-[8px] font-bold text-gray-400 mt-1">{tr("تحديث الصورة")}</span>
+                              <span className="text-[10px] font-bold text-gray-400 mt-1">{tr("تحديث الصورة")}</span>
                             </div>
                           )}
                         </div>
@@ -663,7 +663,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                           <button 
                             type="button" 
                             onClick={() => setEditAvatars(prev => ({ ...prev, [worker.id]: '' }))}
-                            className="text-[9px] text-red-500 font-bold mt-1.5 hover:underline cursor-pointer"
+                            className="text-[11px] text-red-500 font-bold mt-1.5 hover:underline cursor-pointer"
                           >
                             {tr("حذف الصورة")}
                           </button>
@@ -679,7 +679,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
 
                       {/* Password reset: the owner sets a new password; the worker's old one stops working. */}
                       <div className="space-y-2 border-b border-gray-50 pb-4 dark:border-slate-700">
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                        <p className="text-xs font-black text-gray-400">
                           {tr("اسم الدخول:")} <span className="text-gray-700 dark:text-gray-200 normal-case">{worker.username}</span>
                         </p>
                         <div className="flex gap-2">
@@ -695,7 +695,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                             type="button"
                             disabled={resettingId === worker.id}
                             onClick={() => handleResetPassword(worker.id)}
-                            className="px-3 py-2.5 bg-brand-500 text-white rounded-xl text-[11px] font-black hover:bg-brand-700 transition disabled:opacity-50 cursor-pointer"
+                            className="px-3 py-2.5 bg-brand-500 text-white rounded-xl text-[12.5px] font-black hover:bg-brand-700 transition disabled:opacity-50 cursor-pointer"
                           >
                             {resettingId === worker.id ? tr("جاري...") : tr("تعيين")}
                           </button>
@@ -706,7 +706,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                       <div className="space-y-4">
                         <div className="flex items-center gap-2">
                           <Warehouse size={16} className="text-brand-500" />
-                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr("تعديل مناطق الوصول")}</p>
+                          <p className="text-xs font-black text-gray-400">{tr("تعديل مناطق الوصول")}</p>
                         </div>
                         <div className="max-h-48 overflow-y-auto custom-scrollbar px-1">
                           <BarnAccessToggle
@@ -726,20 +726,20 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                       <div className="space-y-4">
                         <div className="flex items-center gap-2 border-t border-gray-50 pt-4 dark:border-slate-700">
                           <Shield size={16} className="text-brand-500" />
-                          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr("تعديل الصلاحيات الممنوحة")}</p>
+                          <p className="text-xs font-black text-gray-400">{tr("تعديل الصلاحيات الممنوحة")}</p>
                         </div>
 
                         {/* Active Barn Tab Switcher for editing */}
                         {workerAccess.length > 1 && (
                           <div className="space-y-1 my-3 bg-gray-100/50 dark:bg-slate-800/30 p-2.5 rounded-2xl">
-                            <span className="text-[9px] font-black text-gray-400 block mb-1">{tr("اختر الحظيرة لتخصيص صلاحيات مستقلة:")}</span>
+                            <span className="text-[11px] font-black text-gray-400 block mb-1">{tr("اختر الحظيرة لتخصيص صلاحيات مستقلة:")}</span>
                             <div className="flex gap-1.5 overflow-x-auto pb-1 custom-scrollbar">
                               {pens.filter(p => !p.parentId && p.isGroup && workerAccess.includes(p.id)).map(p => (
                                 <button
                                   key={p.id}
                                   type="button"
                                   onClick={() => setWorkerActiveConfigBarnId(prev => ({ ...prev, [worker.id]: p.id }))}
-                                  className={`px-3 py-1.5 rounded-xl text-[9px] font-black transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
+                                  className={`px-3 py-1.5 rounded-xl text-[11px] font-black transition-all whitespace-nowrap shrink-0 border cursor-pointer ${
                                     (workerActiveBarnId === p.id || (workerActiveBarnId === 'global' && workerAccess[0] === p.id))
                                       ? 'bg-orange-600 border-orange-600 text-white shadow-sm'
                                       : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 dark:bg-slate-900 dark:border-slate-800 dark:text-gray-300'

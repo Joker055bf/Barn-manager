@@ -57,7 +57,7 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
                                 <Trophy size={22} className="text-orange-200" />
                             </div>
                             <div>
-                                <h2 className="text-xl font-black tracking-tight">{tr("تفاصيل الأعمار")}</h2>
+                                <h2 className="text-xl font-black">{tr("تفاصيل الأعمار")}</h2>
                             </div>
                         </div>
                         <button 
@@ -89,7 +89,7 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
                                         <h3 className="text-sm font-black text-gray-800 dark:text-gray-100 flex items-center gap-2">
                                             {breed}
                                         </h3>
-                                        <span className="text-[10px] font-black bg-brand-500/10 text-brand-500 px-2.5 py-0.5 rounded-full dark:bg-orange-500/10 dark:text-orange-400">
+                                        <span className="text-xs font-black bg-brand-500/10 text-brand-500 px-2.5 py-0.5 rounded-full dark:bg-orange-500/10 dark:text-orange-400">
                                             {tr("العدد الإجمالي:")} {total} {tr("رأس")}
                                         </span>
                                     </div>
@@ -101,13 +101,13 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
                                                 key={category} 
                                                 className="bg-gray-50/70 p-2 py-1.5 rounded-xl border border-gray-100 flex flex-col items-center justify-center text-center dark:bg-slate-900/60 dark:border-slate-700/30 transition-transform hover:scale-[1.02]"
                                             >
-                                                <span className="text-[9px] font-bold text-gray-400 dark:text-slate-500 mb-0.5">
+                                                <span className="text-[11px] font-bold text-gray-400 dark:text-slate-500 mb-0.5">
                                                     {category}
                                                 </span>
                                                 <span className="text-base font-black text-brand-900 dark:text-orange-200 leading-tight">
                                                     {ageCounts[category]}
                                                 </span>
-                                                <span className="text-[7.5px] font-bold text-gray-400 dark:text-slate-500">
+                                                <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500">
                                                     {tr("رأس")}
                                                 </span>
                                             </div>
@@ -125,7 +125,7 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
                 </div>
                 
                 {/* Footer info/legend */}
-                <div className="bg-gray-50 dark:bg-slate-900/30 py-3 px-6 text-center text-[10px] font-bold text-gray-400 dark:text-slate-500 border-t border-gray-100 dark:border-slate-800 shrink-0">
+                <div className="bg-gray-50 dark:bg-slate-900/30 py-3 px-6 text-center text-xs font-bold text-gray-400 dark:text-slate-500 border-t border-gray-100 dark:border-slate-800 shrink-0">
                     {tr("* يتم احتساب وتصنيف السن تلقائياً.")}
                 </div>
             </div>

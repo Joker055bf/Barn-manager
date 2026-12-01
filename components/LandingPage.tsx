@@ -103,11 +103,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin, onRegister })
           <div className="auth-logo mx-auto w-20 h-20 rounded-3xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center mb-7 shadow-2xl">
             <Warehouse size={40} className="text-orange-100" strokeWidth={1.5} />
           </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-orange-100 mb-5 animate-slide-up" style={{ animationDelay: '80ms' }}>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[12.5px] font-bold text-orange-100 mb-5 animate-slide-up" style={{ animationDelay: '80ms' }}>
             <Sparkles size={13} />
             {tr("نظام إدارة الحظائر والمواشي")}
           </span>
-          <h1 className="text-4xl sm:text-6xl font-bold leading-tight tracking-tight animate-slide-up" style={{ animationDelay: '140ms' }}>
+          <h1 className="text-4xl sm:text-6xl font-bold leading-tight animate-slide-up" style={{ animationDelay: '140ms' }}>
             {tr("حلالك كله")}<br />
             <span className="text-orange-300">{tr("في جيبك")}</span>
           </h1>

@@ -231,7 +231,7 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
                       })()
                     : tr("-- اختر القسم --")}
                 </span>
-                <div className="text-gray-400 dark:text-gray-500 text-[10px]">▼</div>
+                <div className="text-gray-400 dark:text-gray-500 text-xs">▼</div>
               </button>
 
               {isDropdownOpen && (
@@ -249,7 +249,7 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
                             setReason('');
                           }
                         }}
-                        className={`w-full text-start px-4 py-2.5 rounded-xl text-[12px] font-black transition-all ${
+                        className={`w-full text-start px-4 py-2.5 rounded-xl text-xs font-black transition-all ${
                           targetPenId === pen.id
                             ? 'bg-orange-600 dark:bg-orange-700 text-white shadow-md'
                             : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800'

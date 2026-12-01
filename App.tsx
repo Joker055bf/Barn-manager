@@ -368,12 +368,12 @@ function App() {
             <p className="text-gray-700 dark:text-slate-300">
               {tr("يرجى التحقق من إعدادات مشروعك في كونسول Firebase بالطرق التالية:")}
             </p>
-            <ol className="list-decimal list-inside space-y-2 text-[11px] text-gray-600 dark:text-slate-400 ps-2">
+            <ol className="list-decimal list-inside space-y-2 text-[12.5px] text-gray-600 dark:text-slate-400 ps-2">
               <li>
                 <strong>{tr("قيود مفتاح API Key في GCP:")}</strong> {tr("اذهب إلى")} <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noreferrer" className="text-brand-500 dark:text-orange-400 underline font-bold">{tr("منصة Google Cloud")} {"->"} Credentials</a> {tr("وقم بتعديل مفتاح المتصفح وتأكد من تفعيل صلاحية")} <strong>"FCM Registration API"</strong> {tr("و")} <strong>"Firebase Cloud Messaging API"</strong> {tr("للمفتاح.")}
               </li>
             </ol>
-            <p className="text-[10px] text-red-500 font-bold mt-2 border-t pt-2 border-gray-100 dark:border-slate-800">
+            <p className="text-xs text-red-500 font-bold mt-2 border-t pt-2 border-gray-100 dark:border-slate-800">
               {tr("تفاصيل المشكلة الفنية:")} {errorMsg}
             </p>
           </div>
@@ -1953,16 +1953,16 @@ function App() {
         )}
 
         {shouldShowPen && pen && (
-          <span className="text-[10px] font-black text-gray-500 truncate w-full text-center">
+          <span className="text-xs font-black text-gray-500 truncate w-full text-center">
             {pen.name}
           </span>
         )}
 
         <div className="flex items-center justify-center gap-1 whitespace-nowrap w-full px-1">
-          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-400 shrink-0">
+          <span className="text-[11px] font-black px-1.5 py-0.5 rounded-md bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-gray-400 shrink-0">
             {tr(sheep.type)}
           </span>
-          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded-md shrink-0 ${sheep.gender === 'male' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300'}`}>
+          <span className={`text-[11px] font-black px-1.5 py-0.5 rounded-md shrink-0 ${sheep.gender === 'male' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300'}`}>
             {sheep.gender === 'male' ? tr("ذكر") : tr("أنثى")}
           </span>
         </div>
@@ -1971,7 +1971,7 @@ function App() {
           className={`px-4 py-2 rounded-2xl flex items-center justify-center shadow-md text-white min-w-[70px] ${sheep.tagColor ? '' : (sheep.gender === 'male' ? 'bg-blue-500' : 'bg-emerald-500')} `}
           style={{ backgroundColor: sheep.tagColor || undefined }}
         >
-          <span className="font-black text-xl tracking-tighter">{sheep.serialNumber}</span>
+          <span className="font-black text-xl">{sheep.serialNumber}</span>
         </div>
 
         {hasPendingVaccines(sheep) && (
@@ -2045,12 +2045,12 @@ function App() {
                   if (!motherInfo) return null;
                   return (
                     <div className="flex items-center gap-1.5 mt-2 bg-pink-50/40 dark:bg-pink-900/10 px-2 py-1 rounded-xl border border-pink-100/30 w-fit">
-                      <span className="text-[10px] font-black text-pink-700 dark:text-pink-300">{tr("رقم الأم:")}</span>
+                      <span className="text-xs font-black text-pink-700 dark:text-pink-300">{tr("رقم الأم:")}</span>
                       <div 
                         className="w-2.5 h-2.5 rounded-full border border-black/10 dark:border-white/10 shrink-0" 
                         style={{ backgroundColor: motherInfo.tagColor || '#D7CCC8' }}
                       />
-                      <span className="text-[10.5px] font-extrabold text-gray-800 dark:text-gray-200">{motherInfo.serialNumber}</span>
+                      <span className="text-xs font-extrabold text-gray-800 dark:text-gray-200">{motherInfo.serialNumber}</span>
                     </div>
                   );
                 })()}
@@ -2071,7 +2071,7 @@ function App() {
 
         {sheep.notes && (
           <div className="text-sm text-gray-600 bg-white/50 border border-gray-100 rounded-2xl p-4 mb-6 text-start dark:bg-slate-800 dark:border-slate-700/50">
-            <span className="font-black text-gray-400 block mb-2 text-[10px] uppercase tracking-widest">{tr("الملاحظات")}</span>
+            <span className="font-black text-gray-400 block mb-2 text-xs">{tr("الملاحظات")}</span>
             <p className="dark:text-gray-300 leading-relaxed text-xs">{sheep.notes}</p>
           </div>
         )}
@@ -2092,7 +2092,7 @@ function App() {
                   }
                 });
               }}
-              className="flex-1 flex flex-row-reverse items-center justify-center gap-2 py-3 px-2 text-[11px] font-black text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 rounded-2xl shadow-sm transition"
+              className="flex-1 flex flex-row-reverse items-center justify-center gap-2 py-3 px-2 text-[12.5px] font-black text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 rounded-2xl shadow-sm transition"
             >
               {tr("مريض")}
               <Activity size={16} className="text-red-500" />
@@ -2103,7 +2103,7 @@ function App() {
                 setViewingSheep(undefined);
                 openMedicalModal(sheep, { defaultStatusOnSave: 'sick', allowNoName: true, defaultRecordType: 'treatment' });
               }}
-              className="flex-1 flex flex-row-reverse items-center justify-center gap-2 py-3 px-2 text-[11px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-2xl shadow-sm transition"
+              className="flex-1 flex flex-row-reverse items-center justify-center gap-2 py-3 px-2 text-[12.5px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 rounded-2xl shadow-sm transition"
             >
               {tr("سليم")}
               <HeartPulse size={16} className="text-emerald-500" />
@@ -2120,7 +2120,7 @@ function App() {
               return (
                 <button
                   onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'empty', nextStatus: 'pregnant', expectedDurationDays: 150 })}
-                  className="flex-1 flex flex-row-reverse items-center justify-center gap-2 py-3 px-2 text-[11px] font-black text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-2xl shadow-sm transition"
+                  className="flex-1 flex flex-row-reverse items-center justify-center gap-2 py-3 px-2 text-[12.5px] font-black text-amber-700 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-2xl shadow-sm transition"
                 >
                   {tr("غير مضرع")}
                   <Baby size={16} className="text-amber-500" />
@@ -2134,11 +2134,11 @@ function App() {
                   onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'pregnant', nextStatus: 'mother', expectedDurationDays: 90 })}
                   className="flex-1 flex flex-col items-center justify-center gap-1 py-2 px-2 font-black text-rose-700 bg-rose-50 border border-rose-200 hover:bg-rose-100 rounded-2xl shadow-sm transition animate-pulse"
                 >
-                  <div className="flex items-center gap-1.5 text-[11px]">
+                  <div className="flex items-center gap-1.5 text-[12.5px]">
                     <span>{tr("مضرع")}</span>
                     <Baby size={16} className="text-rose-500" />
                   </div>
-                  <span className="text-[9px] opacity-80">{tr("(باقي")} {remainingDays} {tr("يوم)")}</span>
+                  <span className="text-[11px] opacity-80">{tr("(باقي")} {remainingDays} {tr("يوم)")}</span>
                 </button>
               );
             } else {
@@ -2155,11 +2155,11 @@ function App() {
                   onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'mother', nextStatus: 'empty', expectedDurationDays: 0 })}
                   className="flex-1 flex flex-col items-center justify-center gap-1 py-2 px-2 font-black text-pink-700 bg-pink-50 border border-pink-200 hover:bg-pink-100 rounded-2xl shadow-sm transition"
                 >
-                  <div className="flex items-center gap-1.5 text-[11px]">
+                  <div className="flex items-center gap-1.5 text-[12.5px]">
                     <span>{tr("أم حضانة")}</span>
                     <Baby size={16} className="text-pink-500" />
                   </div>
-                  <span className="text-[9px] opacity-80">{tr("(باقي")} {remainingLactation} {tr("يوم)")}</span>
+                  <span className="text-[11px] opacity-80">{tr("(باقي")} {remainingLactation} {tr("يوم)")}</span>
                 </button>
               );
             }
@@ -2172,7 +2172,7 @@ function App() {
           const diffDays = Math.ceil(Math.abs(Date.now() - start.getTime()) / (1000 * 60 * 60 * 24));
           if (diffDays >= 150) {
             return (
-              <div className="bg-red-50 border border-red-200 text-red-700 text-[10px] font-bold p-2.5 rounded-xl text-center mb-6">
+              <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-bold p-2.5 rounded-xl text-center mb-6">
                 {tr("⚠️ تنبيه: مضى أكثر من 5 أشهر على الحمل!")}
               </div>
             );
@@ -2182,7 +2182,7 @@ function App() {
 
         <div className="grid grid-cols-3 gap-3">
           {can('canAddMedical') && (
-            <button onClick={() => { setViewingSheep(undefined); openMedicalModal(sheep); }} className="relative flex flex-col items-center justify-center gap-2 py-4 rounded-2xl text-[11px] font-black text-purple-700 bg-purple-50 hover:bg-purple-100 transition premium-shadow dark:bg-purple-900/20 dark:text-purple-300">
+            <button onClick={() => { setViewingSheep(undefined); openMedicalModal(sheep); }} className="relative flex flex-col items-center justify-center gap-2 py-4 rounded-2xl text-[12.5px] font-black text-purple-700 bg-purple-50 hover:bg-purple-100 transition premium-shadow dark:bg-purple-900/20 dark:text-purple-300">
               <Syringe size={20} />
               {tr("تحصين")}
               {hasPendingVaccines(sheep) && (
@@ -2192,14 +2192,14 @@ function App() {
           )}
 
           {can('canMoveAnimals') && (
-            <button onClick={() => { setViewingSheep(undefined); openMoveModal(sheep); }} className="flex flex-col items-center justify-center gap-2 py-4 rounded-2xl text-[11px] font-black text-orange-700 bg-orange-50 hover:bg-orange-100 transition premium-shadow dark:bg-orange-900/20 dark:text-orange-300">
+            <button onClick={() => { setViewingSheep(undefined); openMoveModal(sheep); }} className="flex flex-col items-center justify-center gap-2 py-4 rounded-2xl text-[12.5px] font-black text-orange-700 bg-orange-50 hover:bg-orange-100 transition premium-shadow dark:bg-orange-900/20 dark:text-orange-300">
               <ArrowRightLeft size={20} />
               {tr("الاجراءات")}
             </button>
           )}
 
           {can('canEditAnimals') && (
-            <button onClick={() => { setViewingSheep(undefined); openEditSheepModal(sheep); }} className="flex flex-col items-center justify-center gap-2 py-4 rounded-2xl text-[11px] font-black text-blue-700 bg-blue-50 hover:bg-blue-100 transition premium-shadow dark:bg-blue-900/20 dark:text-blue-300">
+            <button onClick={() => { setViewingSheep(undefined); openEditSheepModal(sheep); }} className="flex flex-col items-center justify-center gap-2 py-4 rounded-2xl text-[12.5px] font-black text-blue-700 bg-blue-50 hover:bg-blue-100 transition premium-shadow dark:bg-blue-900/20 dark:text-blue-300">
               <Edit size={20} />
               {tr("تعديل")}
             </button>
@@ -2228,6 +2228,13 @@ function App() {
     }
     return false;
   });
+
+  /** Live head count in a barn: its sections plus animals placed on the barn itself; excluded/dead pens left out. */
+  const barnHeadCount = (barnId: string) => {
+    const ids = new Set(pens.filter(p => p.parentId === barnId && !p.isExclusion).map(p => p.id));
+    ids.add(barnId);
+    return allSheep.filter(s => s.penId && ids.has(s.penId)).length;
+  };
 
   const displayedPens = selectedGroupId
     ? visiblePens.filter(p => p.parentId === selectedGroupId)
@@ -2402,12 +2409,12 @@ function App() {
 
             <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
               <span className="text-3xl font-black text-brand-900 dark:text-gray-100">{penSheep.length}</span>
-              <span className="text-[10px] text-gray-400 font-bold tracking-widest mt-1 uppercase">{tr("رأس")}</span>
+              <span className="text-xs text-gray-400 font-bold mt-1 uppercase">{tr("رأس")}</span>
             </div>
 
             {maleCount > 0 && (
               <div
-                className="absolute w-7 h-7 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-[10px] font-black shadow-md border-2 border-white dark:bg-blue-900 dark:text-blue-200 dark:border-slate-800"
+                className="absolute w-7 h-7 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-xs font-black shadow-md border-2 border-white dark:bg-blue-900 dark:text-blue-200 dark:border-slate-800"
                 style={{ left: `${malePos.x}%`, top: `${malePos.y}%`, transform: 'translate(-50%, -50%)' }}
               >
                 {maleCount}
@@ -2415,7 +2422,7 @@ function App() {
             )}
             {femaleCount > 0 && (
               <div
-                className="absolute w-7 h-7 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-[10px] font-black shadow-md border-2 border-white dark:bg-emerald-900 dark:text-emerald-200 dark:border-slate-800"
+                className="absolute w-7 h-7 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-xs font-black shadow-md border-2 border-white dark:bg-emerald-900 dark:text-emerald-200 dark:border-slate-800"
                 style={{ left: `${femalePos.x}%`, top: `${femalePos.y}%`, transform: 'translate(-50%, -50%)' }}
               >
                 {femaleCount}
@@ -2485,7 +2492,7 @@ function App() {
   return (
     <div className="min-h-screen flex flex-col font-sans text-gray-800 bg-paper transition-colors duration-300 dark:bg-slate-950 dark:text-gray-100" dir={appLanguage === 'ar' ? 'rtl' : 'ltr'}>
       {/* Persistent Logout & Settings Buttons */}
-      {(activeTab === 'dashboard' || (activeTab === 'pens' && !selectedGroupId)) && (
+      {activeTab === 'dashboard' && (
         <div className="fixed top-6 end-6 start-6 z-[100] pointer-events-none flex justify-between items-center" dir={isEnglish ? 'ltr' : 'rtl'}>
           <div className="flex items-center gap-2 pointer-events-auto">
             <button 
@@ -2513,37 +2520,37 @@ function App() {
       {/* Hide Header on Dashboard AND Root Pens View (My Barns List) */}
       {activeTab !== 'dashboard' && !(activeTab === 'pens' && !selectedGroupId) && !(activeTab === 'pens' && selectedGroupId && barnTab !== 'pens') && (
         <div className="bg-paper/80 backdrop-blur-xl p-4 shadow-sm border-b border-paper-edge/60 sticky top-0 z-30 mb-0 animate-fade-in-down dark:bg-slate-950/80 dark:border-slate-800">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
               {activeTab === 'pens' && selectedGroupId ? (
                 <button
                   onClick={() => {
                     if (selectedPenId) { setSelectedPenId(null); setSectionSearchQuery(''); }
                     else { setSelectedGroupId(null); }
                   }}
-                  className="p-2 rounded-xl bg-paper hover:bg-gray-100 text-gray-500 transition dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-gray-400"
+                  className="w-9 h-9 flex items-center justify-center rounded-xl bg-white border border-gray-200 hover:border-brand-500 text-gray-600 transition dark:bg-slate-900 dark:border-slate-700 dark:text-gray-300"
                 >
                   <ArrowRight size={20} className="rtl:rotate-180" />
                 </button>
               ) : null}
 
               {selectedGroup ? (
-                <div className="flex flex-col font-sans">
+                <div className="flex flex-col font-sans min-w-0">
                   {selectedPen ? (
                     <div className="flex items-center gap-2">
                       <h1 className="text-sm sm:text-base font-black text-brand-900 dark:text-gray-100 leading-tight">
                         {selectedPen.name}
                       </h1>
-                      <span className="bg-brand-500/10 text-brand-500 text-[9px] sm:text-[10px] font-black px-1.5 py-0.5 rounded-lg dark:bg-orange-500/10 dark:text-orange-400">
+                      <span className="bg-brand-500/10 text-brand-500 text-[11px] sm:text-xs font-black px-1.5 py-0.5 rounded-lg dark:bg-orange-500/10 dark:text-orange-400">
                         {displayedSheep.length} {tr("رأس")}
                       </span>
                     </div>
                   ) : (
                     <>
-                      <h1 className="text-base sm:text-lg font-bold text-brand-900 dark:text-gray-100 leading-tight">
+                      <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100 leading-tight truncate">
                         {selectedGroup.name}
                       </h1>
-                      <span className="text-[10px] font-black text-orange-600 dark:text-orange-400 mt-0.5">
+                      <span className="text-xs font-medium text-gray-500 dark:text-gray-400 mt-0.5">
                         {tr("عدد الأقسام:")} {pens.filter(p => p.parentId === selectedGroupId).length}
                       </span>
                     </>
@@ -2566,7 +2573,7 @@ function App() {
                       {can('canEditPens') && (
                         <button 
                           onClick={() => { setEditingPen(selectedPen); setIsAddingGroup(false); setIsModalOpen(true); }}
-                          className="flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50 text-indigo-600 rounded-xl text-[10px] font-bold border border-indigo-100 hover:bg-indigo-200 transition dark:bg-indigo-900/20 dark:border-indigo-900/50 whitespace-nowrap"
+                          className="flex items-center gap-1.5 px-3 h-9 bg-white text-gray-700 rounded-xl text-sm font-semibold border border-gray-200 hover:border-brand-500 hover:text-brand-600 transition dark:bg-slate-900 dark:border-slate-700 dark:text-gray-200 whitespace-nowrap"
                           title={tr("تعديل القسم")}
                         >
                           <Edit size={12} /> {tr("تعديل")}
@@ -2576,7 +2583,7 @@ function App() {
                       {can('canDeletePens', selectedPen.id) && (
                         <button 
                           onClick={() => handleDeletePen(selectedPen.id, false)}
-                          className="flex items-center justify-center p-1.5 bg-red-50 text-red-600 rounded-xl border border-red-100 hover:bg-red-200 transition dark:bg-red-900/20 dark:border-red-900/50"
+                          className="flex items-center justify-center w-9 h-9 bg-white text-red-500 rounded-xl border border-gray-200 hover:bg-red-50 hover:border-red-200 transition dark:bg-slate-900 dark:border-slate-700 dark:hover:bg-red-950/30"
                           title={tr("حذف القسم")}
                         >
                           <Trash2 size={14} />
@@ -2584,19 +2591,19 @@ function App() {
                       )}
                     </>
                   )}
-                  {can('canAddPens') && !selectedPenId && <button onClick={openAddSectionModal} className="flex items-center gap-1 px-2.5 py-1.5 bg-blue-50 text-blue-600 rounded-xl text-[10px] font-bold border border-blue-100 dark:bg-blue-900/20 whitespace-nowrap"><Warehouse size={12} /> {tr("قسم")} <Plus size={10} /></button>}
-                  {can('canAddAnimals') && !selectedPenId && <button onClick={() => openNewSheepModal(undefined)} className="flex items-center gap-1 px-2.5 py-1.5 bg-orange-50 text-orange-600 rounded-xl text-[10px] font-bold border border-orange-100 dark:bg-orange-900/20 whitespace-nowrap"><Dna size={12} /> {t.head} <Plus size={10} /></button>}
+                  {can('canAddPens') && !selectedPenId && <button onClick={openAddSectionModal} className="flex items-center gap-1 px-3 h-9 bg-white text-brand-700 rounded-xl text-sm font-semibold border border-gray-200 hover:border-brand-500 transition dark:bg-slate-900 dark:border-slate-700 dark:text-orange-300 whitespace-nowrap"><Plus size={15} strokeWidth={2.5} /> {tr("قسم")}</button>}
+                  {can('canAddAnimals') && !selectedPenId && <button onClick={() => openNewSheepModal(undefined)} className="flex items-center gap-1 px-3 h-9 bg-brand-600 text-white rounded-xl text-sm font-semibold shadow-brand hover:bg-brand-700 transition dark:bg-orange-500 dark:text-slate-950 whitespace-nowrap"><Plus size={15} strokeWidth={2.5} /> {t.head}</button>}
                   {!selectedPenId && (
                     <button 
                       onClick={() => setIsChatOpen(true)} 
-                      className="relative flex items-center justify-center p-2 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100 hover:bg-emerald-100 transition dark:bg-emerald-900/20 dark:border-emerald-900/50"
+                      className="relative flex items-center justify-center w-9 h-9 bg-white text-gray-600 rounded-xl border border-gray-200 hover:border-brand-500 hover:text-brand-600 transition dark:bg-slate-900 dark:border-slate-700 dark:text-gray-300"
                       title={tr("رسايل")}
                     >
-                      <MessageCircle size={16} />
+                      <MessageCircle size={18} />
                       {unreadChatCount > 0 && (
                         <span className="absolute -top-1 -start-1 flex h-4 w-4">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 text-white text-[9px] items-center justify-center font-bold">
+                          <span className="relative inline-flex rounded-full h-4 w-4 bg-emerald-500 text-white text-[11px] items-center justify-center font-bold">
                             {unreadChatCount > 9 ? '9+' : unreadChatCount}
                           </span>
                         </span>
@@ -2629,30 +2636,62 @@ function App() {
             {!selectedGroupId ? (
               /* Root View (Barns List) */
               <div className="flex-1 flex flex-col min-h-0">
-                <div className="flex flex-col items-center justify-center pt-12 pb-8 mb-8 relative animate-slide-up">
-              <div className="relative group">
-                <div className="w-16 h-16 rounded-2xl bg-brand-900 flex items-center justify-center text-white mb-4 shadow-xl premium-shadow animate-scale-in dark:bg-orange-600 rotate-3 group-hover:rotate-0 transition-transform duration-500">
-                  <Warehouse size={32} />
-                </div>
-              </div>
-                  
-                  <h2 className="text-4xl font-black text-brand-900 dark:text-gray-100 tracking-tight">{t.myBarns}</h2>
-                  <div className="w-16 h-1.5 bg-brand-500 rounded-full mt-4 dark:bg-orange-600 opacity-20"></div>
-                  <p className="text-[9px] text-gray-400 font-black mt-4 uppercase tracking-[0.2em]">{tr("من تطوير JokeR_β")}</p>
-                </div>
+                {(() => {
+                  // Display-only totals for the header card.
+                  const barnIds = displayedPens.map(p => p.id);
+                  const sectionCount = pens.filter(p => p.parentId && barnIds.includes(p.parentId) && !p.isExclusion).length;
+                  const headCount = barnIds.reduce((n, id) => n + barnHeadCount(id), 0);
+                  return (
+                    <section className="home-hero relative overflow-hidden rounded-sheet text-white px-5 pt-5 pb-6 mb-5 shadow-lg animate-slide-up">
+                      <div className="home-hero-glow" aria-hidden="true" />
+                      <div className="relative flex items-center justify-between gap-3" dir={isEnglish ? 'ltr' : 'rtl'}>
+                        <button
+                          onClick={() => setIsSettingsOpen(true)}
+                          className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm flex items-center justify-center text-white/85 hover:bg-white/20 transition"
+                          title={t.settings}
+                        >
+                          <Settings size={20} />
+                        </button>
+                        <button
+                          onClick={handleLogout}
+                          className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm flex items-center justify-center text-white/85 hover:bg-red-500/80 transition"
+                          title={t.logout}
+                        >
+                          <LogOut size={20} className="rotate-180" />
+                        </button>
+                      </div>
+                      <div className="relative mt-5">
+                        <p className="text-sm text-white/70 font-medium">{tr("أهلاً")} {currentUser?.name || ''}</p>
+                        <h2 className="mt-1 text-3xl font-bold">{t.myBarns}</h2>
+                      </div>
+                      <div className="relative mt-5 grid grid-cols-3 gap-2">
+                        {[
+                          { label: tr("الحظائر"), value: displayedPens.length },
+                          { label: tr("الأقسام"), value: sectionCount },
+                          { label: tr("رأس"), value: headCount },
+                        ].map((st) => (
+                          <div key={st.label} className="rounded-2xl bg-white/10 border border-white/10 backdrop-blur-sm px-3 py-2.5">
+                            <div className="text-2xl font-bold leading-none tabular-nums">{st.value}</div>
+                            <div className="mt-1 text-xs text-white/65 font-medium">{st.label}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  );
+                })()}
 
                  {/* Section Filtering & Custom Reordering Controls (Root View) */}
-                 <div className="flex items-center justify-between px-4 sm:px-6 lg:px-8 mb-6 gap-3" dir={isEnglish ? 'ltr' : 'rtl'}>
+                 <div className="flex items-center justify-between mb-4 gap-2" dir={isEnglish ? 'ltr' : 'rtl'}>
                    {/* Search/Filter Barns Dropdown */}
                    <div className="relative flex-1" ref={barnFilterRef}>
-                     <Search className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400 w-3.5 h-3.5 pointer-events-none z-10" />
+                     <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none z-10" />
                      <button
                        type="button"
                        onClick={() => setIsBarnFilterDropdownOpen(!isBarnFilterDropdownOpen)}
-                       className="w-full ps-8 pe-8 py-2 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl text-[11px] font-bold outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 shadow-sm flex items-center justify-between text-start cursor-pointer text-gray-700 dark:text-gray-200"
+                       className="w-full ps-9 pe-4 h-11 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl text-sm font-semibold outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 shadow-sm flex items-center justify-between text-start cursor-pointer text-gray-700 dark:text-gray-200"
                      >
                        <span>{barnSearchQuery || tr("كل الحظائر")}</span>
-                       <div className="text-gray-400 w-3 h-3 flex items-center justify-center text-[10px]">
+                       <div className="text-gray-400 w-3 h-3 flex items-center justify-center text-xs">
                          ▼
                        </div>
                      </button>
@@ -2666,7 +2705,7 @@ function App() {
                                setBarnSearchQuery('');
                                setIsBarnFilterDropdownOpen(false);
                              }}
-                             className={`w-full text-start px-4 py-2.5 rounded-xl text-[10.5px] font-black transition-all ${
+                             className={`w-full text-start px-4 py-2.5 rounded-xl text-xs font-black transition-all ${
                                barnSearchQuery === ''
                                  ? 'bg-brand-500 text-white shadow-md'
                                  : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-800'
@@ -2682,7 +2721,7 @@ function App() {
                                  setBarnSearchQuery(p.name);
                                  setIsBarnFilterDropdownOpen(false);
                                }}
-                               className={`w-full text-start px-4 py-2.5 rounded-xl text-[10.5px] font-black transition-all ${
+                               className={`w-full text-start px-4 py-2.5 rounded-xl text-xs font-black transition-all ${
                                  barnSearchQuery === p.name
                                    ? 'bg-brand-500 text-white shadow-md'
                                    : 'text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-slate-800'
@@ -2700,28 +2739,29 @@ function App() {
                    {can('canReorderPens') && (
                      <button
                        onClick={() => setIsReorderPensOpen(true)}
-                       className="flex items-center gap-1 px-3 py-2 bg-brand-500/10 text-brand-500 rounded-xl text-[10px] font-black hover:bg-brand-500 hover:text-white transition-all dark:bg-orange-500/10 dark:text-orange-400 whitespace-nowrap shadow-sm border border-brand-500/5 dark:border-orange-500/10"
+                       className="flex items-center gap-1.5 px-3.5 h-11 bg-white text-brand-700 rounded-2xl text-sm font-semibold border border-gray-200 hover:border-brand-500 hover:text-brand-600 transition-all dark:bg-slate-900 dark:border-slate-800 dark:text-orange-400 whitespace-nowrap shadow-sm"
                        title={tr("إعادة ترتيب الأقسام")}
                      >
-                       <ArrowRightLeft size={12} className="rotate-90" />
+                       <ArrowRightLeft size={15} className="rotate-90" />
                        <span>{tr("ترتيب الأقسام")}</span>
                      </button>
                    )}
                  </div>
 
-                  <div className="flex-1 px-4 sm:px-6 lg:px-8">
-                   <div className="stagger grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 pb-32">
+                  <div className="flex-1">
+                   <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pb-8">
                      {(() => {
                        const filteredBarns = displayedPens
                          .filter(pen => pen.name.toLowerCase().includes(barnSearchQuery.toLowerCase()))
                          .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
                        return filteredBarns.map((pen) => {
-                         const sectionsCount = pens.filter(p => p.parentId === pen.id).length;
+                         const sectionsCount = pens.filter(p => p.parentId === pen.id && !p.isExclusion).length;
                          return (
                            <div key={pen.id} className="hover-glow transition-all">
                               <SwipeableBarnCard onEdit={() => openEditModal(pen)} canEdit={can('canEditBarns')} canDelete={can('canDeleteBarns')}
                                name={pen.name} 
                                sectionsCount={sectionsCount}
+                               headCount={barnHeadCount(pen.id)}
                                onClick={() => enterGroup(pen.id)} 
                                onDelete={() => handleDeletePen(pen.id, true)} 
                              />
@@ -2734,19 +2774,19 @@ function App() {
 
                 {/* Square FAB for Add Barn - Restricted to Owners/Permission */}
                 {can('canAddBarns') && (
-                  <div className="fixed bottom-32 end-6 md:end-12 z-[100] pointer-events-none">
+                  <div className="fixed bottom-6 end-5 md:end-12 z-[100] pointer-events-none">
                     <button 
                       onClick={openAddBarnModal} 
-                      className="pointer-events-auto w-14 h-14 bg-brand-500 text-white rounded-[1.5rem] shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all dark:bg-orange-600 premium-shadow animate-pulse-subtle"
+                      className="pointer-events-auto h-14 ps-5 pe-6 gap-2 bg-brand-600 text-white rounded-2xl shadow-brand flex items-center justify-center font-bold hover:bg-brand-700 transition-all dark:bg-orange-500 dark:text-slate-950"
                       title={t.addBarn}
                     >
-                      <Plus size={32} />
+                      <Plus size={22} strokeWidth={2.5} />
+                      <span>{t.addBarn}</span>
                     </button>
                   </div>
                 )}
 
-                <div className="fixed bottom-10 end-0 start-0 p-6 flex flex-col items-center gap-4 pointer-events-none">
-                </div>
+                <p className="text-center text-xs text-gray-400 dark:text-slate-600 font-medium pb-24">{tr("من تطوير JokeR_β")}</p>
               </div>
             ) : (
               /* Inside Barn View */
@@ -2756,10 +2796,10 @@ function App() {
                     <div className="flex-1 overflow-y-auto pb-40 pt-6">
                       {/* Section Filtering & Custom Reordering Controls */}
                       {!selectedPenId && (
-                        <div className="flex items-center justify-between px-4 md:px-8 mb-4 gap-3" dir={isEnglish ? 'ltr' : 'rtl'}>
+                        <div className="flex flex-wrap items-center px-4 md:px-8 mb-4 gap-2" dir={isEnglish ? 'ltr' : 'rtl'}>
                           {/* Search/Filter Sections Input */}
-                          <div className="relative flex-1">
-                            <Search className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400 w-3.5 h-3.5 pointer-events-none z-10" />
+                          <div className="relative basis-full sm:basis-auto sm:flex-1">
+                            <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none z-10" />
                             <input
                               type="text"
                               placeholder={tr("بحث عن الأقسام...")}
@@ -2771,7 +2811,7 @@ function App() {
                                   setSelectedPenId(null);
                                 }
                               }}
-                              className="w-full ps-8 pe-8 py-2 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl text-[11px] font-bold outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 shadow-sm text-start text-gray-700 dark:text-gray-200"
+                              className="w-full ps-9 pe-4 h-11 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl text-sm font-semibold outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 shadow-sm text-start text-gray-700 dark:text-gray-200"
                             />
                             {sectionSearchQuery && (
                               <button
@@ -2780,7 +2820,7 @@ function App() {
                                   setSectionSearchQuery('');
                                   setSelectedPenId(null);
                                 }}
-                                className="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 text-[10px] font-bold w-4 h-4 flex items-center justify-center bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full"
+                                className="absolute end-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 text-xs font-bold w-6 h-6 flex items-center justify-center bg-gray-100 hover:bg-gray-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-full"
                               >
                                 ✕
                               </button>
@@ -2791,7 +2831,7 @@ function App() {
                           {can('canReorderPens') && (
                             <button
                               onClick={() => setIsReorderPensOpen(true)}
-                              className="flex items-center gap-1 px-3 py-2 bg-brand-500/10 text-brand-500 rounded-xl text-[10px] font-black hover:bg-brand-500 hover:text-white transition-all dark:bg-orange-500/10 dark:text-orange-400 whitespace-nowrap shadow-sm border border-brand-500/5 dark:border-orange-500/10"
+                              className="flex-1 sm:flex-none justify-center flex items-center gap-1.5 px-3.5 h-10 bg-white text-brand-700 border border-gray-200 rounded-2xl text-sm font-semibold hover:border-brand-500 transition-all dark:bg-slate-900 dark:border-slate-800 dark:text-orange-400 whitespace-nowrap shadow-sm border border-brand-500/5 dark:border-orange-500/10"
                               title={tr("إعادة ترتيب الأقسام")}
                             >
                               <ArrowRightLeft size={12} className="rotate-90" />
@@ -2800,18 +2840,18 @@ function App() {
                           )}
 
                           {/* Animal Filter TOGGLE Button */}
-                          <div className="flex items-center gap-2">
+                          <div className="flex-1 sm:flex-none flex items-center gap-2">
 
                             <button
                               onClick={() => setIsAnimalFilterOpen(!isAnimalFilterOpen)}
-                              className={`flex items-center gap-1 px-3 py-2 rounded-xl text-[10px] font-black transition-all whitespace-nowrap shadow-sm border ${
+                              className={`w-full justify-center flex items-center gap-1.5 px-3.5 h-10 rounded-2xl text-sm font-semibold transition-all whitespace-nowrap shadow-sm border ${
                                 isAnimalFilterOpen || isAnimalSearchActive
                                   ? 'bg-brand-500 text-white border-brand-500 dark:bg-orange-600 dark:border-orange-600'
                                   : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50 dark:bg-slate-800 dark:text-gray-200 dark:border-slate-700'
                               }`}
                               title={tr("بحث وتصفية الحيوانات")}
                             >
-                              <Filter size={12} />
+                              <Filter size={15} />
                               <span>{tr("تصفية الحيوانات")}</span>
                               {isAnimalSearchActive && (
                                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse inline-block ms-0.5" />
@@ -2824,11 +2864,11 @@ function App() {
 
                       {!selectedPenId && isAnimalFilterOpen && (
                         <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-[2rem] p-5 shadow-sm border border-gray-100 dark:border-slate-800 mx-4 md:mx-8 mb-6 mt-2 animate-fade-in-down" dir={isEnglish ? 'ltr' : 'rtl'}>
-                          <h4 className="text-[10px] font-black text-gray-400 mb-3">{tr("البحث والتصفية في الحظيرة")}</h4>
+                          <h4 className="text-xs font-black text-gray-400 mb-3">{tr("البحث والتصفية في الحظيرة")}</h4>
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-start">
                             {/* Search by Number */}
                             <div className="relative col-span-2 md:col-span-1">
-                              <label className="block text-[8px] font-black text-gray-400 mb-1">{tr("رقم الحيوان")}</label>
+                              <label className="block text-[10px] font-black text-gray-400 mb-1">{tr("رقم الحيوان")}</label>
                               <div className="relative">
                                 <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 text-gray-400 w-3 h-3 pointer-events-none" />
                                 <input
@@ -2836,7 +2876,7 @@ function App() {
                                   placeholder={tr("رقم الحيوان...")}
                                   value={tempSearchNumber}
                                   onChange={(e) => setTempSearchNumber(e.target.value)}
-                                  className="w-full ps-7 pe-2.5 py-1.5 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 rounded-xl text-[10px] font-bold focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all dark:text-white"
+                                  className="w-full ps-7 pe-2.5 py-1.5 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 rounded-xl text-xs font-bold focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all dark:text-white"
                                 />
                               </div>
                             </div>
@@ -2922,12 +2962,12 @@ function App() {
 
                             {/* Search by Gender - Radio Dots */}
                             <div className="col-span-2 sm:col-span-1">
-                              <label className="block text-[8px] font-black text-gray-400 mb-1">{tr("الجنس")}</label>
+                              <label className="block text-[10px] font-black text-gray-400 mb-1">{tr("الجنس")}</label>
                               <div className="flex items-center gap-1 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 p-1 rounded-xl">
                                 <button
                                   type="button"
                                   onClick={() => setTempSearchGender('all')}
-                                  className={`flex-1 py-1 px-1.5 rounded-lg text-[9px] font-bold flex items-center justify-center gap-1 transition-all ${
+                                  className={`flex-1 py-1 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
                                     tempSearchGender === 'all'
                                       ? 'bg-brand-500 text-white shadow-xs dark:bg-orange-600'
                                       : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700/50'
@@ -2939,7 +2979,7 @@ function App() {
                                 <button
                                   type="button"
                                   onClick={() => setTempSearchGender('male')}
-                                  className={`flex-1 py-1 px-1.5 rounded-lg text-[9px] font-bold flex items-center justify-center gap-1 transition-all ${
+                                  className={`flex-1 py-1 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
                                     tempSearchGender === 'male'
                                       ? 'bg-blue-600 text-white shadow-xs'
                                       : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700/50'
@@ -2951,7 +2991,7 @@ function App() {
                                 <button
                                   type="button"
                                   onClick={() => setTempSearchGender('female')}
-                                  className={`flex-1 py-1 px-1.5 rounded-lg text-[9px] font-bold flex items-center justify-center gap-1 transition-all ${
+                                  className={`flex-1 py-1 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
                                     tempSearchGender === 'female'
                                       ? 'bg-pink-600 text-white shadow-xs'
                                       : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700/50'
@@ -2980,7 +3020,7 @@ function App() {
                                 setSheepSearchGender('all');
                                 setIsAnimalFilterOpen(false);
                               }}
-                              className="px-5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-[10px] font-black transition dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-gray-300 cursor-pointer"
+                              className="px-5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-black transition dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-gray-300 cursor-pointer"
                             >
                               {tr("الغاء")}
                             </button>
@@ -2994,7 +3034,7 @@ function App() {
                                 setSheepSearchGender(tempSearchGender);
                                 setIsAnimalFilterOpen(false);
                               }}
-                              className="px-5 py-1.5 bg-brand-500 hover:bg-brand-700 text-white rounded-xl text-[10px] font-black transition dark:bg-orange-600 dark:hover:bg-orange-700 cursor-pointer shadow-sm"
+                              className="px-5 py-1.5 bg-brand-500 hover:bg-brand-700 text-white rounded-xl text-xs font-black transition dark:bg-orange-600 dark:hover:bg-orange-700 cursor-pointer shadow-sm"
                             >
                               {tr("بحث")}
                             </button>
@@ -3004,13 +3044,17 @@ function App() {
 
                       {/* Display Section Cards if NO section selected AND animal search is NOT active */}
                       {!selectedPenId && !isAnimalSearchActive && (
-                        <div className="stagger flex overflow-x-auto snap-x gap-4 no-scrollbar pb-6 px-4 md:px-8">
+                        <div className="stagger grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 pb-6 px-4 md:px-8">
                           {displayedPens
                             .filter(pen => pen.name.includes(sectionSearchQuery))
                             .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-                            .map(pen => (
-                            <div 
-                              key={pen.id} 
+                            .map(pen => {
+                            const count = allSheep.filter(s => s.penId === pen.id).length;
+                            const isActive = selectedPenId === pen.id;
+                            return (
+                            <button
+                              type="button"
+                              key={pen.id}
                               onClick={() => {
                                 if (selectedPenId === pen.id) {
                                   setSelectedPenId(null);
@@ -3019,41 +3063,30 @@ function App() {
                                   setSelectedPenId(pen.id);
                                   setSectionSearchQuery(pen.name);
                                 }
-                              }} 
-                              className={`flex-none w-32 h-40 snap-center bg-white/95 backdrop-blur-sm rounded-[2rem] p-3 shadow-lg border cursor-pointer dark:bg-slate-900 flex flex-col items-center justify-between hover:scale-[1.03] transition-all group relative overflow-hidden ${
-                                selectedPenId === pen.id 
-                                  ? 'border-brand-500 ring-2 ring-brand-500/20 dark:border-orange-500 dark:ring-orange-500/20 bg-brand-500/5 dark:bg-brand-500/10' 
-                                  : 'border-gray-100 dark:border-slate-800'
-                               }`}
+                              }}
+                              className={`group text-start rounded-card p-3.5 border transition-all duration-300 hover:shadow-md ${
+                                isActive
+                                  ? 'bg-brand-600 border-brand-600 text-white shadow-brand dark:bg-orange-500 dark:border-orange-500 dark:text-slate-950'
+                                  : count > 0
+                                    ? 'bg-white border-gray-100 shadow-sm hover:border-brand-200 dark:bg-slate-900 dark:border-slate-800'
+                                    : 'bg-white/60 border-dashed border-gray-200 dark:bg-slate-900/50 dark:border-slate-800'
+                              }`}
                             >
-                              <div className="absolute top-0 start-0 w-8 h-8 bg-orange-500/5 rounded-ee-3xl" />
-                              <div className="w-10 h-10 rounded-2xl bg-brand-500/5 flex items-center justify-center text-brand-500 mb-1 group-hover:bg-brand-500 group-hover:text-white transition-colors dark:bg-orange-500/10 dark:text-orange-500">
-                                 <Warehouse size={20} />
+                              <div className="flex items-center justify-between gap-2">
+                                <span className={`w-9 h-9 rounded-xl flex items-center justify-center transition-colors ${
+                                  isActive ? 'bg-white/20 text-white dark:bg-slate-950/15 dark:text-slate-950' : 'bg-brand-50 text-brand-600 dark:bg-orange-400/10 dark:text-orange-400'
+                                }`}>
+                                  <Warehouse size={18} />
+                                </span>
+                                <span className={`text-2xl font-bold tabular-nums leading-none ${
+                                  isActive ? '' : count > 0 ? 'text-gray-900 dark:text-gray-100' : 'text-gray-300 dark:text-slate-600'
+                                }`}>{count}</span>
                               </div>
-                              <h3 className="font-black text-[11px] text-brand-900 dark:text-gray-100 text-center truncate w-full px-1 mb-1">{pen.name}</h3>
-                              <div className="flex items-center gap-1 mb-2">
-                                 <span className="text-xl font-black text-brand-500 dark:text-orange-500">{allSheep.filter(s => s.penId === pen.id).length}</span>
-                                 <span className="text-[7px] text-gray-400 font-bold uppercase tracking-tighter">{t.head}</span>
-                              </div>
-                              <div className="flex gap-1 w-full flex-1 items-end">
-                                 <button 
-                                   onClick={(e) => { 
-                                     e.stopPropagation(); 
-                                     if (selectedPenId === pen.id) {
-                                       setSelectedPenId(null);
-                                       setSectionSearchQuery('');
-                                     } else {
-                                       setSelectedPenId(pen.id);
-                                       setSectionSearchQuery(pen.name);
-                                     }
-                                   }} 
-                                   className="flex-1 bg-gray-50 text-gray-500 py-1.5 rounded-xl text-[9px] font-black dark:bg-slate-800 hover:bg-brand-500 hover:text-white transition-all border border-gray-100 dark:border-slate-700"
-                                 >
-                                   {tr("التفاصيل")}
-                                 </button>
-                              </div>
-                            </div>
-                          ))}
+                              <h3 className={`mt-3 font-semibold text-sm truncate ${isActive ? '' : 'text-gray-800 dark:text-gray-200'}`}>{pen.name}</h3>
+                              <p className={`text-xs ${isActive ? 'opacity-80' : 'text-gray-400 dark:text-slate-500'}`}>{count > 0 ? t.head : tr("فارغ")}</p>
+                            </button>
+                            );
+                          })}
                         </div>
                       )}
 
@@ -3158,8 +3191,8 @@ function App() {
                                            <span className="text-xs font-black bg-brand-500 text-white px-2 py-1 rounded-lg">{group.male + group.female} {tr(currentMetadata.headLabel)}</span>
                                          </div>
                                          <div className="grid grid-cols-2 gap-2 text-center">
-                                           <div className="bg-blue-50/50 p-2 rounded-xl"><span className="text-[10px] block">{tr("ذكور")}</span><span className="font-black text-blue-700">{group.male}</span></div>
-                                           <div className="bg-pink-50/50 p-2 rounded-xl"><span className="text-[10px] block">{tr("إناث")}</span><span className="font-black text-pink-700">{group.female}</span></div>
+                                           <div className="bg-blue-50/50 p-2 rounded-xl"><span className="text-xs block">{tr("ذكور")}</span><span className="font-black text-blue-700">{group.male}</span></div>
+                                           <div className="bg-pink-50/50 p-2 rounded-xl"><span className="text-xs block">{tr("إناث")}</span><span className="font-black text-pink-700">{group.female}</span></div>
                                          </div>
                                       </div>
                                     )))
@@ -3168,7 +3201,7 @@ function App() {
                                  )}
                               </div>
                             ) : (
-                              <div className="text-center py-12 text-gray-400 dark:text-slate-700 font-bold text-[11px]">
+                              <div className="text-center py-12 text-gray-400 dark:text-slate-700 font-bold text-[12.5px]">
                                 {tr("لا توجد نتائج مطابقة لبحثك في هذه الحظيرة")}
                               </div>
                             )}
@@ -3198,8 +3231,8 @@ function App() {
                                            <span className="text-xs font-black bg-brand-500 text-white px-2 py-1 rounded-lg">{group.male + group.female} {tr(currentMetadata.headLabel)}</span>
                                          </div>
                                          <div className="grid grid-cols-2 gap-2 text-center">
-                                           <div className="bg-blue-50/50 p-2 rounded-xl"><span className="text-[10px] block">{tr("ذكور")}</span><span className="font-black text-blue-700">{group.male}</span></div>
-                                           <div className="bg-pink-50/50 p-2 rounded-xl"><span className="text-[10px] block">{tr("إناث")}</span><span className="font-black text-pink-700">{group.female}</span></div>
+                                           <div className="bg-blue-50/50 p-2 rounded-xl"><span className="text-xs block">{tr("ذكور")}</span><span className="font-black text-blue-700">{group.male}</span></div>
+                                           <div className="bg-pink-50/50 p-2 rounded-xl"><span className="text-xs block">{tr("إناث")}</span><span className="font-black text-pink-700">{group.female}</span></div>
                                          </div>
                                       </div>
                                     )))
@@ -3244,10 +3277,10 @@ function App() {
                              {can('canViewProduction') && (
                               <div className="mt-8 space-y-3 px-4 md:px-8">
                                 <div className="flex justify-between items-center mb-1">
-                                  <h3 className="text-[10px] font-black text-brand-900 dark:text-gray-100 text-start uppercase tracking-[0.2em]">{t.typeStats}</h3>
+                                  <h3 className="text-xs font-black text-brand-900 dark:text-gray-100 text-start uppercase tracking-[0.2em]">{t.typeStats}</h3>
                                   <button 
                                     onClick={() => setIsTypeAgeStatsOpen(true)}
-                                    className="text-[9px] font-black text-brand-700 dark:text-orange-300 hover:text-orange-800 select-none bg-orange-50 dark:bg-orange-950/20 px-2.5 py-1 rounded-xl border border-orange-100/50 dark:border-orange-900/20 cursor-pointer transition-colors active:scale-95"
+                                    className="text-[11px] font-black text-brand-700 dark:text-orange-300 hover:text-orange-800 select-none bg-orange-50 dark:bg-orange-950/20 px-2.5 py-1 rounded-xl border border-orange-100/50 dark:border-orange-900/20 cursor-pointer transition-colors active:scale-95"
                                   >
                                     {tr("عرض تفاصيل الأعمار")}
                                   </button>
@@ -3262,7 +3295,7 @@ function App() {
                                       <div key={i} className="flex items-center gap-3 p-2 rounded-xl bg-gray-50/50 dark:bg-slate-800 justify-start transition-all hover:bg-gray-100/50">
                                         <div className="flex items-center gap-2 min-w-0">
                                           <div className="w-2 h-2 rounded-full shrink-0 shadow-sm" style={{ backgroundColor: d.color && d.color.startsWith('#') ? d.color : (d.color === 'yellow' ? '#FDD835' : (d.color === 'red' ? '#E53935' : '#D7CCC8')) }} />
-                                          <span className="text-[10px] font-bold text-gray-700 dark:text-gray-300 truncate">{d.name}</span>
+                                          <span className="text-xs font-bold text-gray-700 dark:text-gray-300 truncate">{d.name}</span>
                                         </div>
                                         <span className="text-xs font-black text-brand-900 dark:text-gray-100 shrink-0 me-auto">{d.value}</span>
                                       </div>
@@ -3281,7 +3314,7 @@ function App() {
                                     </svg>
                                     <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
                                       <span className="text-xl font-black text-brand-900 dark:text-gray-100">{total}</span>
-                                      <span className="text-[7px] text-gray-400 font-bold uppercase mt-1 tracking-tighter">{t.head}</span>
+                                      <span className="text-[10px] text-gray-400 font-bold uppercase mt-1">{t.head}</span>
                                     </div>
                                   </div>
                                 </div>
@@ -3293,7 +3326,7 @@ function App() {
                                 <div className="mt-8 px-4 md:px-8 animate-fade-in">
                                   <div className="bg-white/95 rounded-[2rem] p-5 shadow-sm border border-gray-100 dark:bg-slate-900 dark:border-slate-800 backdrop-blur-md">
                                     <div className="flex justify-between items-center mb-6">
-                                      <button onClick={() => setIsRecentsOpen(true)} className="text-[10px] font-bold text-gray-400 hover:text-brand-500 flex items-center gap-1 bg-gray-50 px-2 py-1.5 rounded-lg transition dark:bg-slate-800">
+                                      <button onClick={() => setIsRecentsOpen(true)} className="text-xs font-bold text-gray-400 hover:text-brand-500 flex items-center gap-1 bg-gray-50 px-2 py-1.5 rounded-lg transition dark:bg-slate-800">
                                         {tr("سجل كامل")} <ChevronLeft size={10} className="rotate-180" />
                                       </button>
                                       
@@ -3333,10 +3366,10 @@ function App() {
                                                  
                                                  {/* Right content: Action details */}
                                                  <div className="flex-1 text-start min-w-0 ps-1">
-                                                   <h4 className="font-extrabold text-[12px] text-gray-800 dark:text-gray-100 leading-snug">
+                                                   <h4 className="font-extrabold text-xs text-gray-800 dark:text-gray-100 leading-snug">
                                                      {tr(log.action)}
                                                    </h4>
-                                                   <p className="text-[10px] text-gray-400 font-bold mt-0.5 flex items-center justify-start gap-1 leading-relaxed">
+                                                   <p className="text-xs text-gray-400 font-bold mt-0.5 flex items-center justify-start gap-1 leading-relaxed">
                                                      {(() => {
                                                        const s_item = log.serialNumber ? (allSheep.find(s => s.serialNumber === log.serialNumber && s.tagColor === (log.tagColor || undefined)) || allSheep.find(s => s.serialNumber === log.serialNumber)) : null;
                                                         const tagCol = log.tagColor || s_item?.tagColor;
@@ -3347,7 +3380,7 @@ function App() {
                                                              className="w-2.5 h-2.5 rounded-full inline-block border border-white dark:border-slate-900 shadow-sm shrink-0" 
                                                              style={{ backgroundColor: tagCol }}
                                                            />
-                                                           <span className="text-[6px] text-gray-400 font-black mt-0.5 leading-none">
+                                                           <span className="text-[10px] text-gray-400 font-black mt-0.5 leading-none">
                                                              {colorNames[tagCol] || ''}
                                                            </span>
                                                          </span>
@@ -3359,12 +3392,12 @@ function App() {
 
                                                  {/* Left content: Date & Show details button */}
                                                  <div className="text-end flex flex-col items-start shrink-0">
-                                                   <span className="text-[9px] font-extrabold text-gray-400 leading-none">
+                                                   <span className="text-[11px] font-extrabold text-gray-400 leading-none">
                                                      {new Date(log.timestamp).toLocaleDateString(appLocale, { numberingSystem: 'latn' })}
                                                    </span>
                                                    <button
                                                      onClick={() => setExpandedActivityId(isExpanded ? null : log.id)}
-                                                     className="text-[9px] font-black text-orange-600 hover:text-orange-800 transition-colors mt-1 cursor-pointer hover:underline bg-transparent border-0 p-0"
+                                                     className="text-[11px] font-black text-orange-600 hover:text-orange-800 transition-colors mt-1 cursor-pointer hover:underline bg-transparent border-0 p-0"
                                                    >
                                                      {isExpanded ? tr("إخفاء التفاصيل") : tr("عرض التفاصيل")}
                                                    </button>
@@ -3373,7 +3406,7 @@ function App() {
 
                                                {/* Accordion dropdown content */}
                                                {isExpanded && (
-                                                 <div className="ms-6 me-2 mt-2 p-3 bg-orange-50/50 dark:bg-slate-800/50 rounded-2xl border border-orange-100/30 dark:border-slate-800 text-[10px] font-bold text-gray-600 dark:text-gray-300 space-y-1.5 animate-slide-up text-start">
+                                                 <div className="ms-6 me-2 mt-2 p-3 bg-orange-50/50 dark:bg-slate-800/50 rounded-2xl border border-orange-100/30 dark:border-slate-800 text-xs font-bold text-gray-600 dark:text-gray-300 space-y-1.5 animate-slide-up text-start">
                                                    {can('canViewActivity') && <div><span className="text-gray-400">{tr("القائم بالعمل:")} </span>{log.userName}</div>}
                                                    <div><span className="text-gray-400">{tr("الإجراء:")} </span>{tr(log.action)}</div>
                                                    <div><span className="text-gray-400">{tr("التفاصيل:")} </span>{log.detail || tr("تحديث بيانات")}</div>
@@ -3421,8 +3454,8 @@ function App() {
                 {/* Barn Secondary Navigation */}
                 <div className="fixed bottom-6 end-0 start-0 z-50 flex justify-center pointer-events-none">
                    <div className="bg-white/85 backdrop-blur-xl border border-white/60 rounded-3xl shadow-2xl w-[90%] max-w-lg pointer-events-auto flex items-center justify-between px-2 py-2 animate-slide-up dark:bg-slate-900/85 dark:border-slate-800">
-                     {can('canViewFinance') && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Wallet size={24} /><span className="text-[10px] font-bold">{t.financials}</span></button>}
-                     <button onClick={() => setBarnTab('vaccines')} className={`nav-tab ${barnTab === 'vaccines' ? 'is-active' : ''}`}><ShieldCheck size={24} /><span className="text-[10px] font-bold">{t.vaccination}</span></button>
+                     {can('canViewFinance') && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Wallet size={24} /><span className="text-xs font-bold">{t.financials}</span></button>}
+                     <button onClick={() => setBarnTab('vaccines')} className={`nav-tab ${barnTab === 'vaccines' ? 'is-active' : ''}`}><ShieldCheck size={24} /><span className="text-xs font-bold">{t.vaccination}</span></button>
                       <div className="relative -top-6"><button onClick={() => setIsDashboardOpen(true)} className="w-14 h-14 bg-brand-500 rounded-full shadow-brand flex items-center justify-center text-white border-4 border-paper transition-transform duration-300 ease-spring hover:scale-110 hover:rotate-90 dark:bg-orange-600 dark:border-slate-950"><Plus size={28} strokeWidth={3} /></button></div>
                      {can('canViewFeed') && <button onClick={() => setBarnTab('feed')} className={`nav-tab relative ${barnTab === 'feed' ? 'is-active' : ''}`}>
                         <div className="relative">
@@ -3434,9 +3467,9 @@ function App() {
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] font-bold">{t.stock}</span>
+                        <span className="text-xs font-bold">{t.stock}</span>
                       </button>}
-                     <button onClick={() => setBarnTab('pens')} className={`nav-tab ${barnTab === 'pens' ? 'is-active' : ''}`}><Warehouse size={24} /><span className="text-[10px] font-bold">{t.sections}</span></button>
+                     <button onClick={() => setBarnTab('pens')} className={`nav-tab ${barnTab === 'pens' ? 'is-active' : ''}`}><Warehouse size={24} /><span className="text-xs font-bold">{t.sections}</span></button>
                    </div>
                 </div>
               </div>
@@ -3458,7 +3491,7 @@ function App() {
                      placeholder={tr("رقم الحيوان...")}
                      value={sheepSearchNumber}
                      onChange={(e) => setSheepSearchNumber(e.target.value)}
-                     className="w-full ps-8 pe-3 py-2 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 rounded-2xl text-[11px] font-bold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all dark:text-white"
+                     className="w-full ps-8 pe-3 py-2 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 rounded-2xl text-[12.5px] font-bold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all dark:text-white"
                    />
                  </div>
 
@@ -3467,7 +3500,7 @@ function App() {
                    <select
                      value={sheepSearchType}
                      onChange={(e) => setSheepSearchType(e.target.value)}
-                     className="w-full px-3 py-2 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 rounded-2xl text-[11px] font-bold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all dark:text-white cursor-pointer"
+                     className="w-full px-3 py-2 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 rounded-2xl text-[12.5px] font-bold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all dark:text-white cursor-pointer"
                    >
                      <option value="all">{tr("كل الأنواع")}</option>
                      {Array.from(new Set(displayedSheep.map(s => s.type)))
@@ -3483,7 +3516,7 @@ function App() {
                    <select
                      value={sheepSearchColor}
                      onChange={(e) => setSheepSearchColor(e.target.value)}
-                     className="w-full px-3 py-2 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 rounded-2xl text-[11px] font-bold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all dark:text-white cursor-pointer"
+                     className="w-full px-3 py-2 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 rounded-2xl text-[12.5px] font-bold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all dark:text-white cursor-pointer"
                    >
                      <option value="all">{tr("كل الألوان")}</option>
                      {Array.from(new Set(displayedSheep.map(s => s.tagColor || 'none')))
@@ -3500,7 +3533,7 @@ function App() {
                    <select
                      value={sheepSearchAge}
                      onChange={(e) => setSheepSearchAge(e.target.value)}
-                     className="w-full px-3 py-2 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 rounded-2xl text-[11px] font-bold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all dark:text-white cursor-pointer"
+                     className="w-full px-3 py-2 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 rounded-2xl text-[12.5px] font-bold focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all dark:text-white cursor-pointer"
                    >
                      <option value="all">{tr("كل الأعمار")}</option>
                      {Array.from(new Set(displayedSheep.map(s => getAnimalAgeLabel(s.birthDate, s.type, s.gender))))
@@ -3532,8 +3565,8 @@ function App() {
                                <span className="text-xs font-black bg-brand-500 text-white px-2 py-1 rounded-lg">{group.male + group.female} {tr(currentMetadata.headLabel)}</span>
                              </div>
                              <div className="grid grid-cols-2 gap-2 text-center">
-                               <div className="bg-blue-50/50 p-2 rounded-xl"><span className="text-[10px] block">{tr("ذكور")}</span><span className="font-black text-blue-700">{group.male}</span></div>
-                               <div className="bg-pink-50/50 p-2 rounded-xl"><span className="text-[10px] block">{tr("إناث")}</span><span className="font-black text-pink-700">{group.female}</span></div>
+                               <div className="bg-blue-50/50 p-2 rounded-xl"><span className="text-xs block">{tr("ذكور")}</span><span className="font-black text-blue-700">{group.male}</span></div>
+                               <div className="bg-pink-50/50 p-2 rounded-xl"><span className="text-xs block">{tr("إناث")}</span><span className="font-black text-pink-700">{group.female}</span></div>
                              </div>
                           </div>
                        ))
@@ -3590,7 +3623,7 @@ function App() {
                     <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${item.color} dark:bg-white/5`}>
                       <item.icon size={18} />
                     </div>
-                    <span className="font-bold text-[10.5px] text-gray-700 dark:text-gray-200">{item.label}</span>
+                    <span className="font-bold text-xs text-gray-700 dark:text-gray-200">{item.label}</span>
                   </button>
                 ))}
               </div>
@@ -3609,7 +3642,7 @@ function App() {
                       }
                       setIsWorkerActivityOpen(true); 
                     }}
-                    className="px-3 py-1.5 bg-paper-tint hover:bg-paper-edge dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-orange-300 text-brand-500 font-bold text-[10px] rounded-full transition-colors flex items-center gap-1"
+                    className="px-3 py-1.5 bg-paper-tint hover:bg-paper-edge dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-orange-300 text-brand-500 font-bold text-xs rounded-full transition-colors flex items-center gap-1"
                   >
                     {tr("عرض الكل &lt;")}
                   </button>
@@ -3658,10 +3691,10 @@ function App() {
                             
                             {/* Right content: Action details */}
                             <div className="flex-1 text-start min-w-0 ps-1">
-                              <h4 className="font-extrabold text-[12px] text-gray-800 dark:text-gray-100 leading-snug">
+                              <h4 className="font-extrabold text-xs text-gray-800 dark:text-gray-100 leading-snug">
                                 {log.userName}: {tr(log.action)}
                               </h4>
-                              <p className="text-[10px] text-gray-400 font-bold mt-0.5 flex items-center justify-start gap-1 leading-relaxed">
+                              <p className="text-xs text-gray-400 font-bold mt-0.5 flex items-center justify-start gap-1 leading-relaxed">
                                 {(() => {
                                   const s_item = log.serialNumber ? (allSheep.find(s => s.serialNumber === log.serialNumber && s.tagColor === (log.tagColor || undefined)) || allSheep.find(s => s.serialNumber === log.serialNumber)) : null;
                                                         const tagCol = log.tagColor || s_item?.tagColor;
@@ -3672,7 +3705,7 @@ function App() {
                                         className="w-2.5 h-2.5 rounded-full inline-block border border-white dark:border-slate-900 shadow-sm shrink-0" 
                                         style={{ backgroundColor: tagCol }}
                                       />
-                                      <span className="text-[6px] text-gray-400 font-black mt-0.5 leading-none">
+                                      <span className="text-[10px] text-gray-400 font-black mt-0.5 leading-none">
                                         {colorNames[tagCol] || ''}
                                       </span>
                                     </span>
@@ -3684,12 +3717,12 @@ function App() {
 
                             {/* Left content: Date & Show details button */}
                             <div className="text-end flex flex-col items-start shrink-0">
-                              <span className="text-[9px] font-extrabold text-gray-400 leading-none">
+                              <span className="text-[11px] font-extrabold text-gray-400 leading-none">
                                 {new Date(log.timestamp).toLocaleDateString('en-GB')}
                               </span>
                               <button
                                 onClick={() => setExpandedActivityId(isExpanded ? null : log.id)}
-                                className="text-[9px] font-black text-orange-600 hover:text-orange-800 transition-colors mt-1 cursor-pointer hover:underline bg-transparent border-0 p-0"
+                                className="text-[11px] font-black text-orange-600 hover:text-orange-800 transition-colors mt-1 cursor-pointer hover:underline bg-transparent border-0 p-0"
                               >
                                 {isExpanded ? tr("إخفاء التفاصيل") : tr("عرض التفاصيل")}
                               </button>
@@ -3698,7 +3731,7 @@ function App() {
 
                           {/* Accordion dropdown content */}
                           {isExpanded && (
-                            <div className="ms-6 me-2 mt-2 p-3 bg-orange-50/50 dark:bg-slate-800/50 rounded-2xl border border-orange-100/30 dark:border-slate-800 text-[10px] font-bold text-gray-600 dark:text-gray-300 space-y-1.5 animate-slide-up text-start">
+                            <div className="ms-6 me-2 mt-2 p-3 bg-orange-50/50 dark:bg-slate-800/50 rounded-2xl border border-orange-100/30 dark:border-slate-800 text-xs font-bold text-gray-600 dark:text-gray-300 space-y-1.5 animate-slide-up text-start">
                               <div><span className="text-gray-400">{tr("العامل:")} </span>{log.userName}</div>
                               <div><span className="text-gray-400">{tr("الإجراء:")} </span>{tr(log.action)}</div>
                               <div><span className="text-gray-400">{tr("التفاصيل:")} </span>{log.detail || tr("تحديث بيانات")}</div>
@@ -3746,21 +3779,21 @@ function App() {
                 {/* Custom Date Range Filter */}
                 <div className="flex items-center gap-1 mb-1 bg-gray-50 p-1 rounded-lg border border-gray-100" dir={isEnglish ? 'ltr' : 'rtl'}>
                   <div className="flex items-center gap-1 flex-1">
-                    <span className="text-[8px] font-black text-gray-400 shrink-0">{t.dateFrom}</span>
+                    <span className="text-[10px] font-black text-gray-400 shrink-0">{t.dateFrom}</span>
                     <input
                       type="date"
                       value={customDateRange.start}
                       onChange={(e) => setCustomDateRange(prev => ({ ...prev, start: e.target.value }))}
-                      className="w-full bg-white border border-gray-200 rounded-md px-1 py-0.5 text-[9px] outline-none focus:border-brand-500 font-bold"
+                      className="w-full bg-white border border-gray-200 rounded-md px-1 py-0.5 text-[11px] outline-none focus:border-brand-500 font-bold"
                     />
                   </div>
                   <div className="flex items-center gap-1 flex-1">
-                    <span className="text-[8px] font-black text-gray-400 shrink-0">{t.dateTo}</span>
+                    <span className="text-[10px] font-black text-gray-400 shrink-0">{t.dateTo}</span>
                     <input
                       type="date"
                       value={customDateRange.end}
                       onChange={(e) => setCustomDateRange(prev => ({ ...prev, end: e.target.value }))}
-                      className="w-full bg-white border border-gray-200 rounded-md px-1 py-0.5 text-[9px] outline-none focus:border-brand-500 font-bold"
+                      className="w-full bg-white border border-gray-200 rounded-md px-1 py-0.5 text-[11px] outline-none focus:border-brand-500 font-bold"
                     />
                   </div>
                   {(customDateRange.start || customDateRange.end) && (
@@ -3786,7 +3819,7 @@ function App() {
                     <button
                       key={f.id}
                       onClick={() => setRecentsDateFilter(f.id as any)}
-                      className={`px-2 py-0.5 rounded-md text-[9px] font-black whitespace-nowrap transition ${recentsDateFilter === f.id ? 'bg-brand-500 text-white shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
+                      className={`px-2 py-0.5 rounded-md text-[11px] font-black whitespace-nowrap transition ${recentsDateFilter === f.id ? 'bg-brand-500 text-white shadow-sm' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'}`}
                     >
                       {f.label}
                     </button>
@@ -3809,7 +3842,7 @@ function App() {
                     <button
                       key={f.id}
                       onClick={() => setRecentsTypeFilter(f.id as any)}
-                      className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[9px] font-black whitespace-nowrap transition border ${recentsTypeFilter === f.id ? 'bg-brand-500/10 text-brand-500 border-brand-500/30' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'}`}
+                      className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded-md text-[11px] font-black whitespace-nowrap transition border ${recentsTypeFilter === f.id ? 'bg-brand-500/10 text-brand-500 border-brand-500/30' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300'}`}
                     >
                       {f.icon && <f.icon size={9} />}
                       {f.label}
@@ -3914,7 +3947,7 @@ function App() {
                     subtitle: (
                       <span className="flex items-center gap-1.5 flex-wrap mt-1">
                         {log.serialNumber ? (
-                          <span className="bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-gray-300 px-1.5 py-0.5 rounded-md text-[10px] font-black border border-gray-200 dark:border-slate-700 shadow-sm shrink-0">
+                          <span className="bg-gray-100 text-gray-700 dark:bg-slate-800 dark:text-gray-300 px-1.5 py-0.5 rounded-md text-xs font-black border border-gray-200 dark:border-slate-700 shadow-sm shrink-0">
                             #{log.serialNumber}
                           </span>
                         ) : null}
@@ -3924,23 +3957,23 @@ function App() {
                               className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-800 shadow-sm" 
                               style={{ backgroundColor: logTagColor }}
                             />
-                            <span className="text-[6px] text-gray-400 font-black leading-none">{colorNames[logTagColor] || tr("ملون")}</span>
+                            <span className="text-[10px] text-gray-400 font-black leading-none">{colorNames[logTagColor] || tr("ملون")}</span>
                           </span>
                         )}
                         {sheepType && (
-                          <span className="bg-orange-50 text-orange-700 dark:bg-orange-950/20 dark:text-orange-400 px-1.5 py-0.5 rounded-md text-[9px] font-black border border-orange-100/50 dark:border-orange-900/30 shrink-0">
+                          <span className="bg-orange-50 text-orange-700 dark:bg-orange-950/20 dark:text-orange-400 px-1.5 py-0.5 rounded-md text-[11px] font-black border border-orange-100/50 dark:border-orange-900/30 shrink-0">
                             {sheepType}
                           </span>
                         )}
                         {can('canViewActivity') && (
-                          <span className="text-[9px] text-gray-400">{tr("بواسطة:")} <span className="font-extrabold text-gray-600 dark:text-gray-300">{log.userName}</span></span>
+                          <span className="text-[11px] text-gray-400">{tr("بواسطة:")} <span className="font-extrabold text-gray-600 dark:text-gray-300">{log.userName}</span></span>
                         )}
                       </span>
                     ),
                     icon,
                     color,
                     details: (
-                      <div className="space-y-1.5 text-[11px] font-bold text-gray-500 dark:text-gray-400 text-start">
+                      <div className="space-y-1.5 text-[12.5px] font-bold text-gray-500 dark:text-gray-400 text-start">
                         {can('canViewActivity') && <div><span className="text-gray-400">{tr("القائم بالعمل:")} </span>{log.userName}</div>}
                         <div><span className="text-gray-400">{tr("الإجراء:")} </span>{tr(log.action)}</div>
                         <div><span className="text-gray-400">{tr("التفاصيل:")} </span>{log.detail}</div>
@@ -3992,8 +4025,8 @@ function App() {
                        
                        {/* Date Pill */}
                        <div className="bg-gray-50 px-2 py-1.5 rounded-xl flex flex-col items-center shrink-0">
-                         <span className="text-[9px] font-bold text-gray-400" dir="ltr">{new Date(event.date).toLocaleDateString('en-GB')}</span>
-                         <span className="text-[7px] font-medium text-gray-400 mt-0.5">{new Date(event.date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</span>
+                         <span className="text-[11px] font-bold text-gray-400" dir="ltr">{new Date(event.date).toLocaleDateString('en-GB')}</span>
+                         <span className="text-[10px] font-medium text-gray-400 mt-0.5">{new Date(event.date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })}</span>
                        </div>
                     </div>
 
@@ -4008,7 +4041,7 @@ function App() {
                     {event.details && (
                       <button 
                         onClick={() => setExpandedEventId(expandedEventId === event.id ? null : event.id)}
-                        className="mt-3 self-start text-[10px] font-bold text-orange-500 hover:text-orange-600 transition"
+                        className="mt-3 self-start text-xs font-bold text-orange-500 hover:text-orange-600 transition"
                       >
                          {expandedEventId === event.id ? tr("إخفاء التفاصيل") : tr("عرض التفاصيل")}
                       </button>
@@ -4452,7 +4485,7 @@ function App() {
                 <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" dir={isEnglish ? 'ltr' : 'rtl'}>
                   <button
                     onClick={() => setWorkerFilter('all')}
-                    className={`px-4 py-1.5 rounded-full text-[10px] font-black transition whitespace-nowrap border ${workerFilter === 'all' ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-gray-400 border-gray-100 dark:bg-slate-800 dark:border-slate-700'}`}
+                    className={`px-4 py-1.5 rounded-full text-xs font-black transition whitespace-nowrap border ${workerFilter === 'all' ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-gray-400 border-gray-100 dark:bg-slate-800 dark:border-slate-700'}`}
                   >
                     {tr("جميع العمال")}
                   </button>
@@ -4460,7 +4493,7 @@ function App() {
                     <button
                       key={w.id}
                       onClick={() => setWorkerFilter(w.id)}
-                      className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[10px] font-black transition whitespace-nowrap border ${workerFilter === w.id ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-gray-400 border-gray-100 dark:bg-slate-800 dark:border-slate-700'}`}
+                      className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black transition whitespace-nowrap border ${workerFilter === w.id ? 'bg-brand-500 text-white border-brand-500' : 'bg-white text-gray-400 border-gray-100 dark:bg-slate-800 dark:border-slate-700'}`}
                     >
                       <Users size={10} />
                       {w.name}
@@ -4479,7 +4512,7 @@ function App() {
                      <button
                        key={f.id}
                        onClick={() => setWorkerDateFilter(f.id as any)}
-                       className={`px-4 py-1.5 rounded-full text-[10px] font-black transition whitespace-nowrap border ${workerDateFilter === f.id ? 'bg-gray-800 text-white border-gray-800 dark:bg-gray-100 dark:text-gray-900' : 'bg-white text-gray-400 border-gray-100 dark:bg-slate-800 dark:border-slate-700'}`}
+                       className={`px-4 py-1.5 rounded-full text-xs font-black transition whitespace-nowrap border ${workerDateFilter === f.id ? 'bg-gray-800 text-white border-gray-800 dark:bg-gray-100 dark:text-gray-900' : 'bg-white text-gray-400 border-gray-100 dark:bg-slate-800 dark:border-slate-700'}`}
                      >
                        {f.label}
                      </button>
@@ -4502,7 +4535,7 @@ function App() {
                     <button
                       key={f.id}
                       onClick={() => setWorkerActivityFilter(f.id as any)}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-[10px] font-black whitespace-nowrap transition border ${workerActivityFilter === f.id ? 'bg-brand-500/10 text-brand-500 border-brand-500/30 shadow-sm' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300 dark:bg-slate-800 dark:border-slate-700'}`}
+                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition border ${workerActivityFilter === f.id ? 'bg-brand-500/10 text-brand-500 border-brand-500/30 shadow-sm' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300 dark:bg-slate-800 dark:border-slate-700'}`}
                     >
                       {f.icon && <f.icon size={12} className={(f as any).color || ''} />}
                       {f.label}
@@ -4596,8 +4629,8 @@ function App() {
                         <div key={log.id} className="relative flex items-start w-full">
                           {/* Date and Time Column (Absolute on the right) */}
                           <div className="absolute -start-14 top-2 flex flex-col items-center w-12 shrink-0">
-                            <span className="text-[9px] font-bold text-gray-500 leading-tight">{dateStr}</span>
-                            <span className="text-[8px] text-gray-400 font-medium leading-tight">{timeStr}</span>
+                            <span className="text-[11px] font-bold text-gray-500 leading-tight">{dateStr}</span>
+                            <span className="text-[10px] text-gray-400 font-medium leading-tight">{timeStr}</span>
                           </div>
                           
                           {/* Timeline Dot */}
@@ -4613,12 +4646,12 @@ function App() {
                                     className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-800 shadow-sm" 
                                     style={{ backgroundColor: logTagColor }}
                                   />
-                                  <span className="text-[6px] text-gray-400 font-black leading-none">{colorNames[logTagColor] || tr("ملون")}</span>
+                                  <span className="text-[10px] text-gray-400 font-black leading-none">{colorNames[logTagColor] || tr("ملون")}</span>
                                 </span>
                               )}
                             </div>
-                            <p className="text-[10px] text-gray-500 font-bold mb-3">{tr("العامل:")} {log.userName}</p>
-                            <p className="text-[11px] text-gray-600 dark:text-gray-400 leading-relaxed bg-white dark:bg-slate-900 p-3 rounded-xl border border-gray-100 dark:border-slate-800">
+                            <p className="text-xs text-gray-500 font-bold mb-3">{tr("العامل:")} {log.userName}</p>
+                            <p className="text-[12.5px] text-gray-600 dark:text-gray-400 leading-relaxed bg-white dark:bg-slate-900 p-3 rounded-xl border border-gray-100 dark:border-slate-800">
                               {log.detail}
                             </p>
                           </div>

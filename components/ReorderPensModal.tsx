@@ -78,7 +78,7 @@ export const ReorderPensModal: React.FC<ReorderPensModalProps> = ({
           </button>
         </div>
         
-        <p className="text-[10px] text-gray-500 dark:text-gray-400 mb-6 font-bold leading-relaxed">
+        <p className="text-xs text-gray-500 dark:text-gray-400 mb-6 font-bold leading-relaxed">
           {tr("استخدم الأسهم لتغيير ترتيب ظهور الأقسام في الشاشة الرئيسية، ثم اضغط حفظ لتحديث الترتيب في السحابة.")}
         </p>
 
