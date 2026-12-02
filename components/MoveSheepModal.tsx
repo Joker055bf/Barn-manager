@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, ArrowRightLeft, Skull, FileText } from 'lucide-react';
+import { X, ArrowRightLeft, Skull, FileText, ChevronDown } from 'lucide-react';
 import { Pen } from '../types';
 
 import { tr } from '../constants/i18n';
@@ -215,9 +215,9 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
               <button
                 type="button"
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="w-full px-4 py-3 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-300 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 dark:focus:ring-orange-500 outline-none flex items-center justify-between transition-colors shadow-sm"
+                className={`w-full h-12 px-4 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border rounded-xl outline-none flex items-center justify-between transition-colors shadow-sm ${isDropdownOpen ? 'border-brand-500 ring-2 ring-brand-500/20' : 'border-gray-200 dark:border-slate-700'}`}
               >
-                <span className="font-bold">
+                <span className="font-semibold text-[15px] truncate">
                   {targetPenId
                     ? (() => {
                         const p = validTargets.find(t => t.id === targetPenId);
@@ -225,12 +225,12 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
                       })()
                     : tr("-- اختر القسم --")}
                 </span>
-                <div className="text-gray-400 dark:text-gray-500 text-xs">▼</div>
+                <ChevronDown size={18} className={`shrink-0 text-gray-400 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {isDropdownOpen && (
-                <div className="absolute top-full start-0 end-0 mt-1.5 bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 rounded-2xl shadow-2xl z-50 max-h-48 overflow-y-auto custom-scrollbar animate-scale-in">
-                  <div className="p-2 space-y-1">
+                <div className="mt-2 bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-700 rounded-2xl max-h-64 overflow-y-auto custom-scrollbar animate-fade-in-down">
+                  <div className="p-1.5 space-y-1">
                     {validTargets.map(pen => (
                       <button
                         key={pen.id}
@@ -243,13 +243,18 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
                             setReason('');
                           }
                         }}
-                        className={`w-full text-start px-4 py-2.5 rounded-xl text-xs font-black transition-all ${
+                        className={`w-full flex items-center justify-between gap-2 text-start px-3.5 h-12 rounded-xl text-sm font-semibold transition-all ${
                           targetPenId === pen.id
                             ? 'bg-brand-600 dark:bg-orange-500 text-white dark:text-slate-950 shadow-md'
-                            : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-800'
+                            : 'bg-white text-gray-800 dark:bg-slate-800 dark:text-gray-200 hover:bg-brand-50 dark:hover:bg-slate-700'
                         }`}
                       >
-                        {pen.id.includes('mortality') ? pen.name : tr("{0} (السعة: {1}/{2})", pen.name, pen.currentCount || 0, pen.capacity || 0)}
+                        <span className="truncate">{pen.name}</span>
+                        {!pen.id.includes('mortality') && (
+                          <span className={`shrink-0 text-xs font-medium px-2 py-0.5 rounded-lg ${targetPenId === pen.id ? 'bg-white/20' : 'bg-gray-100 text-gray-500 dark:bg-slate-700 dark:text-gray-400'}`}>
+                            {pen.currentCount || 0}/{pen.capacity || 0}
+                          </span>
+                        )}
                       </button>
                     ))}
                   </div>

@@ -2869,36 +2869,44 @@ function App() {
 
 
                       {!selectedPenId && isAnimalFilterOpen && (
-                        <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm rounded-card p-5 shadow-sm border border-gray-100 dark:border-slate-800 mx-4 md:mx-8 mb-6 mt-2 animate-fade-in-down" dir={isEnglish ? 'ltr' : 'rtl'}>
-                          <h4 className="text-xs font-black text-gray-400 mb-3">{tr("البحث والتصفية في الحظيرة")}</h4>
-                          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-start">
+                        <div className="bg-white dark:bg-slate-900 rounded-sheet shadow-md border border-gray-100 dark:border-slate-800 mx-4 md:mx-8 mb-5 p-4 animate-fade-in-down" dir={isEnglish ? 'ltr' : 'rtl'}>
+                          <div className="flex items-center justify-between mb-3.5">
+                            <h4 className="text-base font-bold text-gray-900 dark:text-gray-100 flex items-center gap-2">
+                              <span className="w-8 h-8 rounded-xl bg-brand-50 text-brand-600 dark:bg-orange-400/10 dark:text-orange-400 flex items-center justify-center"><Filter size={16} /></span>
+                              {tr("البحث والتصفية في الحظيرة")}
+                            </h4>
+                            <button type="button" onClick={() => setIsAnimalFilterOpen(false)} className="w-9 h-9 flex items-center justify-center rounded-xl text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800">
+                              <X size={18} />
+                            </button>
+                          </div>
+                          <div className="grid grid-cols-3 gap-2.5 text-start">
                             {/* Search by Number */}
-                            <div className="relative col-span-2 md:col-span-1">
-                              <label className="block text-[10px] font-black text-gray-400 mb-1">{tr("رقم الحيوان")}</label>
+                            <div className="relative col-span-3">
+                              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5">{tr("رقم الحيوان")}</label>
                               <div className="relative">
-                                <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 text-gray-400 w-3 h-3 pointer-events-none" />
+                                <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
                                 <input
                                   type="text"
                                   placeholder={tr("رقم الحيوان...")}
                                   value={tempSearchNumber}
                                   onChange={(e) => setTempSearchNumber(e.target.value)}
-                                  className="w-full ps-7 pe-2.5 py-1.5 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 rounded-xl text-xs font-bold focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all dark:text-white"
+                                  className="w-full h-11 ps-10 pe-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 outline-none transition-all dark:text-white"
                                 />
                               </div>
                             </div>
 
                             {/* Search by Color */}
-                            <div>
+                            <div className="min-w-0">
                               <CustomSelect
                                 label={tr("اللون")}
                                 modalTitle={tr("كل الألوان")}
                                 value={tempSearchColor}
                                 onChange={(val) => setTempSearchColor(val)}
                                 textSize="text-xs"
-                                placeholder={tr("كل الألوان")}
+                                placeholder={tr("الكل")}
                                 options={(() => {
                                   const baseColors: Option[] = [
-                                    { value: 'all', label: tr("كل الألوان") },
+                                    { value: 'all', label: tr("الكل") },
                                     { value: '#10B981', label: tr("أخضر"), color: '#10B981' },
                                     { value: '#3B82F6', label: tr("أزرق"), color: '#3B82F6' },
                                     { value: '#EC4899', label: tr("وردي"), color: '#EC4899' },
@@ -2925,20 +2933,20 @@ function App() {
                             </div>
 
                             {/* Search by Type */}
-                            <div>
+                            <div className="min-w-0">
                               <CustomSelect
                                 label={tr("النوع")}
                                 modalTitle={tr("كل الأنواع")}
                                 value={tempSearchType}
                                 onChange={(val) => setTempSearchType(val)}
                                 textSize="text-xs"
-                                placeholder={tr("كل الأنواع")}
+                                placeholder={tr("الكل")}
                                 options={(() => {
                                   const defaultTypes = ['حري', 'نعيمي', 'نجدي', 'سواكني', 'ماعز', 'أخرى'];
                                   const presentTypes = displayedSheep.map(s => s.type).filter(Boolean);
                                   const allTypes = Array.from(new Set([...defaultTypes, ...presentTypes]));
                                   return [
-                                    { value: 'all', label: tr("كل الأنواع") },
+                                    { value: 'all', label: tr("الكل") },
                                     ...allTypes.map(t => ({ value: t, label: t }))
                                   ];
                                 })()}
@@ -2946,20 +2954,20 @@ function App() {
                             </div>
 
                             {/* Search by Age */}
-                            <div>
+                            <div className="min-w-0">
                               <CustomSelect
                                 label={tr("العمر")}
                                 modalTitle={tr("كل الأعمار")}
                                 value={tempSearchAge}
                                 onChange={(val) => setTempSearchAge(val)}
                                 textSize="text-xs"
-                                placeholder={tr("كل الأعمار")}
+                                placeholder={tr("الكل")}
                                 options={(() => {
                                   const defaultAges = ['طفل', 'جذع', 'ثني', 'رباع', 'سداس', 'تام'];
                                   const presentAges = displayedSheep.map(s => getAnimalAgeLabel(s.birthDate, s.type, s.gender)).filter(Boolean);
                                   const allAges = Array.from(new Set([...defaultAges, ...presentAges]));
                                   return [
-                                    { value: 'all', label: tr("كل الأعمار") },
+                                    { value: 'all', label: tr("الكل") },
                                     ...allAges.map(a => ({ value: a, label: a }))
                                   ];
                                 })()}
@@ -2967,50 +2975,49 @@ function App() {
                             </div>
 
                             {/* Search by Gender - Radio Dots */}
-                            <div className="col-span-2 sm:col-span-1">
-                              <label className="block text-[10px] font-black text-gray-400 mb-1">{tr("الجنس")}</label>
-                              <div className="flex items-center gap-1 bg-gray-50/50 dark:bg-slate-800 border border-gray-200/50 dark:border-slate-700/60 p-1 rounded-xl">
+                            <div className="col-span-3">
+                              <label className="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1.5">{tr("الجنس")}</label>
+                              <div className="flex items-center gap-1 bg-gray-100 dark:bg-slate-800 p-1 rounded-xl">
                                 <button
                                   type="button"
                                   onClick={() => setTempSearchGender('all')}
-                                  className={`flex-1 py-1 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
+                                  className={`flex-1 h-9 px-1.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${
                                     tempSearchGender === 'all'
-                                      ? 'bg-brand-500 text-white shadow-xs dark:bg-orange-600'
-                                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700/50'
+                                      ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-orange-300'
+                                      : 'text-gray-500 dark:text-gray-400'
                                   }`}
                                 >
-                                  <span className={`w-2 h-2 rounded-full border ${tempSearchGender === 'all' ? 'bg-white border-white ring-1 ring-white/50' : 'border-gray-400'}`} />
-                                  <span>{tr("الكل")}</span>
+                                                                    <span>{tr("الكل")}</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setTempSearchGender('male')}
-                                  className={`flex-1 py-1 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
+                                  className={`flex-1 h-9 px-1.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${
                                     tempSearchGender === 'male'
-                                      ? 'bg-blue-600 text-white shadow-xs'
-                                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700/50'
+                                      ? 'bg-white text-sky-700 shadow-sm dark:bg-slate-700 dark:text-sky-300'
+                                      : 'text-gray-500 dark:text-gray-400'
                                   }`}
                                 >
-                                  <span className={`w-2 h-2 rounded-full border ${tempSearchGender === 'male' ? 'bg-white border-white ring-1 ring-white/50' : 'border-blue-400'}`} />
+                                  <span className={`w-2 h-2 rounded-full ${tempSearchGender === 'male' ? 'bg-sky-500' : 'bg-sky-300'}`} />
                                   <span>{tr("ذكر")}</span>
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setTempSearchGender('female')}
-                                  className={`flex-1 py-1 px-1.5 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 transition-all ${
+                                  className={`flex-1 h-9 px-1.5 rounded-lg text-sm font-semibold flex items-center justify-center gap-1.5 transition-all ${
                                     tempSearchGender === 'female'
-                                      ? 'bg-pink-600 text-white shadow-xs'
-                                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700/50'
+                                      ? 'bg-white text-rose-600 shadow-sm dark:bg-slate-700 dark:text-rose-300'
+                                      : 'text-gray-500 dark:text-gray-400'
                                   }`}
                                 >
-                                  <span className={`w-2 h-2 rounded-full border ${tempSearchGender === 'female' ? 'bg-white border-white ring-1 ring-white/50' : 'border-pink-400'}`} />
+                                  <span className={`w-2 h-2 rounded-full ${tempSearchGender === 'female' ? 'bg-rose-500' : 'bg-rose-300'}`} />
                                   <span>{tr("أنثى")}</span>
                                 </button>
                               </div>
                             </div>
                           </div>
 
-                          <div className="flex gap-2 justify-end mt-4">
+                          <div className="grid grid-cols-3 gap-2 mt-4">
                             <button
                               type="button"
                               onClick={() => {
@@ -3026,7 +3033,7 @@ function App() {
                                 setSheepSearchGender('all');
                                 setIsAnimalFilterOpen(false);
                               }}
-                              className="px-5 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl text-xs font-black transition dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-gray-300 cursor-pointer"
+                              className="h-11 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl text-sm font-bold transition dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-gray-300 cursor-pointer"
                             >
                               {tr("الغاء")}
                             </button>
@@ -3040,8 +3047,9 @@ function App() {
                                 setSheepSearchGender(tempSearchGender);
                                 setIsAnimalFilterOpen(false);
                               }}
-                              className="px-5 py-1.5 bg-brand-500 hover:bg-brand-700 text-white rounded-xl text-xs font-black transition dark:bg-orange-600 dark:hover:bg-orange-700 cursor-pointer shadow-sm"
+                              className="col-span-2 h-11 flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold transition shadow-brand dark:bg-orange-500 dark:text-slate-950 cursor-pointer"
                             >
+                              <Search size={16} />
                               {tr("بحث")}
                             </button>
                           </div>
