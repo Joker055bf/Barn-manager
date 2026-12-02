@@ -2254,13 +2254,6 @@ function App() {
     return false;
   });
 
-  /** Live head count in a barn: its sections plus animals placed on the barn itself; excluded/dead pens left out. */
-  const barnHeadCount = (barnId: string) => {
-    const ids = new Set(pens.filter(p => p.parentId === barnId && !p.isExclusion).map(p => p.id));
-    ids.add(barnId);
-    return allSheep.filter(s => s.penId && ids.has(s.penId)).length;
-  };
-
   const displayedPens = selectedGroupId
     ? visiblePens.filter(p => p.parentId === selectedGroupId)
     : visiblePens.filter(p => p.isGroup || !p.parentId); // Show groups AND orphan pens at root level
@@ -2661,49 +2654,28 @@ function App() {
             {!selectedGroupId ? (
               /* Root View (Barns List) */
               <div className="flex-1 flex flex-col min-h-0">
-                {(() => {
-                  // Display-only totals for the header card.
-                  const barnIds = displayedPens.map(p => p.id);
-                  const sectionCount = pens.filter(p => p.parentId && barnIds.includes(p.parentId) && !p.isExclusion).length;
-                  const headCount = barnIds.reduce((n, id) => n + barnHeadCount(id), 0);
-                  return (
-                    <section className="home-hero relative overflow-hidden rounded-sheet text-white px-5 pt-5 pb-6 mb-5 shadow-lg animate-slide-up">
-                      <div className="home-hero-glow" aria-hidden="true" />
-                      <div className="relative flex items-center justify-between gap-3" dir={isEnglish ? 'ltr' : 'rtl'}>
-                        <button
-                          onClick={() => setIsSettingsOpen(true)}
-                          className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm flex items-center justify-center text-white/85 hover:bg-white/20 transition"
-                          title={t.settings}
-                        >
-                          <Settings size={20} />
-                        </button>
-                        <button
-                          onClick={handleLogout}
-                          className="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm flex items-center justify-center text-white/85 hover:bg-red-500/80 transition"
-                          title={t.logout}
-                        >
-                          <LogOut size={20} className="rotate-180" />
-                        </button>
-                      </div>
-                      <div className="relative mt-5">
-                        <p className="text-sm text-white/70 font-medium">{tr("أهلاً")} {currentUser?.name || ''}</p>
-                        <h2 className="mt-1 text-3xl font-bold">{t.myBarns}</h2>
-                      </div>
-                      <div className="relative mt-5 grid grid-cols-3 gap-2">
-                        {[
-                          { label: tr("الحظائر"), value: displayedPens.length },
-                          { label: tr("الأقسام"), value: sectionCount },
-                          { label: tr("رأس"), value: headCount },
-                        ].map((st) => (
-                          <div key={st.label} className="rounded-2xl bg-white/10 border border-white/10 backdrop-blur-sm px-3 py-2.5">
-                            <div className="text-2xl font-bold leading-none tabular-nums">{st.value}</div>
-                            <div className="mt-1 text-xs text-white/65 font-medium">{st.label}</div>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  );
-                })()}
+                <header className="flex items-start justify-between gap-3 mb-5 animate-slide-up" dir={isEnglish ? 'ltr' : 'rtl'}>
+                  <div className="min-w-0">
+                    <p className="text-sm text-gray-500 dark:text-gray-400 font-medium truncate">{tr("أهلاً")} {currentUser?.name || ''}</p>
+                    <h2 className="mt-0.5 text-3xl font-bold text-gray-900 dark:text-gray-100">{t.myBarns}</h2>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      onClick={() => setIsSettingsOpen(true)}
+                      className="w-11 h-11 rounded-2xl bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-600 hover:border-brand-400 hover:text-brand-600 transition dark:bg-slate-900 dark:border-slate-800 dark:text-gray-300"
+                      title={t.settings}
+                    >
+                      <Settings size={20} />
+                    </button>
+                    <button
+                      onClick={handleLogout}
+                      className="w-11 h-11 rounded-2xl bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-600 hover:border-red-300 hover:text-red-500 transition dark:bg-slate-900 dark:border-slate-800 dark:text-gray-300"
+                      title={t.logout}
+                    >
+                      <LogOut size={20} className="rotate-180" />
+                    </button>
+                  </div>
+                </header>
 
                  {/* Section Filtering & Custom Reordering Controls (Root View) */}
                  <div className="flex items-center justify-between mb-4 gap-2" dir={isEnglish ? 'ltr' : 'rtl'}>
@@ -2765,16 +2737,16 @@ function App() {
                      <button
                        onClick={() => setIsReorderPensOpen(true)}
                        className="flex items-center gap-1.5 px-3.5 h-11 bg-white text-brand-700 rounded-2xl text-sm font-semibold border border-gray-200 hover:border-brand-500 hover:text-brand-600 transition-all dark:bg-slate-900 dark:border-slate-800 dark:text-orange-400 whitespace-nowrap shadow-sm"
-                       title={tr("إعادة ترتيب الأقسام")}
+                       title={tr("إعادة ترتيب الحظائر")}
                      >
                        <ArrowRightLeft size={15} className="rotate-90" />
-                       <span>{tr("ترتيب الأقسام")}</span>
+                       <span>{tr("ترتيب الحظائر")}</span>
                      </button>
                    )}
                  </div>
 
                   <div className="flex-1">
-                   <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pb-8">
+                   <div className="stagger grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 pb-8">
                      {(() => {
                        const filteredBarns = displayedPens
                          .filter(pen => pen.name.toLowerCase().includes(barnSearchQuery.toLowerCase()))
@@ -2786,7 +2758,6 @@ function App() {
                               <SwipeableBarnCard onEdit={() => openEditModal(pen)} canEdit={can('canEditBarns')} canDelete={can('canDeleteBarns')}
                                name={pen.name}
                                sectionsCount={sectionsCount}
-                               headCount={barnHeadCount(pen.id)}
                                onClick={() => enterGroup(pen.id)}
                                onDelete={() => handleDeletePen(pen.id, true)}
                              />
@@ -2818,7 +2789,33 @@ function App() {
               <div className="flex-1 flex flex-col min-h-0 relative">
                 {barnTab === 'pens' && (
                   <div className="flex-1 flex flex-col overflow-hidden animate-fade-in">
-                    <div className="flex-1 overflow-y-auto pb-40 pt-6">
+                    <div className="flex-1 overflow-y-auto pb-40 pt-4">
+                      {/* Barn summary (display only) */}
+                      {!selectedPenId && selectedGroupId && (() => {
+                        const sectionCount = pens.filter(p => p.parentId === selectedGroupId && !p.isExclusion).length;
+                        const ids = new Set(pens.filter(p => p.parentId === selectedGroupId && !p.isExclusion).map(p => p.id));
+                        ids.add(selectedGroupId);
+                        const live = allSheep.filter(x => x.penId && ids.has(x.penId));
+                        const pregnant = live.filter(x => x.gender === 'female' && x.reproductionStatus === 'pregnant').length;
+                        return (
+                          <section className="home-hero relative overflow-hidden rounded-sheet text-white px-4 py-4 mx-4 md:mx-8 mb-4 shadow-lg animate-slide-up">
+                            <div className="home-hero-glow" aria-hidden="true" />
+                            <div className="relative grid grid-cols-3 gap-2">
+                              {[
+                                { label: tr("الأقسام"), value: sectionCount },
+                                { label: tr("رأس"), value: live.length },
+                                { label: tr("مضرع"), value: pregnant },
+                              ].map((st) => (
+                                <div key={st.label} className="rounded-2xl bg-white/10 border border-white/10 backdrop-blur-sm px-3 py-2.5">
+                                  <div className="text-2xl font-bold leading-none tabular-nums">{st.value}</div>
+                                  <div className="mt-1 text-xs text-white/70 font-medium">{st.label}</div>
+                                </div>
+                              ))}
+                            </div>
+                          </section>
+                        );
+                      })()}
+
                       {/* Section Filtering & Custom Reordering Controls */}
                       {!selectedPenId && (
                         <div className="flex flex-wrap items-center px-4 md:px-8 mb-4 gap-2" dir={isEnglish ? 'ltr' : 'rtl'}>

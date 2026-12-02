@@ -69,7 +69,7 @@ export const ReorderPensModal: React.FC<ReorderPensModalProps> = ({
         <div className="home-hero flex justify-between items-center px-5 py-4 text-white">
           <h3 className="text-lg font-bold text-white flex items-center gap-2">
             <ArrowRightLeft size={20} className="text-orange-200 rotate-90" />
-            <span>{tr("إعادة ترتيب الأقسام")}</span>
+            <span>{selectedGroupId ? tr("إعادة ترتيب الأقسام") : tr("إعادة ترتيب الحظائر")}</span>
           </h3>
           <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
             <X size={20} />
@@ -78,12 +78,12 @@ export const ReorderPensModal: React.FC<ReorderPensModalProps> = ({
         <div className="p-5">
 
         <p className="text-xs text-gray-500 dark:text-gray-400 mb-6 font-bold leading-relaxed">
-          {tr("استخدم الأسهم لتغيير ترتيب ظهور الأقسام في الشاشة الرئيسية، ثم اضغط حفظ لتحديث الترتيب في السحابة.")}
+          {selectedGroupId ? tr("استخدم الأسهم لتغيير ترتيب ظهور الأقسام في الشاشة الرئيسية، ثم اضغط حفظ لتحديث الترتيب في السحابة.") : tr("استخدم الأسهم لتغيير ترتيب الحظائر، ثم اضغط حفظ.")}
         </p>
 
         <div className="space-y-2 max-h-80 overflow-y-auto ps-1 mb-6 custom-scrollbar">
           {localPens.length === 0 ? (
-            <div className="text-center py-8 text-gray-400 text-xs font-bold">{tr("لا يوجد أقسام لترتيبها")}</div>
+            <div className="text-center py-8 text-gray-400 text-xs font-bold">{selectedGroupId ? tr("لا يوجد أقسام لترتيبها") : tr("لا يوجد حظائر لترتيبها")}</div>
           ) : (
             localPens.map((pen, index) => (
               <div
