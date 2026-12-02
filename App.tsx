@@ -2048,8 +2048,11 @@ function App() {
         rose: 'text-rose-700 dark:text-rose-300 [&_.ic]:bg-rose-100 [&_.ic]:text-rose-600 dark:[&_.ic]:bg-rose-900/40',
         pink: 'text-pink-700 dark:text-pink-300 [&_.ic]:bg-pink-100 [&_.ic]:text-pink-600 dark:[&_.ic]:bg-pink-900/40',
       };
-      return `flex-1 flex items-center gap-2.5 p-2.5 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-md hover:border-gray-200 transition text-start dark:bg-slate-800 dark:border-slate-700 ${tones[tone]}`;
+      return `flex-1 flex items-center gap-2.5 p-2.5 rounded-2xl bg-white border border-gray-100 shadow-sm enabled:hover:shadow-md enabled:hover:border-gray-200 disabled:cursor-default transition text-start dark:bg-slate-800 dark:border-slate-700 ${tones[tone]}`;
     };
+    // Status tiles act only for workers allowed to: otherwise they just show the status.
+    const canHealthAction = can('canAddMedical', sheep.penId);
+    const canReproAction = can('canEditAnimals', sheep.penId);
     const actionBtn = 'relative flex-1 flex flex-col items-center justify-center gap-1.5 h-[4.5rem] rounded-2xl bg-white border border-gray-100 text-gray-700 text-sm font-semibold shadow-sm hover:border-brand-300 hover:text-brand-700 transition dark:bg-slate-800 dark:border-slate-700 dark:text-gray-200 dark:hover:text-orange-300';
 
     return (
@@ -2106,6 +2109,7 @@ function App() {
                     }
                   });
                 }}
+                disabled={!canHealthAction}
                 className={statusTile('bad')}
               >
                 <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Activity size={18} /></span>
@@ -2117,6 +2121,7 @@ function App() {
                   setViewingSheep(undefined);
                   openMedicalModal(sheep, { defaultStatusOnSave: 'sick', allowNoName: true, defaultRecordType: 'treatment' });
                 }}
+                disabled={!canHealthAction}
                 className={statusTile('ok')}
               >
                 <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><HeartPulse size={18} /></span>
@@ -2134,6 +2139,7 @@ function App() {
                 return (
                   <button
                     onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'empty', nextStatus: 'pregnant', expectedDurationDays: 150 })}
+                    disabled={!canReproAction}
                     className={statusTile('warn')}
                   >
                     <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Baby size={18} /></span>
@@ -2146,6 +2152,7 @@ function App() {
                 return (
                   <button
                     onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'pregnant', nextStatus: 'mother', expectedDurationDays: 90 })}
+                    disabled={!canReproAction}
                     className={statusTile('rose')}
                   >
                     <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Baby size={18} /></span>
@@ -2167,6 +2174,7 @@ function App() {
                 return (
                   <button
                     onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'mother', nextStatus: 'empty', expectedDurationDays: 0 })}
+                    disabled={!canReproAction}
                     className={statusTile('pink')}
                   >
                     <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Baby size={18} /></span>
