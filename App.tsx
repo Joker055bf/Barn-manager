@@ -2746,7 +2746,7 @@ function App() {
                  </div>
 
                   <div className="flex-1">
-                   <div className="stagger grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 pb-8">
+                   <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pb-8">
                      {(() => {
                        const filteredBarns = displayedPens
                          .filter(pen => pen.name.toLowerCase().includes(barnSearchQuery.toLowerCase()))
