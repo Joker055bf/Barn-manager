@@ -1089,4 +1089,5 @@ export const en: Record<string, string> = {
   "ترتيب الحظائر": "Reorder barns",
   "لا يوجد حظائر لترتيبها": "No barns to reorder",
   "استخدم الأسهم لتغيير ترتيب الحظائر، ثم اضغط حفظ.": "Use the arrows to change the order of your barns, then tap save.",
+  "اسحب لرؤية الكل": "Swipe to see all",
 };

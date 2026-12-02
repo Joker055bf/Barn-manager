@@ -165,6 +165,10 @@
       linear-gradient(160deg, rgb(var(--brand-800)) 0%, rgb(var(--night-900)) 100%);
   }
 
+  /* Section cards in the barn box slide in one after another */
+  .section-chip { animation: chipIn var(--dur-slow) var(--ease-out) backwards; }
+  [dir="rtl"] .section-chip { animation-name: chipInRtl; }
+
   /* Barn bottom navigation */
   .nav-tab {
     flex: 1 1 0%; display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
@@ -308,6 +312,8 @@ button, [role="button"], .nav-tab { -webkit-user-select: none; user-select: none
 @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
+@keyframes chipIn { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes chipInRtl { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
 @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-3rem, 2rem) scale(1.15); } }
 @keyframes logoIn { from { opacity: 0; transform: scale(0.6) rotate(-10deg); } to { opacity: 1; transform: none; } }
 

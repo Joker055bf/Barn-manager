@@ -1523,7 +1523,6 @@ function App() {
   };
 
   // Filled-in fields for the next "add animal" form (set when a birth is confirmed).
-  const [isSectionPickerOpen, setIsSectionPickerOpen] = useState(false);
   const [newbornPrefill, setNewbornPrefill] = useState<{ motherId?: string; birthDate?: string; type?: string; penId?: string; motherSerial?: string; requiredBirth?: boolean } | undefined>(undefined);
   // A birth waiting for its newborn to be registered: the mother stays pregnant until the kid is saved.
   const [pendingBirth, setPendingBirth] = useState<{ mother: Sheep; date: string } | null>(null);
@@ -2790,131 +2789,74 @@ function App() {
                 {barnTab === 'pens' && (
                   <div className="flex-1 flex flex-col overflow-hidden animate-fade-in">
                     <div className="flex-1 overflow-y-auto pb-40 pt-4">
-                      {/* Barn summary (display only) */}
-                      {!selectedPenId && selectedGroupId && (() => {
-                        const sectionCount = pens.filter(p => p.parentId === selectedGroupId && !p.isExclusion).length;
-                        const ids = new Set(pens.filter(p => p.parentId === selectedGroupId && !p.isExclusion).map(p => p.id));
-                        ids.add(selectedGroupId);
-                        const live = allSheep.filter(x => x.penId && ids.has(x.penId));
-                        const pregnant = live.filter(x => x.gender === 'female' && x.reproductionStatus === 'pregnant').length;
-                        return (
-                          <section className="home-hero relative overflow-hidden rounded-sheet text-white px-4 py-4 mx-4 md:mx-8 mb-4 shadow-lg animate-slide-up">
-                            <div className="home-hero-glow" aria-hidden="true" />
-                            <div className="relative grid grid-cols-3 gap-2">
-                              {[
-                                { label: tr("الأقسام"), value: sectionCount },
-                                { label: tr("رأس"), value: live.length },
-                                { label: tr("مضرع"), value: pregnant },
-                              ].map((st) => (
-                                <div key={st.label} className="rounded-2xl bg-white/10 border border-white/10 backdrop-blur-sm px-3 py-2.5">
-                                  <div className="text-2xl font-bold leading-none tabular-nums">{st.value}</div>
-                                  <div className="mt-1 text-xs text-white/70 font-medium">{st.label}</div>
-                                </div>
-                              ))}
-                            </div>
-                          </section>
-                        );
-                      })()}
-
-                      {/* Section Filtering & Custom Reordering Controls */}
-                      {!selectedPenId && (
-                        <div className="flex flex-wrap items-center px-4 md:px-8 mb-4 gap-2" dir={isEnglish ? 'ltr' : 'rtl'}>
-                          {/* Section picker (dropdown) */}
-                          <div className="relative basis-full">
-                            <button
-                              type="button"
-                              onClick={() => setIsSectionPickerOpen(true)}
-                              className="w-full h-12 ps-3 pe-3 flex items-center gap-2.5 bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-2xl shadow-sm text-start hover:border-brand-400 transition"
-                            >
-                              <span className="w-8 h-8 shrink-0 rounded-xl bg-brand-50 text-brand-600 dark:bg-orange-400/10 dark:text-orange-400 flex items-center justify-center">
-                                <Warehouse size={16} />
-                              </span>
-                              <span className="flex-1 min-w-0">
-                                <span className="block text-[11px] text-gray-400 dark:text-slate-500 leading-none">{tr("القسم")}</span>
-                                <span className="block text-sm font-semibold text-gray-800 dark:text-gray-200 truncate mt-0.5">{tr("اختر القسم")} · {displayedPens.length}</span>
-                              </span>
-                              <ChevronDown size={18} className="shrink-0 text-gray-400" />
-                            </button>
+                      {/* Barn box: every section in a row you swipe sideways, then reorder / filter */}
+                      {!selectedPenId && selectedGroupId && (
+                        <section className="home-hero relative overflow-hidden rounded-sheet text-white mx-4 md:mx-8 mb-4 shadow-lg animate-slide-up" dir={isEnglish ? 'ltr' : 'rtl'}>
+                          <div className="home-hero-glow" aria-hidden="true" />
+                          <div className="relative flex items-center justify-between px-4 pt-4">
+                            <h3 className="text-sm font-bold text-white/90 flex items-center gap-1.5">
+                              <Warehouse size={16} className="text-orange-200" />
+                              {t.sections}
+                            </h3>
+                            <span className="text-xs text-white/60">{tr("اسحب لرؤية الكل")}</span>
                           </div>
 
-                          {isSectionPickerOpen && (
-                            <div
-                              className="modal-backdrop fixed inset-0 z-[200] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/50 backdrop-blur-sm animate-fade-in"
-                              onClick={() => setIsSectionPickerOpen(false)}
-                            >
-                              <div
-                                className="bg-paper dark:bg-slate-900 w-full sm:max-w-sm rounded-t-sheet sm:rounded-sheet shadow-2xl overflow-hidden flex flex-col max-h-[75vh] supports-[height:100dvh]:max-h-[75dvh]"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <div className="home-hero px-5 py-4 text-white flex items-center justify-between shrink-0">
-                                  <h3 className="text-lg font-bold flex items-center gap-2"><Warehouse size={20} className="text-orange-200" />{tr("اختر القسم")}</h3>
-                                  <button type="button" onClick={() => setIsSectionPickerOpen(false)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
-                                    <X size={20} />
+                          {/* Sections row */}
+                          <div className="relative flex gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory px-4 pt-3 pb-1 scroll-px-4">
+                            {displayedPens
+                              .slice()
+                              .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+                              .map((pen, i) => {
+                                const count = allSheep.filter(x => x.penId === pen.id).length;
+                                return (
+                                  <button
+                                    type="button"
+                                    key={pen.id}
+                                    onClick={() => { setSelectedPenId(pen.id); setSectionSearchQuery(pen.name); }}
+                                    className="section-chip snap-start shrink-0 min-w-[7.5rem] max-w-[10rem] text-start rounded-2xl px-3.5 py-3 bg-white/10 border border-white/15 hover:bg-white/20 transition"
+                                    style={{ animationDelay: `${Math.min(i, 10) * 40}ms` }}
+                                  >
+                                    <span className={`block text-sm font-semibold truncate ${count > 0 ? 'text-white' : 'text-white/55'}`}>{pen.name}</span>
+                                    <span className={`block mt-1 text-xs ${count > 0 ? 'text-orange-200' : 'text-white/40'}`}>
+                                      {count > 0 ? `${count} ${t.head}` : tr("فارغ")}
+                                    </span>
                                   </button>
-                                </div>
-                                <div className="overflow-y-auto custom-scrollbar p-3 space-y-1.5">
-                                  {displayedPens
-                                    .slice()
-                                    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-                                    .map(pen => {
-                                      const count = allSheep.filter(x => x.penId === pen.id).length;
-                                      return (
-                                        <button
-                                          type="button"
-                                          key={pen.id}
-                                          onClick={() => {
-                                            setSelectedPenId(pen.id);
-                                            setSectionSearchQuery(pen.name);
-                                            setIsSectionPickerOpen(false);
-                                          }}
-                                          className="w-full flex items-center gap-3 px-3.5 h-12 rounded-2xl bg-white border border-gray-100 hover:border-brand-300 transition text-start dark:bg-slate-800 dark:border-slate-700"
-                                        >
-                                          <span className={`flex-1 min-w-0 truncate text-[15px] font-semibold ${count > 0 ? 'text-gray-800 dark:text-gray-100' : 'text-gray-400 dark:text-slate-500'}`}>{pen.name}</span>
-                                          <span className={`shrink-0 min-w-[2rem] text-center text-sm font-bold tabular-nums rounded-lg px-2 py-0.5 ${count > 0 ? 'bg-brand-50 text-brand-700 dark:bg-orange-400/10 dark:text-orange-300' : 'text-gray-300 dark:text-slate-600'}`}>{count}</span>
-                                          <ChevronLeft size={16} className="shrink-0 text-gray-300 ltr:rotate-180" />
-                                        </button>
-                                      );
-                                    })}
-                                  {displayedPens.length === 0 && (
-                                    <p className="text-center text-sm text-gray-400 py-6">{tr("لا يوجد أقسام")}</p>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          )}
+                                );
+                              })}
+                            {displayedPens.length === 0 && (
+                              <p className="text-sm text-white/60 py-3">{tr("لا يوجد أقسام")}</p>
+                            )}
+                          </div>
 
-                          {/* Reorder Button */}
-                          {can('canReorderPens') && (
-                            <button
-                              onClick={() => setIsReorderPensOpen(true)}
-                              className="flex-1 justify-center flex items-center gap-1.5 px-3.5 h-10 bg-white text-brand-700 border border-gray-200 rounded-2xl text-sm font-semibold hover:border-brand-500 transition-all dark:bg-slate-900 dark:border-slate-800 dark:text-orange-400 whitespace-nowrap shadow-sm border border-brand-500/5 dark:border-orange-500/10"
-                              title={tr("إعادة ترتيب الأقسام")}
-                            >
-                              <ArrowRightLeft size={12} className="rotate-90" />
-                              <span>{tr("ترتيب الأقسام")}</span>
-                            </button>
-                          )}
-
-                          {/* Animal Filter TOGGLE Button */}
-                          <div className="flex-1 flex items-center gap-2">
-
+                          {/* Reorder + filter */}
+                          <div className="relative grid grid-cols-2 gap-2 px-4 pt-2 pb-4">
+                            {can('canReorderPens') ? (
+                              <button
+                                onClick={() => setIsReorderPensOpen(true)}
+                                className="flex items-center justify-center gap-1.5 h-10 rounded-2xl bg-white/10 border border-white/15 text-sm font-semibold text-white hover:bg-white/20 transition whitespace-nowrap"
+                                title={tr("إعادة ترتيب الأقسام")}
+                              >
+                                <ArrowRightLeft size={14} className="rotate-90" />
+                                <span>{tr("ترتيب الأقسام")}</span>
+                              </button>
+                            ) : <span />}
                             <button
                               onClick={() => setIsAnimalFilterOpen(!isAnimalFilterOpen)}
-                              className={`w-full justify-center flex items-center gap-1.5 px-3.5 h-10 rounded-2xl text-sm font-semibold transition-all whitespace-nowrap shadow-sm border ${
+                              className={`flex items-center justify-center gap-1.5 h-10 rounded-2xl text-sm font-semibold transition whitespace-nowrap border ${
                                 isAnimalFilterOpen || isAnimalSearchActive
-                                  ? 'bg-brand-500 text-white border-brand-500 dark:bg-orange-600 dark:border-orange-600'
-                                  : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50 dark:bg-slate-800 dark:text-gray-200 dark:border-slate-700'
-                              }`}
+                                  ? 'bg-white text-brand-800 border-white dark:bg-white dark:text-brand-800'
+                                  : 'bg-white/10 border-white/15 text-white hover:bg-white/20'
+                              } ${can('canReorderPens') ? '' : 'col-span-2'}`}
                               title={tr("بحث وتصفية الحيوانات")}
                             >
-                              <Filter size={15} />
+                              <Filter size={14} />
                               <span>{tr("تصفية الحيوانات")}</span>
                               {isAnimalSearchActive && (
                                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse inline-block ms-0.5" />
                               )}
                             </button>
                           </div>
-                        </div>
+                        </section>
                       )}
 
 
