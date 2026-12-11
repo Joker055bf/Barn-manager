@@ -1,5 +1,6 @@
 import React from 'react';
-import { Trash2, Edit2, Warehouse, ChevronLeft } from 'lucide-react';
+import { Edit2, ChevronLeft } from 'lucide-react';
+import { Trash2, Warehouse } from './symIcons';
 
 import { tr } from '../constants/i18n';
 

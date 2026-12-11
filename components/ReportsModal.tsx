@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { X, Wheat, Wallet, Activity, Skull, TrendingUp, ChevronRight, AlertTriangle, FileText, Banknote, Share2, MessageCircle, BarChart3, AlertTriangle as AlertTriangleIcon } from 'lucide-react';
+import { X, TrendingUp, ChevronRight, AlertTriangle, FileText, Share2, AlertTriangle as AlertTriangleIcon } from 'lucide-react';
+import { Wheat, Wallet, Activity, Skull, Banknote, MessageCircle, BarChart3 } from './symIcons';
+import { Sym } from './Sym';
 import { Pen, Sheep, FeedItem, Expense, SheepType, Sale } from '../types';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -580,7 +582,7 @@ export function ReportsModal({
                                         tr('المخزون والعلاف'),
                                         tr('إدارة الأعلاف'),
                                         lowStockCount > 0 ? tr('⚠️ {0} تنبيهات نقص', lowStockCount) : tr('المخزون مستقر'),
-                                        <Wheat size={24} className="text-orange-600" />,
+                                        <Sym name="feed" size={24} className="text-orange-600" />,
                                         'bg-brand-600',
                                         () => setActiveReport('feed'),
                                         'animate-fade-in delay-75'
@@ -624,7 +626,7 @@ export function ReportsModal({
                                                 <div className="flex items-center gap-2">
                                                     <h3 className="font-bold text-brand-700 text-sm dark:text-white">{tr("تقرير المخزون")}</h3>
                                                     <div className="w-8 h-8 bg-orange-50 rounded-lg flex items-center justify-center text-orange-600 dark:bg-orange-900/20">
-                                                        <Wheat size={16} />
+                                                        <Sym name="feed" size={16} />
                                                     </div>
                                                 </div>
                                             </div>

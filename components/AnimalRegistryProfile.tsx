@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { X, Calendar, Warehouse, User, Baby, FileText, Activity, HeartPulse, History, Shield, Clock, ArrowRightLeft } from 'lucide-react';
+import { X, User, FileText, History, Shield, Clock } from 'lucide-react';
+import { Baby, Activity, HeartPulse, ArrowRightLeft, Calendar, Warehouse } from './symIcons';
 import { Sheep, Pen } from '../types';
 import { getAnimalAgeLabel } from '../utils/animalHelpers';
 

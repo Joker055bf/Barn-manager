@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, ArrowRightLeft, ChevronDown } from 'lucide-react';
+import { X, ChevronDown } from 'lucide-react';
+import { ArrowRightLeft } from './symIcons';
 import { Pen } from '../types';
 
 import { tr } from '../constants/i18n';

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { generateId } from '../utils/animalHelpers';
-import { X, Wheat, Layers, Save, Check, Plus } from 'lucide-react';
+import { X, Save, Check, Plus } from 'lucide-react';
+import { Wheat, Layers } from './symIcons';
+import { Sym } from './Sym';
 import { CustomSelect } from './CustomSelect';
 import { FeedItem, FeedLogEntry } from '../types';
 
@@ -171,7 +173,7 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
           </button>
           <h2 className="text-lg font-bold text-white flex items-center gap-2">
             {initialData ? tr("تحديث مخزون") : tr("إضافة مخزون")}
-            <Wheat className="text-orange-200" size={20} />
+            <Sym name="feed" className="text-orange-200" size={20} />
           </h2>
         </div>
 
@@ -190,7 +192,7 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
                    : 'text-gray-400 hover:text-gray-600'
                } ${!!initialData ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
              >
-               <Wheat size={18} /> {tr("حبوب")}
+               <Sym name="feed" size={18} /> {tr("حبوب")}
              </button>
              <button
                type="button"
@@ -202,7 +204,7 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
                    : 'text-gray-400 hover:text-gray-600'
                } ${!!initialData ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
              >
-               <Layers size={18} /> {tr("أعلاف")}
+               <Sym name="hay" size={18} /> {tr("أعلاف")}
              </button>
           </div>
 

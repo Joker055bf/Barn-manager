@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowUp, ArrowDown, X, ArrowRightLeft } from 'lucide-react';
+import { ArrowUp, ArrowDown, X } from 'lucide-react';
+import { ArrowRightLeft } from 'lucide-react';
 import { Pen } from '../types';
 
 import { tr, isEnglish } from '../constants/i18n';

@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { ShieldCheck, Info, Syringe, Search, Calendar, FileText, BookOpen, Activity } from 'lucide-react';
+import { Info, Search, FileText, BookOpen } from 'lucide-react';
+import { ShieldCheck, Syringe, Activity, Calendar } from './symIcons';
 import { Sheep } from '../types';
 import { getAnimalMetadata } from '../utils/animalHelpers';
 import { translations } from '../constants/translations';

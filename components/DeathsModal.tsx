@@ -1,5 +1,6 @@
 import React from 'react';
-import { X, Skull, ArrowRight, Trash2, Dna, Info } from 'lucide-react';
+import { X, ArrowRight, Dna, Info } from 'lucide-react';
+import { Skull, Trash2 } from './symIcons';
 import { Sheep, Pen } from '../types';
 
 import { tr, isEnglish } from '../constants/i18n';

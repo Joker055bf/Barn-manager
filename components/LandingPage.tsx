@@ -1,8 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import {
-  Warehouse, LogIn, UserPlus, Dna, HeartPulse, ShieldCheck, Wheat, Wallet, BarChart3,
-  Users, MessageCircle, Bell, Smartphone, Languages, ChevronDown, Sparkles,
-} from 'lucide-react';
+import { LogIn, UserPlus, Dna, Smartphone, Languages, ChevronDown, Sparkles } from 'lucide-react';
+import { HeartPulse, ShieldCheck, Wheat, Wallet, BarChart3, Users, MessageCircle, Bell, Warehouse } from './symIcons';
 
 import { tr, isEnglish } from '../constants/i18n';
 import { safeStorage } from '../utils/storage';

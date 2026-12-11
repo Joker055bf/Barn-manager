@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { X, Syringe, Plus, Calendar, Activity, Info, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { X, Plus, Info, AlertTriangle } from 'lucide-react';
+import { Syringe, Activity, ShieldCheck, Calendar } from './symIcons';
 import { Sheep, MedicalRecord } from '../types';
 import { getAnimalMetadata, generateId } from '../utils/animalHelpers';
 

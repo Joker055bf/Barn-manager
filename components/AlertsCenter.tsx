@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { AlertOctagon, AlertTriangle, Info, Wheat, Syringe, Baby, HeartPulse, Milk, BellOff, ShieldAlert, Heart, Sparkles, Banknote, ClipboardList, Stethoscope, Archive, ArchiveRestore } from 'lucide-react';
-import { CenterAlert, AlertLevel, ALERT_LEVELS, CenterAlertKind, AlertArchive, splitArchived } from '../utils/alertCenter';
+import { AlertOctagon, AlertTriangle, Info, BellOff, Archive, ArchiveRestore } from 'lucide-react';
+import { CenterAlert, AlertLevel, ALERT_LEVELS, AlertArchive, splitArchived } from '../utils/alertCenter';
 import { tr } from '../constants/i18n';
 
 interface AlertsCenterProps {
@@ -33,11 +33,6 @@ const LEVELS: Record<AlertLevel, { label: string; hint: string; icon: React.Elem
   },
 };
 
-const KIND_ICON: Record<CenterAlertKind, React.ElementType> = {
-  feed: Wheat, vaccine: Syringe, birth: Baby, sick: HeartPulse, weaning: Milk,
-  isolation: ShieldAlert, breeding: Heart, newborn: Sparkles, sale: Banknote, data: ClipboardList, treatment: Stethoscope,
-};
-
 /** 45 -> "45 يوم", 200 -> "7 شهر", 1500 -> "4.1 سنة" */
 const span = (days: number) =>
   days < 60 ? tr('{0} يوم', days)
@@ -55,16 +50,19 @@ const whenText = (a: CenterAlert) => {
 
 const AlertCard: React.FC<{ alert: CenterAlert; onOpenAnimal?: (id: string, alert: CenterAlert) => void; action?: { label: string; icon: React.ElementType; onClick: () => void }; muted?: boolean }> = ({ alert, onOpenAnimal, action, muted }) => {
   const lv = LEVELS[alert.level];
-  const Icon = KIND_ICON[alert.kind];
   const [open, setOpen] = useState(false);
   const shown = open ? alert.animals : alert.animals.slice(0, 8);
   return (
     <div className={`relative overflow-hidden ${muted ? 'opacity-70' : ''} bg-white/90 dark:bg-slate-900/80 border border-gray-100 dark:border-slate-800 rounded-2xl p-3.5 ps-4 shadow-sm transition-transform duration-200 hover:-translate-y-0.5`}>
       <span className={`absolute inset-y-0 start-0 w-1 ${lv.bar}`} aria-hidden />
       <div className="flex items-start gap-3">
-        <div className={`shrink-0 w-10 h-10 rounded-xl border flex items-center justify-center ${lv.chip}`}>
-          <Icon size={18} />
-        </div>
+        {/* same picture as this alert's push notification (public/notify) */}
+        <img
+          src={`notify/${alert.level}-${alert.kind}.png`}
+          alt=""
+          draggable={false}
+          className="shrink-0 w-10 h-10 rounded-xl shadow-sm select-none"
+        />
         <div className="flex-1 min-w-0 text-start">
           <div className="flex items-center justify-between gap-2">
             <h4 className="font-black text-sm text-gray-900 dark:text-white truncate">{tr(alert.title)}</h4>

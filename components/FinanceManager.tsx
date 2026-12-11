@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Wallet, Save, Calendar, Tag, Trash2, PlusCircle, ChevronDown, X, TrendingUp, TrendingDown, Target, ShoppingBag, Receipt, Users } from 'lucide-react';
+import { Save, Tag, PlusCircle, ChevronDown, X, TrendingUp, TrendingDown, Target, ShoppingBag } from 'lucide-react';
+import { Wallet, Trash2, Receipt, Users, Calendar } from './symIcons';
 import { Expense, Sale, Sheep, SheepType } from '../types';
 import { generateId } from '../utils/animalHelpers';
 

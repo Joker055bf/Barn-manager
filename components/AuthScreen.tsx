@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Warehouse, Eye, EyeOff, UserPlus, LogIn, Mail, Lock, User as UserIcon, Info } from 'lucide-react';
+import { Eye, EyeOff, UserPlus, LogIn, Mail, Lock, User as UserIcon, Info } from 'lucide-react';
+import { Warehouse } from './symIcons';
 
 import { tr, isEnglish } from '../constants/i18n';
 

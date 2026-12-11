@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, Mic, Square, Loader2, Play, Pause, User, MessageCircle } from 'lucide-react';
+import { X, Send, Mic, Square, Loader2, Play, Pause, User } from 'lucide-react';
+import { MessageCircle } from './symIcons';
 import { collection, addDoc, query, where, onSnapshot, updateDoc } from 'firebase/firestore';
 import { sendPush } from '../services/pushService';
 import { app, db } from '../firebase';

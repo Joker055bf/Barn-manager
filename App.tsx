@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import {
-  Plus, Search, MoreVertical, LayoutGrid, Calendar, ChevronLeft, ArrowRight, Star, Dna, Settings, Check, X, Filter, Target,
-  Warehouse, Wheat, ShieldCheck, Activity, Wallet, Eye, Edit, Trash2, Syringe, ArrowRightLeft, Skull, FileText, LayoutDashboard, MoreHorizontal, LogOut, Users, Shield, History, Share2, Banknote, BarChart3, Baby, HeartPulse, MessageCircle, ArrowUp, ArrowDown, RefreshCw,
-  AlertTriangle, ChevronDown, Bell,
-} from 'lucide-react';
+import { Plus, Search, MoreVertical, LayoutGrid, ChevronLeft, ArrowRight, Star, Dna, Check, X, Target, Eye, Edit, FileText, LayoutDashboard, MoreHorizontal, Shield, History, Share2, ArrowUp, ArrowDown, RefreshCw, AlertTriangle, ChevronDown } from 'lucide-react';
+import { Wheat, ShieldCheck, Activity, Wallet, Trash2, Syringe, ArrowRightLeft, Skull, Users, Banknote, BarChart3, Baby, HeartPulse, MessageCircle, Bell, Calendar, Warehouse, Settings, Filter, LogOut, ArrowUpDown } from './components/symIcons';
 import { AlertsCenter } from './components/AlertsCenter';
+import { Sym, symIcon } from './components/Sym';
+// the app's own symbols as icon components (lists that take `icon: Component`)
+const SYM_FEED = symIcon('feed'), SYM_MOVE = symIcon('move'), SYM_BIRTH = symIcon('birth-done'), SYM_ADD = symIcon('add-sheep'),
+  SYM_DEAD = symIcon('dead'), SYM_VACCINE = symIcon('vaccine'), SYM_COINS = symIcon('coins'), SYM_EDIT = symIcon('data'),
+  SYM_SICK = symIcon('sick'), SYM_EXPENSE = symIcon('expense'), SYM_WORKER = symIcon('worker'), SYM_CHAT = symIcon('chat');
 import { buildAlertCenter, archiveKey, splitArchived, staleArchive, AlertArchive, CenterAlert } from './utils/alertCenter';
 
 import { PenModal } from './components/PenModal';
@@ -2151,7 +2153,7 @@ function App() {
                 disabled={!canHealthAction}
                 className={statusTile('bad')}
               >
-                <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Activity size={18} /></span>
+                <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Sym name="sick" size={22} /></span>
                 <span className="text-sm font-bold">{tr("مريض")}</span>
               </button>
             ) : (
@@ -2163,7 +2165,7 @@ function App() {
                 disabled={!canHealthAction}
                 className={statusTile('ok')}
               >
-                <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><HeartPulse size={18} /></span>
+                <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Sym name="isolation" size={22} /></span>
                 <span className="text-sm font-bold">{tr("سليم")}</span>
               </button>
             )}
@@ -2181,7 +2183,7 @@ function App() {
                     disabled={!canReproAction}
                     className={statusTile('warn')}
                   >
-                    <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Baby size={18} /></span>
+                    <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Sym name="breeding" size={22} /></span>
                     <span className="text-sm font-bold">{tr("غير مضرع")}</span>
                   </button>
                 );
@@ -2194,7 +2196,7 @@ function App() {
                     disabled={!canReproAction}
                     className={statusTile('rose')}
                   >
-                    <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Baby size={18} /></span>
+                    <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Sym name="birth" size={22} /></span>
                     <span className="min-w-0">
                       <span className="block text-sm font-bold">{tr("مضرع")}</span>
                       <span className="block text-[11px] opacity-75">{tr("(باقي")} {remainingDays} {tr("يوم)")}</span>
@@ -2218,7 +2220,7 @@ function App() {
                     disabled={!canReproAction}
                     className={statusTile('pink')}
                   >
-                    <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Baby size={18} /></span>
+                    <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Sym name="weaning" size={22} /></span>
                     <span className="min-w-0">
                       <span className="block text-sm font-bold">{tr("أم حضانة")}</span>
                       <span className="block text-[11px] opacity-75">{lactationOverdue > 0 ? tr("(انتهت المدة من {0} يوم)", lactationOverdue) : <>{tr("(باقي")} {remainingLactation} {tr("يوم)")}</>}</span>
@@ -2255,7 +2257,7 @@ function App() {
           <div className="flex gap-2 pt-1">
             {can('canAddMedical') && (
               <button onClick={() => { setViewingSheep(undefined); openMedicalModal(sheep); }} className={actionBtn}>
-                <Syringe size={20} className="text-brand-600 dark:text-orange-400" />
+                <Sym name="vaccine" size={22} className="text-brand-600 dark:text-orange-400" />
                 {tr("تحصين")}
                 {hasPendingVaccines(sheep) && (
                   <span className="absolute top-2 end-2 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-white dark:ring-slate-800"></span>
@@ -2265,7 +2267,7 @@ function App() {
 
             {can('canMoveAnimals') && (
               <button onClick={() => { setViewingSheep(undefined); openMoveModal(sheep); }} className={actionBtn}>
-                <ArrowRightLeft size={20} className="text-brand-600 dark:text-orange-400" />
+                <Sym name="move" size={22} className="text-brand-600 dark:text-orange-400" />
                 {tr("الاجراءات")}
               </button>
             )}
@@ -2659,7 +2661,7 @@ function App() {
               className="text-gray-400 hover:text-red-500 transition-all duration-300 bg-white p-3.5 rounded-2xl shadow-lg border border-white/20 hover:shadow-xl active:scale-90 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-300"
               title={t.logout}
             >
-              <LogOut size={22} strokeWidth={2.5} className="rotate-180" />
+              <LogOut size={22} />
             </button>
           </div>
 
@@ -2751,14 +2753,14 @@ function App() {
                     </>
                   )}
                   {can('canAddPens') && !selectedPenId && <button onClick={openAddSectionModal} className="flex items-center gap-1 px-3 h-9 bg-white text-brand-700 rounded-xl text-sm font-semibold border border-gray-200 hover:border-brand-500 transition dark:bg-slate-900 dark:border-slate-700 dark:text-orange-300 whitespace-nowrap"><Plus size={15} strokeWidth={2.5} /> {tr("قسم")}</button>}
-                  {can('canAddAnimals') && !selectedPenId && <button onClick={() => openNewSheepModal(undefined)} className="flex items-center gap-1 px-3 h-9 bg-brand-600 text-white rounded-xl text-sm font-semibold shadow-brand hover:bg-brand-700 transition dark:bg-orange-500 dark:text-slate-950 whitespace-nowrap"><Plus size={15} strokeWidth={2.5} /> {t.head}</button>}
+                  {can('canAddAnimals') && !selectedPenId && <button onClick={() => openNewSheepModal(undefined)} className="flex items-center gap-1 px-3 h-9 bg-brand-600 text-white rounded-xl text-sm font-semibold shadow-brand hover:bg-brand-700 transition dark:bg-orange-500 dark:text-slate-950 whitespace-nowrap"><Sym name="add-sheep" size={18} /> {t.head}</button>}
                   {!selectedPenId && (
                     <button
                       onClick={() => setIsChatOpen(true)}
                       className="relative flex items-center justify-center w-9 h-9 bg-white text-gray-600 rounded-xl border border-gray-200 hover:border-brand-500 hover:text-brand-600 transition dark:bg-slate-900 dark:border-slate-700 dark:text-gray-300"
                       title={tr("رسايل")}
                     >
-                      <MessageCircle size={18} />
+                      <Sym name="chat" size={20} />
                       {unreadChatCount > 0 && (
                         <span className="absolute -top-1 -start-1 flex h-4 w-4">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -2813,7 +2815,7 @@ function App() {
                       className="w-11 h-11 rounded-2xl bg-white border border-gray-200 shadow-sm flex items-center justify-center text-gray-600 hover:border-red-300 hover:text-red-500 transition dark:bg-slate-900 dark:border-slate-800 dark:text-gray-300"
                       title={t.logout}
                     >
-                      <LogOut size={20} className="rotate-180" />
+                      <LogOut size={20} />
                     </button>
                   </div>
                 </header>
@@ -2880,7 +2882,7 @@ function App() {
                        className="flex items-center gap-1.5 px-3.5 h-11 bg-white text-brand-700 rounded-2xl text-sm font-semibold border border-gray-200 hover:border-brand-500 hover:text-brand-600 transition-all dark:bg-slate-900 dark:border-slate-800 dark:text-orange-400 whitespace-nowrap shadow-sm"
                        title={tr("إعادة ترتيب الحظائر")}
                      >
-                       <ArrowRightLeft size={15} className="rotate-90" />
+                       <ArrowUpDown size={15} />
                        <span>{tr("ترتيب الحظائر")}</span>
                      </button>
                    )}
@@ -2917,7 +2919,7 @@ function App() {
                       className="pointer-events-auto h-14 ps-5 pe-6 gap-2 bg-brand-600 text-white rounded-2xl shadow-brand flex items-center justify-center font-bold hover:bg-brand-700 transition-all dark:bg-orange-500 dark:text-slate-950"
                       title={t.addBarn}
                     >
-                      <Plus size={22} strokeWidth={2.5} />
+                      <Sym name="add-barn" size={26} />
                       <span>{t.addBarn}</span>
                     </button>
                   </div>
@@ -2978,7 +2980,7 @@ function App() {
                                 className="flex items-center justify-center gap-1.5 h-10 rounded-2xl bg-white/10 border border-white/15 text-sm font-semibold text-white hover:bg-white/20 transition whitespace-nowrap"
                                 title={tr("إعادة ترتيب الأقسام")}
                               >
-                                <ArrowRightLeft size={14} className="rotate-90" />
+                                <ArrowUpDown size={14} />
                                 <span>{tr("ترتيب الأقسام")}</span>
                               </button>
                             ) : <span />}
@@ -3369,10 +3371,6 @@ function App() {
                           name, value, color: barnAnimals.find(s => s.type === name)?.tagColor || '#D7CCC8'
                         }));
 
-                        const radius = 75;
-                        const circumference = 2 * Math.PI * radius;
-                        let acc = 0;
-
                         return (
                           <>
                              {can('canViewProduction') && (
@@ -3386,39 +3384,37 @@ function App() {
                                     {tr("عرض تفاصيل الأعمار")}
                                   </button>
                                 </div>
-                                <div
-                                  onDoubleClick={() => setIsTypeAgeStatsOpen(true)}
-                                  className="bg-white/90 rounded-card p-4 shadow-sm border border-gray-100 flex items-center justify-between gap-6 dark:bg-slate-900 dark:border-slate-800 backdrop-blur-md cursor-pointer hover:shadow-md transition-shadow"
-                                  title={tr("انقر مزدوجاً لعرض تفاصيل الأعمار")}
-                                >
-                                  <div className="flex-1 grid gap-2 max-h-24 overflow-y-auto ps-2 custom-scrollbar">
-                                    {chartData.map((d, i) => (
-                                      <div key={i} className="flex items-center gap-3 p-2 rounded-xl bg-gray-50/50 dark:bg-slate-800 justify-start transition-all hover:bg-gray-100/50">
-                                        <div className="flex items-center gap-2 min-w-0">
-                                          <div className="w-2 h-2 rounded-full shrink-0 shadow-sm" style={{ backgroundColor: d.color && d.color.startsWith('#') ? d.color : (d.color === 'yellow' ? '#FDD835' : (d.color === 'red' ? '#E53935' : '#D7CCC8')) }} />
-                                          <span className="text-xs font-bold text-gray-700 dark:text-gray-300 truncate">{d.name}</span>
+                                {(() => {
+                                  const hex = (c?: string) => (c && c.startsWith('#') ? c : c === 'yellow' ? '#FDD835' : c === 'red' ? '#E53935' : '#A1887F');
+                                  const rows = chartData.map(d => {
+                                    return {
+                                      name: d.name, value: Number(d.value), color: hex(d.color),
+                                      pct: Math.round((Number(d.value) * 100) / Number(total)),
+                                    };
+                                  }).sort((a, b) => b.value - a.value);
+                                  return (
+                                    <button
+                                      type="button"
+                                      onClick={() => setIsTypeAgeStatsOpen(true)}
+                                      title={tr("عرض تفاصيل الأعمار")}
+                                      className="w-full text-start bg-white/90 rounded-card px-4 py-3.5 shadow-sm border border-gray-100 dark:bg-slate-900 dark:border-slate-800 backdrop-blur-md space-y-2.5"
+                                    >
+                                      {/* one bar per type, longest = the biggest type */}
+                                      {rows.map(r => (
+                                        <div key={r.name} className="flex items-center gap-3">
+                                          <span className="w-14 shrink-0 text-xs font-bold text-gray-700 dark:text-gray-300 truncate">{r.name}</span>
+                                          <div className="flex-1 h-2.5 rounded-full bg-gray-100 dark:bg-slate-800 overflow-hidden">
+                                            <div className="h-full rounded-full transition-all duration-700" style={{ width: `${(r.value / rows[0].value) * 100}%`, backgroundColor: r.color }} />
+                                          </div>
+                                          <span className="w-16 shrink-0 flex items-baseline justify-end gap-1.5 text-xs tabular-nums">
+                                            <b className="font-black text-gray-900 dark:text-white">{r.value}</b>
+                                            <span className="text-[11px] text-gray-400 font-bold">{r.pct}%</span>
+                                          </span>
                                         </div>
-                                        <span className="text-xs font-black text-brand-900 dark:text-gray-100 shrink-0 me-auto">{d.value}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                  <div className="relative w-20 h-20 shrink-0">
-                                    <svg viewBox="0 0 180 180" className="w-full h-full -rotate-90 filter drop-shadow-sm">
-                                      <circle cx="90" cy="90" r={radius} fill="none" stroke="#f3f4f6" strokeWidth={18} className="dark:stroke-slate-800" />
-                                      {chartData.map((d, i) => {
-                                        const p = (d.value as number) / (total as number);
-                                        const dash = p * circumference;
-                                        const off = -(acc * circumference);
-                                        acc += p;
-                                        return <circle key={i} cx="90" cy="90" r={radius} fill="none" stroke={d.color && d.color.startsWith('#') ? d.color : '#D7CCC8'} strokeWidth={18} strokeDasharray={`${dash} ${circumference}`} strokeDashoffset={off} strokeLinecap="round" className="transition-all duration-1000" />;
-                                      })}
-                                    </svg>
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
-                                      <span className="text-xl font-black text-brand-900 dark:text-gray-100">{total}</span>
-                                      <span className="text-[10px] text-gray-400 font-bold uppercase mt-1">{t.head}</span>
-                                    </div>
-                                  </div>
-                                </div>
+                                      ))}
+                                    </button>
+                                  );
+                                })()}
                               </div>
                             )}
 
@@ -3556,12 +3552,12 @@ function App() {
                 {/* Barn Secondary Navigation */}
                 <div className="fixed bottom-safe-6 end-0 start-0 z-50 flex justify-center pointer-events-none">
                    <div className="bg-white/85 backdrop-blur-xl border border-white/60 rounded-3xl shadow-2xl w-[90%] max-w-lg pointer-events-auto flex items-center justify-between px-2 py-2 animate-slide-up dark:bg-slate-900/85 dark:border-slate-800">
-                     {can('canViewFinance') && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Wallet size={24} /><span className="text-xs font-bold">{t.financials}</span></button>}
-                     <button onClick={() => setBarnTab('vaccines')} className={`nav-tab ${barnTab === 'vaccines' ? 'is-active' : ''}`}><ShieldCheck size={24} /><span className="text-xs font-bold">{t.vaccination}</span></button>
+                     {can('canViewFinance') && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Sym name="coins" size={26} /><span className="text-xs font-bold">{t.financials}</span></button>}
+                     <button onClick={() => setBarnTab('vaccines')} className={`nav-tab ${barnTab === 'vaccines' ? 'is-active' : ''}`}><Sym name="vaccine" size={26} /><span className="text-xs font-bold">{t.vaccination}</span></button>
                       <div className="relative -top-6"><button onClick={() => setIsDashboardOpen(true)} className="w-14 h-14 bg-brand-500 rounded-full shadow-brand flex items-center justify-center text-white border-4 border-paper transition-transform duration-300 ease-spring hover:scale-110 hover:rotate-90 dark:bg-orange-600 dark:border-slate-950"><Plus size={28} strokeWidth={3} /></button></div>
                      {can('canViewFeed') && <button onClick={() => setBarnTab('feed')} className={`nav-tab relative ${barnTab === 'feed' ? 'is-active' : ''}`}>
                         <div className="relative">
-                          <Wheat size={24} />
+                          <Sym name="feed" size={26} />
                           {isAnyFeedLowOrEmpty && (
                             <span className="absolute -top-1.5 -start-1.5 flex h-3.5 w-3.5 z-10">
                               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
@@ -3573,7 +3569,7 @@ function App() {
                       </button>}
                      {canSeeAlerts && <button onClick={() => setBarnTab('alerts')} className={`nav-tab relative ${barnTab === 'alerts' ? 'is-active' : ''}`}>
                         <div className="relative">
-                          <Bell size={24} className={urgentAlertCount > 0 && barnTab !== 'alerts' ? 'animate-bounce-subtle' : ''} />
+                          <Sym name="bell" size={26} className={urgentAlertCount > 0 && barnTab !== 'alerts' ? 'animate-bounce-subtle' : ''} />
                           {activeAlerts.length > 0 && (
                             <span className={`absolute -top-1.5 -start-2 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black text-white flex items-center justify-center border-2 border-white dark:border-slate-900 ${urgentAlertCount > 0 ? 'bg-red-500' : 'bg-amber-500'}`}>
                               {(urgentAlertCount || activeAlerts.length) > 99 ? '99+' : (urgentAlertCount || activeAlerts.length)}
@@ -3719,14 +3715,14 @@ function App() {
               {/* Grid Menu */}
               <div className="grid grid-cols-2 gap-4">
                 {[
-                  { id: 'feed', label: tr("إدارة الأعلاف"), icon: Wheat, color: 'text-brand-600 bg-brand-50', allowed: can('canViewReports'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('feed'); setIsReportsModalOpen(true); } },
-                  { id: 'health', label: tr("الحالة الصحية"), icon: Activity, color: 'text-brand-600 bg-brand-50', allowed: can('canViewReports'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('health'); setIsReportsModalOpen(true); } },
-                  { id: 'sales', label: tr("المبيعات"), icon: Banknote, color: 'text-brand-600 bg-brand-50', allowed: can('canViewFinance'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('sales'); setIsReportsModalOpen(true); } },
-                  { id: 'finance', label: tr("المصاريف"), icon: Wallet, color: 'text-brand-600 bg-brand-50', allowed: can('canViewFinance'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('financial'); setIsReportsModalOpen(true); } },
-                  { id: 'excluded', label: tr("المستبعدة"), icon: Skull, color: 'text-red-600 bg-red-50', allowed: can('canViewDeaths'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsDeathsModalOpen(true); } },
+                  { id: 'feed', label: tr("إدارة الأعلاف"), icon: SYM_FEED, color: 'text-brand-600 bg-brand-50', allowed: can('canViewReports'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('feed'); setIsReportsModalOpen(true); } },
+                  { id: 'health', label: tr("الحالة الصحية"), icon: SYM_SICK, color: 'text-brand-600 bg-brand-50', allowed: can('canViewReports'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('health'); setIsReportsModalOpen(true); } },
+                  { id: 'sales', label: tr("المبيعات"), icon: SYM_COINS, color: 'text-brand-600 bg-brand-50', allowed: can('canViewFinance'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('sales'); setIsReportsModalOpen(true); } },
+                  { id: 'finance', label: tr("المصاريف"), icon: SYM_EXPENSE, color: 'text-brand-600 bg-brand-50', allowed: can('canViewFinance'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setReportsInitialTab('financial'); setIsReportsModalOpen(true); } },
+                  { id: 'excluded', label: tr("المستبعدة"), icon: SYM_DEAD, color: 'text-red-600 bg-red-50', allowed: can('canViewDeaths'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsDeathsModalOpen(true); } },
                   { id: 'production', label: tr("سجل الإنتاج"), icon: BarChart3, color: 'text-brand-600 bg-brand-50', allowed: can('canViewProduction'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsStatsModalOpen(true); } },
-                  { id: 'workers', label: tr("إدارة العمال"), icon: Users, color: 'text-brand-500 bg-brand-500/10', allowed: isOwner, onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsWorkerManageOpen(true); } },
-                  { id: 'chat', label: tr("المحادثات"), icon: MessageCircle, color: 'text-brand-600 bg-brand-50', allowed: true, onClick: () => { setIsDashboardOpen(false); setIsChatOpen(true); } },
+                  { id: 'workers', label: tr("إدارة العمال"), icon: SYM_WORKER, color: 'text-brand-500 bg-brand-500/10', allowed: isOwner, onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsWorkerManageOpen(true); } },
+                  { id: 'chat', label: tr("المحادثات"), icon: SYM_CHAT, color: 'text-brand-600 bg-brand-50', allowed: true, onClick: () => { setIsDashboardOpen(false); setIsChatOpen(true); } },
                 ].filter(item => item.allowed).map(item => (
                   <button
                     key={item.id}
@@ -3757,7 +3753,7 @@ function App() {
                     }}
                     className="px-3 py-1.5 bg-paper-tint hover:bg-paper-edge dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-orange-300 text-brand-500 font-bold text-xs rounded-full transition-colors flex items-center gap-1"
                   >
-                    {tr("عرض الكل &lt;")}
+                    {tr("عرض الكل")} &lsaquo;
                   </button>
 
                   <div className="flex items-center gap-2">
@@ -3999,7 +3995,7 @@ function App() {
 
                 const allEvents = relevantLogs.map(log => {
                   let type = 'other';
-                  let icon = Calendar;
+                  let icon: React.ElementType = Calendar;
                   let color = 'text-gray-600 bg-gray-50';
 
                   if (log.action.includes('إضافة حظيرة') || log.action.includes('حظيرة')) {
@@ -4008,35 +4004,35 @@ function App() {
                     color = 'text-emerald-600 bg-emerald-50';
                   } else if (log.action.includes('تحديث الاستهلاك')) {
                     type = 'feed_update';
-                    icon = RefreshCw;
+                    icon = SYM_FEED;
                     color = 'text-orange-600 bg-orange-50';
                   } else if (log.action.includes('مخزون') || log.action.includes('أعلاف') || log.action.includes('حبوب') || log.action.includes('صنف')) {
                     type = 'feed';
-                    icon = Wheat;
+                    icon = SYM_FEED;
                     color = 'text-orange-600 bg-orange-50';
                   } else if (log.action.includes('نقل')) {
                     type = 'transfer';
-                    icon = ArrowRightLeft;
+                    icon = SYM_MOVE;
                     color = 'text-indigo-600 bg-indigo-50';
                   } else if (log.action.includes('إضافة') || log.action.includes('ولادة')) {
                     type = 'birth';
-                    icon = log.action.includes('ولادة') ? Baby : Plus;
+                    icon = log.action.includes('ولادة') ? SYM_BIRTH : SYM_ADD;
                     color = 'text-emerald-600 bg-emerald-50';
                   } else if (log.action.includes('حذف') || log.action.includes('استبعاد') || log.action.includes('وفاة') || log.action.includes('نفوق')) {
                     type = 'death';
-                    icon = Skull;
+                    icon = SYM_DEAD;
                     color = 'text-red-600 bg-red-50';
                   } else if (log.action.includes('علاج') || log.action.includes('تحصين') || log.action.includes('تلقيح') || log.action.includes('طبي')) {
                     type = 'medical';
-                    icon = Syringe;
+                    icon = SYM_VACCINE;
                     color = 'text-purple-600 bg-purple-50';
                   } else if (log.action.includes('مصروف') || log.action.includes('مبيعات') || log.action.includes('شراء') || log.action.includes('بيع') || log.action.includes('مالي')) {
                     type = 'expense';
-                    icon = Wallet;
+                    icon = SYM_COINS;
                     color = 'text-blue-600 bg-blue-50';
                   } else if (log.action.includes('تعديل') || log.action.includes('تحديث')) {
                     type = 'edit';
-                    icon = Edit;
+                    icon = SYM_EDIT;
                     color = 'text-amber-600 bg-amber-50';
                   } else if (log.action.includes('إجهاض') || log.action.includes('إلغاء')) {
                     type = 'other';
@@ -4189,7 +4185,7 @@ function App() {
                   {tr("لوحة التحكم")}
                 </button>
                 <button onClick={() => { setIsActionMenu(false); openAddBarnModal(); }} className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl transition text-gray-700 font-bold text-sm">
-                  <Plus size={18} className="text-gray-600" />
+                  <Sym name="add-barn" size={20} className="text-gray-600" />
                   {tr("إضافة حظيرة")}
                 </button>
               </div>
@@ -4749,14 +4745,14 @@ function App() {
                     {filteredLogs.map((log, idx) => {
                       const getActionInfo = (action: string) => {
                         if (action.includes('إضافة حظيرة') || action.includes('حظيرة')) return { icon: Warehouse, color: 'text-emerald-600', dotColor: 'bg-emerald-500' };
-                        if (action.includes('تحديث الاستهلاك')) return { icon: RefreshCw, color: 'text-orange-600', dotColor: 'bg-orange-500' };
-                        if (action.includes('مخزون') || action.includes('أعلاف') || action.includes('حبوب') || action.includes('صنف')) return { icon: Wheat, color: 'text-orange-600', dotColor: 'bg-orange-500' };
-                        if (action.includes('نقل')) return { icon: ArrowRightLeft, color: 'text-indigo-600', dotColor: 'bg-indigo-500' };
-                        if (action.includes('إضافة') || action.includes('ولادة')) return { icon: Baby, color: 'text-emerald-600', dotColor: 'bg-emerald-500' };
-                        if (action.includes('حذف') || action.includes('استبعاد') || action.includes('وفاة') || action.includes('نفوق')) return { icon: Skull, color: 'text-red-600', dotColor: 'bg-red-500' };
-                        if (action.includes('علاج') || action.includes('تحصين') || action.includes('تلقيح') || action.includes('طبي')) return { icon: Syringe, color: 'text-purple-600', dotColor: 'bg-purple-500' };
-                        if (action.includes('مصروف') || action.includes('مبيعات') || action.includes('شراء') || action.includes('بيع') || action.includes('مالي')) return { icon: Wallet, color: 'text-blue-600', dotColor: 'bg-blue-500' };
-                        if (action.includes('تعديل') || action.includes('تحديث')) return { icon: Edit, color: 'text-amber-600', dotColor: 'bg-amber-500' };
+                        if (action.includes('تحديث الاستهلاك')) return { icon: SYM_FEED, color: 'text-orange-600', dotColor: 'bg-orange-500' };
+                        if (action.includes('مخزون') || action.includes('أعلاف') || action.includes('حبوب') || action.includes('صنف')) return { icon: SYM_FEED, color: 'text-orange-600', dotColor: 'bg-orange-500' };
+                        if (action.includes('نقل')) return { icon: SYM_MOVE, color: 'text-indigo-600', dotColor: 'bg-indigo-500' };
+                        if (action.includes('إضافة') || action.includes('ولادة')) return { icon: SYM_ADD, color: 'text-emerald-600', dotColor: 'bg-emerald-500' };
+                        if (action.includes('حذف') || action.includes('استبعاد') || action.includes('وفاة') || action.includes('نفوق')) return { icon: SYM_DEAD, color: 'text-red-600', dotColor: 'bg-red-500' };
+                        if (action.includes('علاج') || action.includes('تحصين') || action.includes('تلقيح') || action.includes('طبي')) return { icon: SYM_VACCINE, color: 'text-purple-600', dotColor: 'bg-purple-500' };
+                        if (action.includes('مصروف') || action.includes('مبيعات') || action.includes('شراء') || action.includes('بيع') || action.includes('مالي')) return { icon: SYM_COINS, color: 'text-blue-600', dotColor: 'bg-blue-500' };
+                        if (action.includes('تعديل') || action.includes('تحديث')) return { icon: SYM_EDIT, color: 'text-amber-600', dotColor: 'bg-amber-500' };
                         return { icon: History, color: 'text-gray-600', dotColor: 'bg-gray-500' };
                       };
                       const { icon: ActionIcon, color, dotColor } = getActionInfo(log.action);

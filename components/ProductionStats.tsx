@@ -1,5 +1,6 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { X, Activity, Search, ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
+import { X, Search, ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
+import { Activity } from './symIcons';
 import { Sheep, Pen } from '../types';
 import { getAnimalAgeLabel, getPossibleAgeLabels } from '../utils/animalHelpers';
 import { db } from '../firebase';

@@ -1,6 +1,8 @@
 
 import React, { useState } from 'react';
-import { Wheat, Package, Trash2, History, AlertTriangle, CalendarDays, ChevronDown, ChevronUp, Droplets, Clock, Layers, Plus, Edit2 } from 'lucide-react';
+import { History, AlertTriangle, ChevronDown, ChevronUp, Droplets, Clock, Plus, Edit2 } from 'lucide-react';
+import { Wheat, Package, Trash2, Layers, CalendarDays } from './symIcons';
+import { Sym } from './Sym';
 import { FeedItem, FeedLogEntry } from '../types';
 import { FeedModal } from './FeedModal';
 
@@ -103,7 +105,7 @@ export const FeedManager: React.FC<FeedManagerProps> = ({ items, onUpdate, curre
          <div className="text-start flex flex-col items-end">
            <h2 className="text-sm font-extrabold text-gray-800 flex items-center gap-1.5">
              {tr("إدارة الأعلاف والمخزون")}
-             <Wheat className="text-brand-600" size={14} />
+             <Sym name="feed" className="text-brand-600" size={15} />
            </h2>
            <p className="text-[11px] font-bold text-gray-400 mt-0.5">{tr("متابعة وإدارة استهلاك الأعلاف والحبوب")}</p>
          </div>
@@ -214,7 +216,7 @@ export const FeedManager: React.FC<FeedManagerProps> = ({ items, onUpdate, curre
                       </div>
                    </div>
                    <div className={`w-12 h-12 rounded-[1rem] flex items-center justify-center ${isGrain ? 'bg-orange-50 text-orange-600' : 'bg-green-50 text-green-600'}`}>
-                      {isGrain ? <Wheat size={24} /> : <Layers size={24} />}
+                      <Sym name={isGrain ? 'feed' : 'hay'} size={26} />
                    </div>
                  </div>
                </div>

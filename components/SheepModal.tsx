@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Save, Calculator, Check, Hash, ChevronDown, Calendar, Tag, ShoppingBag, Skull, Baby } from 'lucide-react';
+import { X, Save, Calculator, Check, Hash, ChevronDown, Tag, ShoppingBag } from 'lucide-react';
+import { Skull, Baby, Calendar } from './symIcons';
 import { Sheep, SheepType, Pen } from '../types';
 import { CustomDatePicker } from './CustomDatePicker';
 import { getAnimalMetadata, generateId } from '../utils/animalHelpers';

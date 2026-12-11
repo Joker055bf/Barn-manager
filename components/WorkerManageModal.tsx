@@ -1,9 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { User, WorkerPermissions, DEFAULT_WORKER_PERMISSIONS, Pen } from '../types';
-import {
-  X, UserPlus, Trash2, Eye, EyeOff, ChevronDown, ChevronUp,
-  Dna, ShieldCheck, Wallet, Wheat, FileText, Warehouse, Skull, ArrowRightLeft, Edit3, Check, Shield, History, Activity, Lock, Camera, Bell, Archive
-} from 'lucide-react';
+import { X, UserPlus, Eye, EyeOff, ChevronDown, ChevronUp, Dna, FileText, Edit3, Check, Shield, History, Lock, Camera, Archive } from 'lucide-react';
+import { Trash2, ShieldCheck, Wallet, Wheat, Skull, ArrowRightLeft, Activity, Bell, Warehouse } from './symIcons';
 
 import { tr, isEnglish } from '../constants/i18n';
 
