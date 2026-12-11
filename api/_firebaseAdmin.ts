@@ -123,22 +123,20 @@ export async function sendToUser(userId: string, userData: any, msg: { title: st
   if (tokens.length === 0) return 0;
   const notification = { title: msg.title.slice(0, 120), body: msg.body.slice(0, 500) };
   const icon = iconUrl(msg.icon) || process.env.APP_ICON_URL;
+  // Web devices get a data-only message and our service worker (public/firebase-messaging-sw.js)
+  // shows it: when Firebase showed it automatically the per-type picture was not reliably used.
+  const data: Record<string, string> = {
+    ...notification,
+    ...(icon ? { icon } : {}),
+    ...(msg.tag ? { tag: msg.tag } : {}),
+    ...(msg.link ? { link: msg.link } : {}),
+  };
   const res = await getMessaging().sendEachForMulticast({
     tokens,
-    notification,
-    webpush: {
-      headers: { Urgency: 'high', TTL: '43200' },
-      // repeated in data so the open app (onMessage) can show the same picture
-      ...(icon || msg.tag ? { data: { ...(icon ? { icon } : {}), ...(msg.tag ? { tag: msg.tag } : {}) } } : {}),
-      notification: {
-        ...notification, dir: 'rtl' as const, lang: 'ar',
-        ...(msg.tag ? { tag: msg.tag, renotify: true } : {}),
-        ...(icon ? { icon } : {}),
-      },
-      ...(msg.link ? { fcmOptions: { link: msg.link } } : {}),
-    },
-    // Android shows the picture beside the text (and larger when the notification is expanded).
-    android: { priority: 'high', ...(icon ? { notification: { imageUrl: icon } } : {}) },
+    data,
+    webpush: { headers: { Urgency: 'high', TTL: '43200' }, data },
+    // a native Android install (if any) still needs a visible notification block
+    android: { priority: 'high', notification: { ...notification, ...(icon ? { imageUrl: icon } : {}) } },
   });
   const errors = res.responses.filter(r => !r.success).map(r => `${r.error?.code}: ${r.error?.message}`.slice(0, 300));
   lastSendErrors.set(userId, errors);

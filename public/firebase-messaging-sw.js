@@ -27,12 +27,16 @@ messaging.onBackgroundMessage((payload) => {
   // showing them again here produced every notification twice.
   if (payload.notification) return;
 
+  // The server sends data-only messages with the picture for this notification type (notify/*.png).
   const data = payload.data || {};
-  self.registration.showNotification(data.title || 'رسالة جديدة', {
+  return self.registration.showNotification(data.title || 'رسالة جديدة', {
     body: data.body || 'لديك رسالة جديدة في مدير الحظائر',
-    icon: ICON_URL,
+    icon: data.icon || ICON_URL,
     badge: ICON_URL,
     dir: 'rtl',
+    lang: 'ar',
+    ...(data.tag ? { tag: data.tag, renotify: true } : {}),
+    data: { link: data.link || APP_URL },
     vibrate: [200, 100, 200]
   });
 });
@@ -47,7 +51,7 @@ self.addEventListener('notificationclick', function(event) {
         }
       }
       if (clients.openWindow) {
-        return clients.openWindow(APP_URL);
+        return clients.openWindow((event.notification.data && event.notification.data.link) || APP_URL);
       }
     })
   );

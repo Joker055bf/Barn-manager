@@ -884,9 +884,9 @@ function App() {
                   if (Notification.permission === 'granted') {
                     // Use the picture the server chose for this notification (public/notify), not the app icon.
                     const icon = payload.data?.icon || (payload.notification as any)?.icon || new URL('icons/icon-192.png', document.baseURI).href;
-                    const title = payload.notification?.title || 'رسالة جديدة';
+                    const title = payload.data?.title || payload.notification?.title || 'رسالة جديدة';
                     const options: NotificationOptions = {
-                      body: payload.notification?.body || 'لديك رسالة جديدة في مدير الحظائر',
+                      body: payload.data?.body || payload.notification?.body || 'لديك رسالة جديدة في مدير الحظائر',
                       icon, dir: 'rtl', lang: 'ar',
                       ...(payload.data?.tag ? { tag: payload.data.tag } : {}),
                     };
