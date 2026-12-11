@@ -882,14 +882,18 @@ function App() {
                 unsubscribeOnMessage = onMessage(messaging, (payload) => {
                   console.log('Foreground Message received. ', payload);
                   if (Notification.permission === 'granted') {
-                    try {
-                      new Notification(payload.notification?.title || 'رسالة جديدة', {
-                        body: payload.notification?.body || 'لديك رسالة جديدة في مدير الحظائر',
-                        icon: new URL('icons/icon-192.png', document.baseURI).href,
-                      });
-                    } catch (e) {
-                      console.error('Failed to show foreground notification:', e);
-                    }
+                    // Use the picture the server chose for this notification (public/notify), not the app icon.
+                    const icon = payload.data?.icon || (payload.notification as any)?.icon || new URL('icons/icon-192.png', document.baseURI).href;
+                    const title = payload.notification?.title || 'رسالة جديدة';
+                    const options: NotificationOptions = {
+                      body: payload.notification?.body || 'لديك رسالة جديدة في مدير الحظائر',
+                      icon, dir: 'rtl', lang: 'ar',
+                      ...(payload.data?.tag ? { tag: payload.data.tag } : {}),
+                    };
+                    // Phones refuse `new Notification()`; the service worker can always show it.
+                    navigator.serviceWorker.getRegistration(document.baseURI)
+                      .then(reg => { if (reg) return reg.showNotification(title, options); new Notification(title, options); })
+                      .catch(e => console.error('Failed to show foreground notification:', e));
                   }
                 });
               });

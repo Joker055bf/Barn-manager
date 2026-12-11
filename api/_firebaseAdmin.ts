@@ -128,6 +128,8 @@ export async function sendToUser(userId: string, userData: any, msg: { title: st
     notification,
     webpush: {
       headers: { Urgency: 'high', TTL: '43200' },
+      // repeated in data so the open app (onMessage) can show the same picture
+      ...(icon || msg.tag ? { data: { ...(icon ? { icon } : {}), ...(msg.tag ? { tag: msg.tag } : {}) } } : {}),
       notification: {
         ...notification, dir: 'rtl' as const, lang: 'ar',
         ...(msg.tag ? { tag: msg.tag, renotify: true } : {}),
