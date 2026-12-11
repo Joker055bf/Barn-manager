@@ -165,7 +165,7 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                     animalsByClass[cls].push(s);
                 } else {
                     // Fallback for 'Unknown' or mismatch labels
-                    const unknownLabel = 'غير معروف';
+                    const unknownLabel = 'بدون تاريخ ميلاد';
                     counts[unknownLabel] = (counts[unknownLabel] || 0) + 1;
                     if (!animalsByClass[unknownLabel]) animalsByClass[unknownLabel] = [];
                     animalsByClass[unknownLabel].push(s);

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { X, ArrowRightLeft, Skull, FileText, ChevronDown } from 'lucide-react';
+import { X, ArrowRightLeft, ChevronDown } from 'lucide-react';
 import { Pen } from '../types';
 
 import { tr } from '../constants/i18n';
@@ -13,61 +13,17 @@ interface MoveSheepModalProps {
 }
 
 // Custom icons
-const SkullCrossbonesIcon: React.FC<{ size?: number }> = ({ size = 24 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 448 512"
-    fill="currentColor"
-  >
-    <path d="M439.15 453.06L297.17 384l141.99-69.06c7.9-3.95 11.11-13.56 7.15-21.46L432 264.85c-3.95-7.9-13.56-11.11-21.47-7.16L224 348.41 37.47 257.69c-7.9-3.95-17.51-.75-21.47 7.16L1.69 293.48c-3.95 7.9-.75 17.51 7.15 21.46L150.83 384 8.85 453.06c-7.9 3.95-11.11 13.56-7.15 21.47l14.31 28.63c3.95 7.9 13.56 11.11 21.47 7.15L224 419.59l186.53 90.72c7.9 3.95 17.51.75 21.47-7.15l14.31-28.63c3.95-7.91.74-17.52-7.16-21.47zM150 237.28l-5.48 25.87c-2.67 12.62 5.42 24.85 16.45 24.85h126.08c11.03 0 19.12-12.23 16.45-24.85l-5.5-25.87c41.78-22.41 70-62.75 70-109.28C368 57.31 303.53 0 224 0S80 57.31 80 128c0 46.53 28.22 86.87 70 109.28zM280 112c17.65 0 32 14.35 32 32s-14.35 32-32 32-32-14.35-32-32 14.35-32 32-32zm-112 0c17.65 0 32 14.35 32 32s-14.35 32-32 32-32-14.35-32-32 14.35-32 32-32z" />
-  </svg>
-);
-
-
-const FlyingCashIcon: React.FC<{ size?: number }> = ({ size = 24 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    {/* Bill (banknote) */}
-    <rect x="5.5" y="9" width="13" height="8" rx="1.5" />
-    <circle cx="12" cy="13" r="1.5" />
-    {/* Left wing flapping up */}
-    <path d="M5.5 11c-2-3-4.5-2.5-4.5.5 0 2 1.5 3 4.5 2" />
-    <path d="M4.5 12c-1.5-1.5-3-1-3 1 0 1 1 2.5 3 1.5" />
-    {/* Right wing flapping up */}
-    <path d="M18.5 11c2-3 4.5-2.5 4.5.5 0 2-1.5 3-4.5 2" />
-    <path d="M19.5 12c1.5-1.5 3-1 3 1 0 1-1 2.5-3 1.5" />
-  </svg>
-);
-
-const CleaverIcon: React.FC<{ size?: number }> = ({ size = 24 }) => (
-  <svg
-    width={size}
-    height={size}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    {/* Blade */}
-    <path d="M9 15l8-8 4 4-8 8-4-4z" />
-    {/* Handle */}
-    <path d="M9 15l-6 6" />
-    {/* Hole */}
-    <circle cx="17" cy="10" r="0.75" fill="currentColor" />
-  </svg>
-);
-
+// Exclusion type picker: a round picture on a tinted card (pictures in public/icons/exclusion).
+const EXCLUSION_OPTIONS: { id: 'ذبح' | 'ميت' | 'بيع' | 'آخر'; img: string; card: string; active: string; text: string }[] = [
+  { id: 'ذبح', img: 'icons/exclusion/slaughter.png', text: 'text-red-600 dark:text-red-400',
+    card: 'bg-red-50 dark:bg-red-950/20 border-red-200 dark:border-red-900/40', active: 'border-red-600 dark:border-red-500 ring-2 ring-red-600/20' },
+  { id: 'ميت', img: 'icons/exclusion/dead.png', text: 'text-rose-900 dark:text-rose-300',
+    card: 'bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/40', active: 'border-rose-900 dark:border-rose-400 ring-2 ring-rose-900/20' },
+  { id: 'بيع', img: 'icons/exclusion/sale.png', text: 'text-green-600 dark:text-green-400',
+    card: 'bg-green-50 dark:bg-green-950/20 border-green-200 dark:border-green-900/40', active: 'border-green-600 dark:border-green-500 ring-2 ring-green-600/20' },
+  { id: 'آخر', img: 'icons/exclusion/other.png', text: 'text-slate-600 dark:text-slate-300',
+    card: 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700', active: 'border-slate-600 dark:border-slate-400 ring-2 ring-slate-600/20' },
+];
 
 export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose, onMove, currentPenId, availablePens }) => {
   const [targetPenId, setTargetPenId] = useState('');
@@ -151,37 +107,32 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
       case 'ذبح':
         return {
           btnClass: 'bg-red-600 hover:bg-red-700 text-white shadow-red-600/25 dark:shadow-red-900/30',
-          icon: (
-            <div className="flex items-center gap-1">
-              <Skull size={18} />
-              <CleaverIcon size={18} />
-            </div>
-          )
+          icon: null,
         };
       case 'ميت':
         return {
           btnClass: 'bg-red-900 hover:bg-red-950 text-white shadow-red-900/30 dark:shadow-red-950/40',
-          icon: <SkullCrossbonesIcon size={20} />
+          icon: null,
         };
       case 'بيع':
         return {
           btnClass: 'bg-green-600 hover:bg-green-700 text-white shadow-green-600/25 dark:shadow-green-900/30',
-          icon: <FlyingCashIcon size={20} />
+          icon: null,
         };
       case 'آخر':
         return {
           btnClass: 'bg-slate-700 hover:bg-slate-800 text-white shadow-slate-700/25 dark:shadow-slate-800/35',
-          icon: <FileText size={20} />
+          icon: null,
         };
       default:
         return {
           btnClass: 'bg-red-600 hover:bg-red-700 text-white shadow-red-600/20',
-          icon: <Skull size={20} />
+          icon: null,
         };
     }
   };
 
-  const submitBtnTheme = isExclusion
+  const submitBtnTheme: { btnClass: string; icon: React.ReactNode } = isExclusion
     ? getExclusionTheme()
     : {
         btnClass: 'bg-brand-600 hover:bg-brand-700 text-white shadow-brand',
@@ -195,7 +146,7 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
           isExclusion ? 'bg-red-700' : 'home-hero'
         }`}>
           <h2 className="text-base font-bold flex items-center gap-2 text-white">
-            {isExclusion ? <Skull size={20} /> : <ArrowRightLeft size={20} />}
+            {!isExclusion && <ArrowRightLeft size={20} />}
             {isExclusion ? tr("الاجراءات (استبعاد الحيوان)") : tr("الاجراءات (نقل إلى قسم آخر)")}
           </h2>
           <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
@@ -268,76 +219,26 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
               <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">{tr("نوع الاستبعاد")}</label>
 
               <div className="grid grid-cols-2 gap-3">
-                {/* 1. ذبح */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExclusionType('ذبح');
-                    setReason('ذبح');
-                  }}
-                  className={`flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl border text-center transition-all duration-200 cursor-pointer ${
-                    exclusionType === 'ذبح'
-                      ? 'bg-red-600 border-red-600 text-white shadow-md shadow-red-600/20 scale-[1.02]'
-                      : 'bg-red-50/20 dark:bg-red-950/5 border border-red-100 dark:border-red-900/10 text-red-600 dark:text-red-400 hover:bg-red-50/50 dark:hover:bg-red-950/10'
-                  }`}
-                >
-                  <div className="flex items-center gap-1">
-                    <Skull size={22} />
-                    <CleaverIcon size={22} />
-                  </div>
-                  <span className="text-xs font-black">{tr("ذبح")}</span>
-                </button>
-
-                {/* 2. ميت */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExclusionType('ميت');
-                    setReason('ميت');
-                  }}
-                  className={`flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl border text-center transition-all duration-200 cursor-pointer ${
-                    exclusionType === 'ميت'
-                      ? 'bg-red-900 border-red-900 text-white shadow-md shadow-red-900/30 scale-[1.02]'
-                      : 'bg-rose-50/15 dark:bg-rose-950/5 border border-rose-100 dark:border-rose-900/10 text-rose-800 dark:text-rose-400 hover:bg-rose-50/30 dark:hover:bg-rose-950/10'
-                  }`}
-                >
-                  <SkullCrossbonesIcon />
-                  <span className="text-xs font-black">{tr("ميت")}</span>
-                </button>
-
-                {/* 3. بيع */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExclusionType('بيع');
-                    setReason('بيع');
-                  }}
-                  className={`flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl border text-center transition-all duration-200 cursor-pointer ${
-                    exclusionType === 'بيع'
-                      ? 'bg-green-600 border-green-600 text-white shadow-md shadow-green-600/20 scale-[1.02]'
-                      : 'bg-green-50/20 dark:bg-green-950/5 border border-green-100 dark:border-green-900/10 text-green-600 dark:text-green-400 hover:bg-green-50/50 dark:hover:bg-green-950/10'
-                  }`}
-                >
-                  <FlyingCashIcon />
-                  <span className="text-xs font-black">{tr("بيع")}</span>
-                </button>
-
-                {/* 4. آخر */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExclusionType('آخر');
-                    setReason('');
-                  }}
-                  className={`flex flex-col items-center justify-center gap-2.5 p-4 rounded-2xl border text-center transition-all duration-200 cursor-pointer ${
-                    exclusionType === 'آخر'
-                      ? 'bg-slate-700 border-slate-700 text-white shadow-md shadow-slate-700/25 scale-[1.02]'
-                      : 'bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50'
-                  }`}
-                >
-                  <FileText size={24} />
-                  <span className="text-xs font-black">{tr("آخر")}</span>
-                </button>
+                {EXCLUSION_OPTIONS.map(o => {
+                  const active = exclusionType === o.id;
+                  return (
+                    <button
+                      key={o.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => {
+                        setExclusionType(o.id);
+                        setReason(o.id === 'آخر' ? '' : o.id);
+                      }}
+                      className={`flex flex-col items-center justify-center gap-2 py-4 px-3 rounded-2xl border-2 text-center transition-all duration-200 cursor-pointer ${o.card} ${
+                        active ? `${o.active} scale-[1.03] shadow-md` : 'hover:brightness-[0.98]'
+                      }`}
+                    >
+                      <img src={o.img} alt="" className="w-16 h-16 select-none pointer-events-none" draggable={false} />
+                      <span className={`text-base font-black ${o.text}`}>{tr(o.id)}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               {exclusionType === 'آخر' && (

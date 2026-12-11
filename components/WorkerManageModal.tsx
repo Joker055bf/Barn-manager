@@ -2,7 +2,7 @@ import React, { useState, useRef } from 'react';
 import { User, WorkerPermissions, DEFAULT_WORKER_PERMISSIONS, Pen } from '../types';
 import {
   X, UserPlus, Trash2, Eye, EyeOff, ChevronDown, ChevronUp,
-  Dna, ShieldCheck, Wallet, Wheat, FileText, Warehouse, Skull, ArrowRightLeft, Edit3, Check, Shield, History, Activity, Lock, Camera
+  Dna, ShieldCheck, Wallet, Wheat, FileText, Warehouse, Skull, ArrowRightLeft, Edit3, Check, Shield, History, Activity, Lock, Camera, Bell, Archive
 } from 'lucide-react';
 
 import { tr, isEnglish } from '../constants/i18n';
@@ -80,6 +80,8 @@ const PERMISSION_LABELS: { key: keyof WorkerPermissions; label: string; icon: an
   { key: 'canAddDeath',      label: tr("القيام بالاستبعاد"),  icon: Skull,          color: 'text-rose-700 bg-rose-100' },
   { key: 'canViewProduction', label: tr("عرض سجل الإنتاج"),   icon: Activity,       color: 'text-purple-600 bg-purple-50' },
   { key: 'canViewEvents',    label: tr("عرض سجل الأحداث"),     icon: History,        color: 'text-pink-500 bg-pink-50' },
+  { key: 'canViewAlerts',    label: tr("عرض التنبيهات"),       icon: Bell,           color: 'text-red-500 bg-red-50' },
+  { key: 'canArchiveAlerts', label: tr("أرشفة التنبيهات"),     icon: Archive,        color: 'text-slate-600 bg-slate-100' },
   { key: 'canViewActivity',  label: tr("عرض اسم القائم بالعمل"), icon: Shield,       color: 'text-slate-600 bg-slate-100' },
   { key: 'canReorderPens',   label: tr("إعادة ترتيب الأقسام"), icon: ArrowRightLeft, color: 'text-orange-600 bg-orange-50' },
   { key: 'canAddPens',       label: tr("إضافة قسم"),          icon: Warehouse,      color: 'text-emerald-600 bg-emerald-50' },

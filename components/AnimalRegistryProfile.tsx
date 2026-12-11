@@ -307,7 +307,9 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
                     {sheep.reproductionStatus === 'mother' && (
                       <div className="bg-pink-50 border border-pink-100 text-pink-700 text-xs font-bold p-3 rounded-2xl text-center flex items-center gap-2 justify-center">
                         <Clock size={12} />
-                        <span>{tr("الوضع الحالي: حضانة ورضاعة طبيعية (متبقي")} {getLactationRemainingDays()} {tr("يوم لتتحول تلقائياً إلى غير مضرع)")}</span>
+                        <span>{getLactationRemainingDays() > 0
+                          ? tr("الوضع الحالي: حضانة ورضاعة (باقي {0} يوم على الفطام)", getLactationRemainingDays())
+                          : tr("انتهت مدة الحضانة، افطم المواليد وحوّلها إلى غير مضرع")}</span>
                       </div>
                     )}
                   </div>

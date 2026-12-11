@@ -13,14 +13,15 @@ const PUSH_API_URL: string = (import.meta as any).env?.VITE_PUSH_API_URL || '/ap
  * The server looks up the receiver's devices, checks the caller is in the same farm and honours
  * the receiver's notification settings for `kind`.
  */
-export const sendPush = async (receiverId: string, title: string, body: string, kind?: PushKind): Promise<void> => {
+/** `icon`: a picture name from public/notify (e.g. 'activity-move'); the server picks one from `kind` otherwise. */
+export const sendPush = async (receiverId: string, title: string, body: string, kind?: PushKind, icon?: string): Promise<void> => {
   const fbUser = auth.currentUser;
   if (!fbUser) return;
   const idToken = await fbUser.getIdToken();
   const res = await fetch(PUSH_API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
-    body: JSON.stringify({ receiverId, title, body, kind }),
+    body: JSON.stringify({ receiverId, title, body, kind, icon }),
   });
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
@@ -99,3 +100,7 @@ export const removeDeviceToken = async (userId: string, currentSingleToken?: str
 
 export const savePushPrefs = (userId: string, prefs: Partial<Record<PushKind, boolean>>) =>
   updateDoc(doc(db, 'users', userId), { pushPrefs: prefs });
+
+/** Hour (Saudi time) the daily alerts arrive. */
+export const savePushHour = (userId: string, hour: number) =>
+  updateDoc(doc(db, 'users', userId), { pushHour: hour });

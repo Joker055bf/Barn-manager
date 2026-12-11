@@ -104,14 +104,25 @@ const DEAD_TOKEN = new Set(['messaging/registration-token-not-registered', 'mess
 /** Error codes from the last sendToUser call per user, for diagnostics in API responses. */
 export const lastSendErrors = new Map<string, string[]>();
 
+export const SITE_URL = process.env.SITE_URL || 'https://barn-manager-eight.vercel.app/';
+/** Picture per notification type: public/notify/<name>.png (made from the app's own icons). */
+export const NOTIFY_ICONS = new Set([
+  ...['urgent', 'important', 'info'].flatMap(l =>
+    ['feed', 'vaccine', 'birth', 'sick', 'weaning', 'isolation', 'breeding', 'newborn', 'sale', 'data', 'treatment'].map(k => `${l}-${k}`)),
+  'chat', 'summary', 'app',
+  ...['death', 'exclude', 'delete', 'move', 'sale', 'expense', 'birth', 'health', 'other'].map(k => `activity-${k}`),
+]);
+const iconUrl = (name?: string) => (name && NOTIFY_ICONS.has(name) ? new URL(`notify/${name}.png`, SITE_URL).href : undefined);
+
 /**
  * Sends one notification to all of a user's devices. Tokens Google reports as dead are removed
  * from the user doc so they are not retried. Returns how many devices accepted it.
  */
-export async function sendToUser(userId: string, userData: any, msg: { title: string; body: string; tag?: string; link?: string }) {
+export async function sendToUser(userId: string, userData: any, msg: { title: string; body: string; tag?: string; link?: string; icon?: string }) {
   const tokens = userTokens(userData);
   if (tokens.length === 0) return 0;
   const notification = { title: msg.title.slice(0, 120), body: msg.body.slice(0, 500) };
+  const icon = iconUrl(msg.icon) || process.env.APP_ICON_URL;
   const res = await getMessaging().sendEachForMulticast({
     tokens,
     notification,
@@ -120,11 +131,12 @@ export async function sendToUser(userId: string, userData: any, msg: { title: st
       notification: {
         ...notification, dir: 'rtl' as const, lang: 'ar',
         ...(msg.tag ? { tag: msg.tag, renotify: true } : {}),
-        ...(process.env.APP_ICON_URL ? { icon: process.env.APP_ICON_URL } : {}),
+        ...(icon ? { icon } : {}),
       },
       ...(msg.link ? { fcmOptions: { link: msg.link } } : {}),
     },
-    android: { priority: 'high' },
+    // Android shows the picture beside the text (and larger when the notification is expanded).
+    android: { priority: 'high', ...(icon ? { notification: { imageUrl: icon } } : {}) },
   });
   const errors = res.responses.filter(r => !r.success).map(r => `${r.error?.code}: ${r.error?.message}`.slice(0, 300));
   lastSendErrors.set(userId, errors);

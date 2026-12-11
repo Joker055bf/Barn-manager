@@ -205,6 +205,8 @@ export interface WorkerPermissions {
   canEditBarns: boolean;
   canDeleteBarns: boolean;
   canViewEvents: boolean;
+  canViewAlerts: boolean;
+  canArchiveAlerts: boolean;
 }
 
 export interface ActivityEntry {
@@ -245,7 +247,9 @@ export interface User {
   /** Push tokens of every device this user enabled notifications on. */
   fcmTokens?: string[];
   /** Notification kinds switched off in Settings (missing = on). See utils/alertRules.ts. */
-  pushPrefs?: Partial<Record<'feed' | 'vaccines' | 'births' | 'summary' | 'chat' | 'activity', boolean>>;
+  pushPrefs?: Partial<Record<'feed' | 'vaccines' | 'births' | 'summary' | 'chat' | 'activity' | 'urgent' | 'important' | 'info', boolean>>;
+  /** Hour (Saudi time, 5–23) the daily alerts arrive; default 8. See api/dailyAlerts.ts. */
+  pushHour?: number;
 }
 
 export const DEFAULT_WORKER_PERMISSIONS: WorkerPermissions = {
@@ -272,4 +276,6 @@ export const DEFAULT_WORKER_PERMISSIONS: WorkerPermissions = {
   canEditBarns: false,
   canDeleteBarns: false,
   canViewEvents: true,
+  canViewAlerts: true,
+  canArchiveAlerts: false,
 };

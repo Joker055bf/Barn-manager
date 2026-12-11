@@ -10,6 +10,7 @@ import { safeStorage } from '../utils/storage';
 
 import { tr, isEnglish } from '../constants/i18n';
 import type { PushKind, PushPrefs } from '../utils/alertRules';
+import { PUSH_HOURS, pushHourOf } from '../utils/alertRules';
 
 interface SettingsModalProps {
     isOpen: boolean;
@@ -26,15 +27,25 @@ interface SettingsModalProps {
     onVerifyPassword: (password: string) => Promise<boolean>;
     onSendPasswordReset: (email: string) => Promise<void>;
     onSavePushPrefs?: (prefs: PushPrefs) => Promise<void>;
+    onSavePushHour?: (hour: number) => Promise<void>;
 }
 
-const PUSH_KIND_OPTIONS: { kind: PushKind; icon: string; label: string }[] = [
-    { kind: 'feed', icon: '🌾', label: 'نقص العلف' },
-    { kind: 'vaccines', icon: '💉', label: 'التطعيمات المستحقة' },
-    { kind: 'births', icon: '🐑', label: 'الولادات والفطام' },
-    { kind: 'summary', icon: '📊', label: 'ملخص الأسبوع (السبت)' },
+type PushOption = { kind: PushKind; icon: string; label: string; hint?: string; ownerOnly?: boolean };
+// Alerts tab notifications: which levels, then which kinds.
+const ALERT_LEVEL_OPTIONS: PushOption[] = [
+    { kind: 'urgent', icon: '🔴', label: 'عاجل', hint: 'كل يوم' },
+    { kind: 'important', icon: '🟠', label: 'مهم', hint: 'كل يوم' },
+    { kind: 'info', icon: '🔵', label: 'للعلم', hint: 'يوم السبت' },
+];
+const ALERT_KIND_OPTIONS: PushOption[] = [
+    { kind: 'feed', icon: '🌾', label: 'المخزون والعلف' },
+    { kind: 'vaccines', icon: '💉', label: 'التطعيمات والصحة' },
+    { kind: 'births', icon: '🐑', label: 'الحمل والولادات والفطام' },
+];
+const OTHER_PUSH_OPTIONS: PushOption[] = [
     { kind: 'chat', icon: '💬', label: 'الرسائل الجديدة' },
-    { kind: 'activity', icon: '👷', label: 'إجراءات العمال المهمة' },
+    { kind: 'activity', icon: '👷', label: 'إجراءات العمال المهمة', ownerOnly: true },
+    { kind: 'summary', icon: '📊', label: 'ملخص الأسبوع (السبت)', ownerOnly: true },
 ];
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -50,10 +61,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     onTestNotifications,
     onVerifyPassword,
     onSendPasswordReset,
-    onSavePushPrefs
+    onSavePushPrefs,
+    onSavePushHour
 }) => {
     const [pushPrefs, setPushPrefs] = useState<PushPrefs>(currentUser?.pushPrefs || {});
     useEffect(() => { setPushPrefs(currentUser?.pushPrefs || {}); }, [currentUser?.pushPrefs]);
+    const [pushHour, setPushHour] = useState<number>(pushHourOf(currentUser || {}));
+    useEffect(() => { setPushHour(pushHourOf(currentUser || {})); }, [currentUser?.pushHour]);
+    const hourLabel = (h: number) => language === 'en'
+        ? `${((h + 11) % 12) + 1}:00 ${h < 12 ? 'AM' : 'PM'}`
+        : `${((h + 11) % 12) + 1}:00 ${h < 12 ? 'صباحاً' : h < 16 ? 'ظهراً' : h < 18 ? 'عصراً' : 'مساءً'}`;
     const [showDataSection, setShowDataSection] = useState(false);
     const [versionTapCount, setVersionTapCount] = useState(0);
     const [importStatus, setImportStatus] = useState<string | null>(null);
@@ -628,37 +645,60 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             )}
 
                             {/* Which notifications this account receives (saved on the user doc; the server honours it) */}
-                            {onSavePushPrefs && (
-                                <div className="mt-4 pt-4 border-t border-orange-100/50 dark:border-slate-700/50 space-y-2">
-                                    <p className="text-xs font-black text-gray-700 dark:text-gray-200">{tr('الإشعارات التي تصلك')}</p>
-                                    {PUSH_KIND_OPTIONS
-                                        .filter(o => (o.kind !== 'activity' && o.kind !== 'summary') || currentUser?.role === 'owner')
-                                        .map(o => {
-                                            const on = pushPrefs[o.kind] !== false;
-                                            return (
-                                                <label key={o.kind} className="flex items-center justify-between gap-3 py-1.5 cursor-pointer">
-                                                    <span className="text-xs font-bold text-gray-600 dark:text-gray-300">{o.icon} {tr(o.label)}</span>
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={on}
-                                                        onChange={async () => {
-                                                            const next = { ...pushPrefs, [o.kind]: !on };
-                                                            setPushPrefs(next);
-                                                            try {
-                                                                await onSavePushPrefs(next);
-                                                            } catch {
-                                                                setPushPrefs(pushPrefs);
-                                                                onShowAlert?.('error', tr('خطأ'), tr('تعذر حفظ إعدادات الإشعارات'));
-                                                            }
+                            {onSavePushPrefs && (() => {
+                                const toggle = async (kind: PushKind) => {
+                                    const next = { ...pushPrefs, [kind]: pushPrefs[kind] === false };
+                                    setPushPrefs(next);
+                                    try { await onSavePushPrefs(next); }
+                                    catch { setPushPrefs(pushPrefs); onShowAlert?.('error', tr('خطأ'), tr('تعذر حفظ إعدادات الإشعارات')); }
+                                };
+                                const row = (o: PushOption) => (
+                                    <label key={o.kind} className="flex items-center justify-between gap-3 py-1.5 cursor-pointer">
+                                        <span className="text-xs font-bold text-gray-600 dark:text-gray-300">
+                                            {o.icon} {tr(o.label)}
+                                            {o.hint && <span className="text-[11px] text-gray-400 font-medium"> · {tr(o.hint)}</span>}
+                                        </span>
+                                        <input type="checkbox" checked={pushPrefs[o.kind] !== false} onChange={() => toggle(o.kind)} className="w-5 h-5 accent-brand-500 cursor-pointer" />
+                                    </label>
+                                );
+                                const card = 'rounded-2xl border border-orange-100/70 dark:border-slate-700/60 bg-white/60 dark:bg-slate-800/40 p-3.5 space-y-1';
+                                return (
+                                    <div className="mt-4 pt-4 border-t border-orange-100/50 dark:border-slate-700/50 space-y-3">
+                                        {/* Alerts */}
+                                        <div className={card}>
+                                            <p className="text-sm font-black text-gray-800 dark:text-gray-100">🔔 {tr('إشعارات التنبيهات')}</p>
+                                            <p className="text-[11px] text-gray-400 leading-relaxed pb-1">{tr('نفس تنبيهات زر «التنبيهات» في الحظيرة. تجيك لين تنحل أو تأرشفها.')}</p>
+                                            {onSavePushHour && (
+                                                <label className="flex items-center justify-between gap-3 py-2 px-3 -mx-1 rounded-xl bg-brand-500/10">
+                                                    <span className="text-xs font-black text-gray-800 dark:text-gray-100">⏰ {tr('وقت الإشعار')}</span>
+                                                    <select
+                                                        value={pushHour}
+                                                        onChange={async (e) => {
+                                                            const prev = pushHour;
+                                                            const next = Number(e.target.value);
+                                                            setPushHour(next);
+                                                            try { await onSavePushHour(next); }
+                                                            catch { setPushHour(prev); onShowAlert?.('error', tr('خطأ'), tr('تعذر حفظ إعدادات الإشعارات')); }
                                                         }}
-                                                        className="w-5 h-5 accent-brand-500 cursor-pointer"
-                                                    />
+                                                        className="h-9 px-3 rounded-xl border border-gray-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-gray-800 dark:text-gray-100 outline-none focus:ring-2 focus:ring-brand-500 cursor-pointer"
+                                                    >
+                                                        {PUSH_HOURS.map(h => <option key={h} value={h}>{hourLabel(h)}</option>)}
+                                                    </select>
                                                 </label>
-                                            );
-                                        })}
-                                    <p className="text-xs text-gray-400 leading-relaxed">{tr('تنبيهات العلف والتطعيمات والولادات تصل يومياً الساعة 8 صباحاً تقريباً.')}</p>
-                                </div>
-                            )}
+                                            )}
+                                            <p className="text-[11px] font-black text-gray-500 dark:text-gray-400 pt-2">{tr('المستويات')}</p>
+                                            {ALERT_LEVEL_OPTIONS.map(row)}
+                                            <p className="text-[11px] font-black text-gray-500 dark:text-gray-400 pt-2">{tr('الأنواع')}</p>
+                                            {ALERT_KIND_OPTIONS.map(row)}
+                                        </div>
+                                        {/* Everything else */}
+                                        <div className={card}>
+                                            <p className="text-sm font-black text-gray-800 dark:text-gray-100 pb-1">📨 {tr('إشعارات ثانية')}</p>
+                                            {OTHER_PUSH_OPTIONS.filter(o => !o.ownerOnly || currentUser?.role === 'owner').map(row)}
+                                        </div>
+                                    </div>
+                                );
+                            })()}
 
                         </div>
                     </div>

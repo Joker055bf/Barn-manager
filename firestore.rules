@@ -189,10 +189,17 @@ service cloud.firestore {
         allow create: if inFarm(farmId);
         allow update, delete: if isOwnerOf(farmId);
       }
+      // Archived alerts, one doc per barn (components/AlertsCenter.tsx). Everyone in the farm
+      // sees what is archived; only the owner or a worker allowed for that barn changes it.
+      match /alertArchive/{barnId} {
+        allow read: if inFarm(farmId);
+        allow write: if isOwnerOf(farmId)
+                     || (inFarm(farmId) && permOf(me(), 'canArchiveAlerts', barnId) == true);
+      }
       // Anything else (e.g. meta/push_alerts)
       match /{coll}/{docId=**} {
         allow read, write: if inFarm(farmId)
-          && !(coll in ['sheep', 'expenses', 'sales', 'pens', 'feed', 'deaths', 'activity']);
+          && !(coll in ['sheep', 'expenses', 'sales', 'pens', 'feed', 'deaths', 'activity', 'alertArchive']);
       }
     }
 

@@ -2,8 +2,10 @@ import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import {
   Plus, Search, MoreVertical, LayoutGrid, Calendar, ChevronLeft, ArrowRight, Star, Dna, Settings, Check, X, Filter, Target,
   Warehouse, Wheat, ShieldCheck, Activity, Wallet, Eye, Edit, Trash2, Syringe, ArrowRightLeft, Skull, FileText, LayoutDashboard, MoreHorizontal, LogOut, Users, Shield, History, Share2, Banknote, BarChart3, Baby, HeartPulse, MessageCircle, ArrowUp, ArrowDown, RefreshCw,
-  AlertTriangle, ChevronDown,
+  AlertTriangle, ChevronDown, Bell,
 } from 'lucide-react';
+import { AlertsCenter } from './components/AlertsCenter';
+import { buildAlertCenter, archiveKey, splitArchived, staleArchive, AlertArchive, CenterAlert } from './utils/alertCenter';
 
 import { PenModal } from './components/PenModal';
 import { SheepModal } from './components/SheepModal';
@@ -46,13 +48,13 @@ const colorNames: { [key: string]: string } = {
 import { translations } from './constants/translations';
 import { shareFile } from './utils/shareUtils';
 import { db, auth, getFirebaseMessaging } from './firebase';
-import { collection, doc, getDoc, onSnapshot, setDoc, updateDoc, deleteDoc, query, where, getDocs, addDoc, orderBy, limit, runTransaction, deleteField } from 'firebase/firestore';
+import { collection, doc, getDoc, onSnapshot, setDoc, updateDoc, deleteDoc, query, where, getDocs, addDoc, orderBy, limit, runTransaction, deleteField, FieldPath } from 'firebase/firestore';
 import {
   loginWithCredentials, registerOwner, resolveSessionUser, createWorkerAccount, deleteWorkerAccount,
   resetWorkerPassword, changeOwnPassword, changeUsername, changeOwnerEmail, verifyCurrentPassword,
   sendOwnerPasswordReset, logout as authLogout, authErrorMessage,
 } from './services/authService';
-import { sendPush, saveDeviceToken, removeDeviceToken, savePushPrefs, getWebPushToken } from './services/pushService';
+import { sendPush, saveDeviceToken, removeDeviceToken, savePushPrefs, savePushHour, getWebPushToken } from './services/pushService';
 import { useAuthSession } from './hooks/useAuthSession';
 import { useFarmData } from './hooks/useFarmData';
 
@@ -80,6 +82,16 @@ const OWNER_PUSH_ACTIONS = new Set([
 // A health update is only worth a push when the animal became sick, not when it recovered.
 const shouldPushOwner = (action: string, detail: string) =>
   OWNER_PUSH_ACTIONS.has(action) && !(action === 'تحديث الحالة الصحية' && detail.includes('(سليم)'));
+// An icon per action so the owner can tell at a glance what happened.
+// [word in the action, emoji for the title, picture in public/notify]
+const ACTION_ICON: [string, string, string][] = [
+  ['وفاة', '⚰️', 'activity-death'], ['استبعاد', '🚫', 'activity-exclude'], ['حذف', '🗑️', 'activity-delete'],
+  ['نقل', '🔀', 'activity-move'], ['مبيعات', '💰', 'activity-sale'], ['مصروف', '🧾', 'activity-expense'],
+  ['ولادة', '🐑', 'activity-birth'], ['الحالة الصحية', '🤒', 'activity-health'],
+];
+const actionMatch = (action: string) => ACTION_ICON.find(([k]) => action.includes(k));
+const actionIcon = (action: string) => actionMatch(action)?.[1] || '👷';
+const actionPicture = (action: string) => actionMatch(action)?.[2] || 'activity-other';
 
 function App() {
   const [activeTab, setActiveTab] = useState<'dashboard' | 'pens' | 'sheepList' | 'vaccines' | 'feed' | 'expenses'>('pens');
@@ -148,7 +160,8 @@ function App() {
 
     // Tell the owner's phone when a worker does something they would want to know about right away.
     if (currentUser.role === 'worker' && shouldPushOwner(action, detail)) {
-      sendPush(ownerId, `${currentUser.name}: ${action}`, detail, 'activity').catch(err => console.warn('Owner push failed:', err));
+      const barnName = selectedGroupId ? pens.find(p => p.id === selectedGroupId)?.name : '';
+      sendPush(ownerId, `${actionIcon(action)} ${action} · ${currentUser.name}`, barnName ? `${detail}\n📍 ${barnName}` : detail, 'activity', actionPicture(action)).catch(err => console.warn('Owner push failed:', err));
     }
   };
 
@@ -535,7 +548,7 @@ function App() {
   // Navigation State
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [selectedPenId, setSelectedPenId] = useState<string | null>(null);
-  const [barnTab, setBarnTab] = useState<'pens' | 'stock' | 'health' | 'finance' | 'feed' | 'vaccines' | 'expenses' | 'deaths'>('pens');
+  const [barnTab, setBarnTab] = useState<'pens' | 'stock' | 'health' | 'finance' | 'feed' | 'vaccines' | 'expenses' | 'deaths' | 'alerts'>('pens');
   const [returnToDashboard, setReturnToDashboard] = useState(false);
 
   // Settings State
@@ -1002,6 +1015,51 @@ function App() {
     restorePens();
   }, [ownerId, isOwner, pens, rawSheep]);
 
+  // Active animals with no section at all (empty penId) or sitting on a barn instead of inside one
+  // of its sections never show in any section list. Owner only: put each in its barn's main
+  // section (barn from the pen, else the stored barnId, else the first barn).
+  const placingSheepIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!ownerId || !isOwner || pens.length === 0 || rawSheep.length === 0) return;
+    const penById = new Map<string, Pen>(pens.map(p => [p.id, p] as [string, Pen]));
+    const isBarn = (p?: Pen) => !!p && (p.isGroup || !p.parentId);
+    const homeless = rawSheep.filter(s => {
+      if (s.exclusionDate || placingSheepIdsRef.current.has(s.id)) return false;
+      if (!s.penId) return true;
+      if (s.penId.startsWith('mortality') || s.penId.startsWith('sold') || s.penId.startsWith('death')) return false;
+      return isBarn(penById.get(s.penId));
+    });
+    if (homeless.length === 0) return;
+
+    const barns = pens.filter(p => isBarn(p) && !p.isExclusion);
+    const sectionOf = (barnId: string) => {
+      const kids = pens
+        .filter(p => p.parentId === barnId && !p.isExclusion && !p.id.includes('mortality'))
+        .sort((a, b) => (a.sortOrder ?? 9999) - (b.sortOrder ?? 9999));
+      // main section first, else the first in the user's order that isn't an isolation pen
+      return kids.find(p => p.isMain) || kids.find(p => !p.name.includes('عزل')) || kids[0];
+    };
+    homeless.forEach(s => placingSheepIdsRef.current.add(s.id));
+
+    (async () => {
+      let placed = 0;
+      for (const s of homeless) {
+        const barnId = (s.penId && isBarn(penById.get(s.penId)) ? s.penId : '') || (s.barnId && penById.has(s.barnId) ? s.barnId : '') || barns[0]?.id;
+        const target = barnId ? sectionOf(barnId) : undefined;
+        if (!target) continue; // a barn with no sections yet: leave it until one is made
+        try {
+          await updateDoc(doc(db, 'farms', ownerId as string, 'sheep', s.id), { penId: target.id, barnId });
+          placed++;
+          logActivity('نقل تلقائي', `الحيوان #${s.serialNumber} ما كان في أي قسم، تم وضعه في ${target.name}`);
+        } catch (error) {
+          console.error(`Failed to place sheep ${s.id}:`, error);
+          placingSheepIdsRef.current.delete(s.id);
+        }
+      }
+      if (placed > 0) showAlert('success', tr("تم ترتيب حيوانات بدون قسم"), tr("{0} حيوان ما كان في أي قسم، تم وضعه في القسم الرئيسي لحظيرته", placed));
+    })();
+  }, [ownerId, isOwner, pens, rawSheep]);
+
   // Click outside for custom section & barn & color filter dropdowns
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -1064,31 +1122,8 @@ function App() {
     });
   }, [feedItems, ownerId]);
 
-  // Background Breeding Timer (Revert lactation/mother status to 'empty' after 3 months / 90 days)
-  useEffect(() => {
-    if (!ownerId || rawSheep.length === 0) return;
-    const now = new Date();
-    const updateMotherStates = async () => {
-      for (const s of rawSheep) {
-        if (s.gender === 'female' && s.reproductionStatus === 'mother' && s.lactationStartDate) {
-          const start = new Date(s.lactationStartDate);
-          const diffTime = Math.abs(now.getTime() - start.getTime());
-          const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-          if (diffDays >= 90) {
-            try {
-              await updateDoc(doc(db, 'farms', ownerId, 'sheep', s.id), {
-                reproductionStatus: 'empty',
-                lactationStartDate: null
-              });
-            } catch (e) {
-              console.error("Error auto-updating breeding status for animal " + s.serialNumber, e);
-            }
-          }
-        }
-      }
-    };
-    updateMotherStates();
-  }, [rawSheep, ownerId]);
+  // A nursing mother stays "أم حضانة" past day 90 until the user weans her; the alerts tab
+  // flags it (utils/alertCenter.ts) instead of silently switching her back to empty.
 
 
   const handleSaveExpense = async (expense: Expense) => {
@@ -2164,11 +2199,13 @@ function App() {
                 );
               } else {
                 let remainingLactation = 90;
+                let lactationOverdue = 0;
                 if (sheep.lactationStartDate) {
                   const startTime = new Date(sheep.lactationStartDate).getTime();
                   if (!isNaN(startTime)) {
                     const daysLactation = Math.max(0, Math.floor((Date.now() - startTime) / (1000 * 60 * 60 * 24)));
                     remainingLactation = Math.max(0, 90 - daysLactation);
+                    lactationOverdue = Math.max(0, daysLactation - 90);
                   }
                 }
                 return (
@@ -2180,7 +2217,7 @@ function App() {
                     <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Baby size={18} /></span>
                     <span className="min-w-0">
                       <span className="block text-sm font-bold">{tr("أم حضانة")}</span>
-                      <span className="block text-[11px] opacity-75">{tr("(باقي")} {remainingLactation} {tr("يوم)")}</span>
+                      <span className="block text-[11px] opacity-75">{lactationOverdue > 0 ? tr("(انتهت المدة من {0} يوم)", lactationOverdue) : <>{tr("(باقي")} {remainingLactation} {tr("يوم)")}</>}</span>
                     </span>
                   </button>
                 );
@@ -2365,6 +2402,99 @@ function App() {
     : [];
 
   const currentMetadata = getAnimalMetadata(selectedGroup?.animalType || 'sheep');
+
+  // Alerts tab: everything needing attention in this barn, by level (عاجل / مهم / للعلم)
+  const canSeeAlerts = !!selectedGroupId && can('canViewAlerts');
+  const canArchiveAlerts = canSeeAlerts && can('canArchiveAlerts');
+  const barnAlerts = React.useMemo(
+    () => canSeeAlerts ? buildAlertCenter({ barnId: selectedGroupId, pens, sheep: allSheep, feed: can('canViewFeed') ? feedItems : [] }) : [],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [canSeeAlerts, selectedGroupId, pens, allSheep, feedItems, currentUser]
+  );
+
+  // Archived alerts for this barn (farms/{farm}/alertArchive/{barnId}), shared by the whole farm.
+  const [alertArchive, setAlertArchive] = useState<AlertArchive>({});
+  useEffect(() => {
+    setAlertArchive({});
+    if (!ownerId || !canSeeAlerts || !selectedGroupId) return;
+    return onSnapshot(
+      doc(db, 'farms', ownerId, 'alertArchive', selectedGroupId),
+      snap => setAlertArchive((snap.data()?.entries as AlertArchive) || {}),
+      err => console.warn('alert archive:', err.code)
+    );
+  }, [ownerId, canSeeAlerts, selectedGroupId]);
+
+  const activeAlerts = React.useMemo(() => splitArchived(barnAlerts, alertArchive).active, [barnAlerts, alertArchive]);
+  const urgentAlertCount = activeAlerts.filter(a => a.level === 'urgent').length;
+
+  const archiveRef = (barnId: string) => doc(db, 'farms', ownerId as string, 'alertArchive', barnId);
+  const handleArchiveAlert = (alert: CenterAlert) => {
+    if (!ownerId || !selectedGroupId) return;
+    const barnId = selectedGroupId;
+    showConfirm(
+      tr("أرشفة التنبيه؟"),
+      tr("بيختفي «{0}» من التنبيهات لكل من يشوفها. يرجع لحاله إذا ساء الوضع، وتقدر ترجعه من «المؤرشفة».", tr(alert.title)),
+      async () => {
+        const key = archiveKey(alert);
+        const prev = alertArchive[key]?.animals || [];
+        try {
+          await setDoc(archiveRef(barnId), { entries: { [key]: {
+            animals: Array.from(new Set([...prev, ...alert.animals.map(a => a.id)])),
+            at: new Date().toISOString(),
+            by: currentUser?.name || '',
+          } } }, { merge: true });
+          logActivity('أرشفة تنبيه', `${alert.title}${alert.subject ? ` — ${alert.subject}` : ''}${alert.animals.length ? ` (${alert.animals.map(a => '#' + a.serial).join('، ')})` : ''}`);
+        } catch (e) {
+          console.error(e);
+          showAlert('error', tr("خطأ"), tr("تعذّرت الأرشفة، تأكد من الصلاحيات."));
+        }
+      }
+    );
+  };
+  // Tapping an animal in an alert opens the screen that deals with that alert.
+  const openAnimalFromAlert = (id: string, alert: CenterAlert) => {
+    const s = allSheep.find(x => x.id === id);
+    if (!s) return;
+    if (alert.kind === 'vaccine' && can('canAddMedical', s.penId)) openMedicalModal(s); // opens on the due vaccines
+    else if ((alert.kind === 'sick' || alert.kind === 'treatment') && can('canAddMedical', s.penId)) openMedicalModal(s, { defaultRecordType: 'treatment' });
+    else if (alert.kind === 'data' && can('canEditAnimals', s.penId)) openEditSheepModal(s);
+    else setViewingSheep(s); // animal card: pregnancy / nursing status, move, history
+  };
+  const handleRestoreAlert = async (alert: CenterAlert) => {
+    if (!ownerId || !selectedGroupId) return;
+    const key = archiveKey(alert);
+    const left = (alertArchive[key]?.animals || []).filter(id => !alert.animals.some(a => a.id === id));
+    try {
+      await updateDoc(archiveRef(selectedGroupId), new FieldPath('entries', key), left.length ? { ...alertArchive[key], animals: left } : deleteField());
+      logActivity('إرجاع تنبيه', alert.title);
+    } catch (e) {
+      console.error(e);
+      showAlert('error', tr("خطأ"), tr("تعذّر الإرجاع، تأكد من الصلاحيات."));
+    }
+  };
+
+  // When an archived problem is over (alert gone, or its animals left it), drop it from the archive
+  // so the next occurrence shows again. Waits for the data to settle after opening the barn.
+  const archiveCleanupRef = useRef({ barnAlerts, alertArchive });
+  archiveCleanupRef.current = { barnAlerts, alertArchive };
+  useEffect(() => {
+    // Needs the full picture: someone who can't see stock would wrongly clear archived stock alerts.
+    if (!ownerId || !canArchiveAlerts || !can('canViewFeed') || !selectedGroupId || allSheep.length === 0) return;
+    if (Object.keys(alertArchive).length === 0) return;
+    const barnId = selectedGroupId;
+    const t = setTimeout(() => {
+      const { barnAlerts: cur, alertArchive: arch } = archiveCleanupRef.current;
+      const { remove, shrink } = staleArchive(cur, arch);
+      if (!remove.length && !Object.keys(shrink).length) return;
+      const args: unknown[] = [];
+      remove.forEach(k => args.push(new FieldPath('entries', k), deleteField()));
+      Object.entries(shrink).forEach(([k, ids]) => args.push(new FieldPath('entries', k), { ...arch[k], animals: ids }));
+      // updateDoc(ref, field, value, ...moreFieldsAndValues)
+      (updateDoc as any)(archiveRef(barnId), ...args).catch((e: any) => console.warn('archive cleanup:', e?.code));
+    }, 8000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ownerId, canArchiveAlerts, selectedGroupId, barnAlerts, alertArchive]);
 
   // --- Renderers ---
   const renderPenCard = (pen: Pen) => {
@@ -3415,6 +3545,7 @@ function App() {
 
                 {/* Sub-Tabs for Feed, Vaccines, Expenses */}
                 {barnTab === 'feed' && can('canViewFeed') && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4 animate-fade-in"><FeedManager items={feedItems} onUpdate={handleUpdateFeed} penId={selectedGroupId} animalType={selectedGroup?.animalType} onAddExpense={handleSaveExpense} canEdit={can('canEditFeed')} currentUser={currentUser} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
+                {barnTab === 'alerts' && canSeeAlerts && <div className="w-full min-w-0 max-w-2xl mx-auto pt-4 pb-28 px-4 animate-fade-in"><AlertsCenter alerts={barnAlerts} archive={alertArchive} canArchive={canArchiveAlerts} onArchive={handleArchiveAlert} onRestore={handleRestoreAlert} onOpenAnimal={openAnimalFromAlert} /></div>}
                 {barnTab === 'vaccines' && <div className="max-w-2xl mx-auto pt-4 pb-24 px-4 animate-fade-in flex justify-center"><VaccinationGuide sheepList={barnSheep} animalType={selectedGroup?.animalType} language={appLanguage} /></div>}
                 {barnTab === 'expenses' && can('canViewFinance') && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4 animate-fade-in"><FinanceManager penId={selectedGroupId!} expenses={expenses} sales={sales} animals={displayedSheep} animalType={selectedGroup?.animalType} onSaveExpense={handleSaveExpense} onSaveSale={handleSaveSale} onDeleteExpense={handleDeleteExpense} onDeleteSale={handleDeleteSale} canAdd={can('canAddExpenses')} canDelete={can('canDeleteExpenses')} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
 
@@ -3435,6 +3566,17 @@ function App() {
                           )}
                         </div>
                         <span className="text-xs font-bold">{t.stock}</span>
+                      </button>}
+                     {canSeeAlerts && <button onClick={() => setBarnTab('alerts')} className={`nav-tab relative ${barnTab === 'alerts' ? 'is-active' : ''}`}>
+                        <div className="relative">
+                          <Bell size={24} className={urgentAlertCount > 0 && barnTab !== 'alerts' ? 'animate-bounce-subtle' : ''} />
+                          {activeAlerts.length > 0 && (
+                            <span className={`absolute -top-1.5 -start-2 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black text-white flex items-center justify-center border-2 border-white dark:border-slate-900 ${urgentAlertCount > 0 ? 'bg-red-500' : 'bg-amber-500'}`}>
+                              {(urgentAlertCount || activeAlerts.length) > 99 ? '99+' : (urgentAlertCount || activeAlerts.length)}
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-xs font-bold">{tr("التنبيهات")}</span>
                       </button>}
                      <button onClick={() => setBarnTab('pens')} className={`nav-tab ${barnTab === 'pens' ? 'is-active' : ''}`}><Warehouse size={24} /><span className="text-xs font-bold">{t.sections}</span></button>
                    </div>
@@ -4406,6 +4548,7 @@ function App() {
         onVerifyPassword={verifyCurrentPassword}
         onSendPasswordReset={handleSendPasswordReset}
         onSavePushPrefs={currentUser ? (prefs) => savePushPrefs(currentUser.id, prefs) : undefined}
+        onSavePushHour={currentUser ? (hour) => savePushHour(currentUser.id, hour) : undefined}
         onShowAlert={showAlert}
         onTestNotifications={handleTestNotifications}
       />

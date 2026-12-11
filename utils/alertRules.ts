@@ -5,7 +5,7 @@
 //  - vaccines: recommended vaccine not yet recorded, due at birth + target age (MedicalModal.tsx).
 //  - births:   pregnant female, expected 150 days after mating (App.tsx reproduction card).
 //  - boosters: repeat dose of a yearly / 6-monthly / 3-monthly vaccine, from the last dose recorded.
-//  - weaning:  nursing mother, 90 days after birth (App.tsx turns her back to "empty" then).
+//  - weaning:  nursing mother, 90 days after birth, then weekly until she is weaned.
 //  - summary:  weekly farm report for the owner on Saturdays (see weeklySummary below).
 // Reminders fire on set days only (7 days before, the day before, the day, then weekly while
 // overdue for 4 weeks); empty feed is reminded daily because it needs action.
@@ -18,7 +18,7 @@ export type AlertKind = 'feed' | 'vaccines' | 'births' | 'weaning';
 export const ALERT_KINDS: AlertKind[] = ['feed', 'vaccines', 'births', 'weaning'];
 
 /** Kinds a user can switch off in Settings ("chat" and "activity" are sent live by api/sendPush). */
-export type PushKind = 'feed' | 'vaccines' | 'births' | 'summary' | 'chat' | 'activity';
+export type PushKind = 'feed' | 'vaccines' | 'births' | 'summary' | 'chat' | 'activity' | 'urgent' | 'important' | 'info';
 export type PushPrefs = Partial<Record<PushKind, boolean>>;
 /** Weaning reminders follow the births switch (both are the breeding cycle). */
 const prefKey = (kind: AlertKind | PushKind): PushKind => (kind === 'weaning' ? 'births' : kind);
@@ -146,12 +146,12 @@ export function computeFarmAlerts(farm: { pens: Pen[]; sheep: Sheep[]; feed: Fee
       }
     }
 
-    // weaning (no "overdue": the app ends nursing by itself on day 90)
+    // weaning: day 90, then weekly while she is still marked as nursing
     if (s.gender === 'female' && s.reproductionStatus === 'mother' && s.lactationStartDate) {
       const start = new Date(s.lactationStartDate).getTime();
       if (!isNaN(start)) {
         const days = daysFromToday(now, start + 90 * DAY);
-        if (days === 7 || days === 1 || days === 0) alerts.push({ ...base, kind: 'weaning', subject: `#${s.serialNumber}`, days });
+        if (isReminderDay(days)) alerts.push({ ...base, kind: 'weaning', subject: `#${s.serialNumber}`, days });
       }
     }
   }
@@ -171,6 +171,15 @@ export const repeatIntervalDays = (frequency?: string): number | null => {
 };
 
 // ---------- weekly summary (owner) ----------
+
+/** Daily alerts go out at the hour each user picks in Settings (Saudi time). vercel.json has one
+ *  daily cron per hour in PUSH_HOURS calling /api/dailyAlerts?hour=H (Vercel's free plan allows
+ *  each cron once a day, and runs it some time within that hour). */
+export const DEFAULT_PUSH_HOUR = 8;
+export const PUSH_HOURS = Array.from({ length: 19 }, (_, i) => i + 5); // 05:00 … 23:00
+export const pushHourOf = (u: { pushHour?: number }) =>
+  PUSH_HOURS.includes(Number(u.pushHour)) ? Number(u.pushHour) : DEFAULT_PUSH_HOUR;
+export const riyadhHour = (ms: number) => new Date(ms + RIYADH_OFFSET).getUTCHours();
 
 /** Saturday in Saudi time: the start of the working week. */
 export const isSummaryDay = (now: number) => new Date(now + RIYADH_OFFSET).getUTCDay() === 6;
@@ -208,7 +217,7 @@ export function weeklySummary(
 
 // ---------- who sees what ----------
 
-const permOf = (user: User, key: keyof WorkerPermissions, barnId: string | null) => {
+export const permOf = (user: User, key: keyof WorkerPermissions, barnId: string | null) => {
   const perBarn = barnId ? user.permissionsPerBarn?.[barnId] : undefined;
   return perBarn?.[key] ?? user.permissions?.[key] ?? DEFAULT_WORKER_PERMISSIONS[key];
 };

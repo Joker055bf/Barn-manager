@@ -53,7 +53,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const idToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
   if (!idToken) return res.status(401).json({ error: 'Missing Authorization bearer token' });
 
-  const { receiverId, title, body, kind } = req.body || {};
+  const { receiverId, title, body, kind, icon } = req.body || {};
   if (!receiverId || !title || !body) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
@@ -74,6 +74,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     const delivered = await sendToUser(receiverSnap.id, receiver, {
       title: clip(title, 120), body: clip(body, 500), tag: kind ? `${kind}-${caller.farmId}` : undefined,
+      // unknown names are ignored by sendToUser (only public/notify pictures)
+      icon: typeof icon === 'string' ? icon : kind === 'chat' ? 'chat' : kind === 'activity' ? 'activity-other' : 'app',
     });
     if (delivered === 0) {
       const devices = userTokens(receiver).length;

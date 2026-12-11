@@ -326,8 +326,21 @@ export const SheepModal: React.FC<SheepModalProps> = ({
       return;
     }
 
-    // Standard Single Save
-    // Native validation handles the checks now
+    // Standard Single Save. When adding, everything is required except the nickname and the
+    // father's number (CustomSelect fields aren't native inputs, so they're checked here).
+    if (!initialData) {
+      const missing: string[] = [];
+      if (!selectedPenId) missing.push(tr("القسم"));
+      if (!type) missing.push(tr("النوع"));
+      if (!tagColor) missing.push(tr("الشارة"));
+      if (!serialNumber.trim()) missing.push(tr("الرقم"));
+      if (!birthDate) missing.push(tr("تاريخ الميلاد"));
+      if (isSheep && source === 'born' && !motherId && !motherSearchQuery.trim()) missing.push(tr("رقم الأم"));
+      if (missing.length > 0) {
+        if (onShowAlert) onShowAlert('warning', tr("أكمل البيانات"), tr("هذي الخانات مطلوبة: {0}", missing.join('، ')));
+        return;
+      }
+    }
 
     // Validation: Check for duplicate Serial Number + Tag Color
     if (existingSheep.length > 0) {
@@ -779,7 +792,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
               {source === 'born' && (
                 <>
-                  <label className="text-xs font-bold text-gray-600 dark:text-gray-300 block mb-1">{tr("بيانات الأب والأم")} <span className="text-[11px] text-gray-400 font-normal">{tr("(اختياري)")}</span></label>
+                  <label className="text-xs font-bold text-gray-600 dark:text-gray-300 block mb-1">{tr("بيانات الأب والأم")}</label>
 
                   <div className="grid grid-cols-2 gap-3">
                     {/* Mother Selector */}
@@ -794,7 +807,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
                       return (
                         <div className="space-y-1.5 relative group/parent">
-                          <label className="text-xs font-bold text-pink-400 block text-center mb-0.5">{tr("الأم")}</label>
+                          <label className="text-xs font-bold text-pink-400 block text-center mb-0.5">{tr("الأم")} <span className="text-red-500">*</span></label>
                           <div className="flex flex-col gap-2">
                             {/* Number Input with Tooltip */}
                             <div className="relative w-full">
@@ -888,7 +901,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
                       return (
                         <div className="space-y-1.5 relative group/parent">
-                          <label className="text-xs font-bold text-blue-400 block text-center mb-0.5">{tr("الأب")}</label>
+                          <label className="text-xs font-bold text-blue-400 block text-center mb-0.5">{tr("الأب")} <span className="text-[10px] text-gray-400 font-normal">{tr("(اختياري)")}</span></label>
                           <div className="flex flex-col gap-2">
                             {/* Number Input with Tooltip */}
                             <div className="relative w-full">
