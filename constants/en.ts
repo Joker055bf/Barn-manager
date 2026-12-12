@@ -260,6 +260,7 @@ export const en: Record<string, string> = {
   "ما في حالات مرضية، كل الحلال سليم": "No sick animals; the whole herd is healthy",
   "{0} حالة": "{0} cases",
   "يظهر {0} من {1}": "Showing {0} of {1}",
+  "المجموع": "Total",
   "عرض الكل": "View all",
   "سجل العمال": "Worker log",
   "لا توجد أنشطة عمال مسجلة": "No worker activity recorded",

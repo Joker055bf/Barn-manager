@@ -57,13 +57,13 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
         <div className="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/55 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
             <div className="bg-paper rounded-sheet w-full max-w-lg max-h-[85vh] supports-[height:100dvh]:max-h-[85dvh] shadow-2xl flex flex-col overflow-hidden animate-scale-in dark:bg-slate-900 border border-gray-100/10">
                 {/* Header */}
-                <div className="home-hero px-5 py-4 text-white shrink-0">
+                <div className="home-hero px-4 py-3 text-white shrink-0">
                     <div className="flex justify-between items-center gap-3">
                         <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 shrink-0 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center">
+                            <div className="w-9 h-9 shrink-0 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center">
                                 <Sym name="summary" size={20} className="text-orange-200" />
                             </div>
-                            <h2 className="text-lg font-bold">{tr("تفاصيل الأعمار")}</h2>
+                            <h2 className="text-base font-bold">{tr("تفاصيل الأعمار")}</h2>
                         </div>
                         <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
                             <X size={20} />
@@ -72,46 +72,53 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
+                <div className="flex-1 overflow-y-auto p-3 space-y-2.5 custom-scrollbar">
                     {statsByType.length > 0 ? (
                         statsByType.map(([breed, { total, males, ageCounts, maleCounts, orderedCategories }], i) => {
                             const cats = orderedCategories.filter(cat => ageCounts[cat] > 0);
-                            const max = Math.max(1, ...cats.map(c => ageCounts[c]));
                             const tone = ['text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-400/10', 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-400/10', 'text-sky-700 bg-sky-50 dark:text-sky-300 dark:bg-sky-400/10', 'text-violet-700 bg-violet-50 dark:text-violet-300 dark:bg-violet-400/10'][i % 4];
                             return (
                                 <button
                                     key={breed}
                                     type="button"
                                     onClick={() => onSelectBreed?.(breed)}
-                                    className="w-full text-start bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700/50 shadow-sm p-4 hover:border-brand-200 active:scale-[0.99] transition"
+                                    className="w-full text-start bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700/50 shadow-sm p-3 hover:border-brand-200 active:scale-[0.99] transition"
                                 >
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className={`text-sm font-black px-2.5 py-1 rounded-lg ${tone}`}>{breed}</span>
+                                        <span className={`text-xs font-black px-2 py-0.5 rounded-md ${tone}`}>{breed}</span>
                                         <span className="flex items-baseline gap-1">
-                                            <span className="text-2xl font-black text-gray-900 dark:text-white tabular-nums leading-none">{total}</span>
+                                            <span className="text-lg font-black text-gray-900 dark:text-white tabular-nums leading-none">{total}</span>
                                             <span className="text-xs font-bold text-gray-400">{tr("رأس")}</span>
                                         </span>
                                     </div>
-                                    <div className="flex items-center gap-3 mt-2 text-[11px] font-bold">
-                                        <span className="flex items-center gap-1 text-sky-600 dark:text-sky-300"><span className="w-2 h-2 rounded-sm bg-sky-500" />♂ {tr("ذكور")} <b className="tabular-nums">{males}</b></span>
-                                        <span className="flex items-center gap-1 text-pink-600 dark:text-pink-300"><span className="w-2 h-2 rounded-sm bg-pink-500" />♀ {tr("إناث")} <b className="tabular-nums">{total - males}</b></span>
-                                    </div>
-                                    <div className="mt-3 space-y-1.5">
+                                    <div className="mt-2 rounded-xl border border-gray-100 dark:border-slate-700 overflow-hidden">
+                                        <div className="grid grid-cols-[1fr_64px_64px_44px] items-center bg-gray-50 dark:bg-slate-900 px-3 h-7 text-[10.5px] font-black">
+                                            <span className="text-gray-400">{tr("العمر")}</span>
+                                            <span className="text-center text-sky-600 dark:text-sky-300">♂ {tr("ذكور")}</span>
+                                            <span className="text-center text-pink-600 dark:text-pink-300">♀ {tr("إناث")}</span>
+                                            <span className="text-end text-gray-400">{tr("الكل")}</span>
+                                        </div>
                                         {cats.map(cat => {
-                                            const c = ageCounts[cat], m = maleCounts[cat] || 0;
+                                            const c = ageCounts[cat], m = maleCounts[cat] || 0, f = c - m;
                                             return (
-                                                <div key={cat} className="flex items-center gap-2.5">
-                                                    <span className="w-11 shrink-0 text-xs font-bold text-gray-600 dark:text-gray-300">{cat}</span>
-                                                    <span className="flex-1 h-2.5 rounded-full bg-gray-100 dark:bg-slate-900 overflow-hidden">
-                                                        <span className="flex h-full rounded-full overflow-hidden" style={{ width: `${(c / max) * 100}%` }}>
-                                                            <span className="bg-sky-500 h-full" style={{ width: `${(m / c) * 100}%` }} />
-                                                            <span className="bg-pink-500 h-full flex-1" />
-                                                        </span>
+                                                <div key={cat} className="grid grid-cols-[1fr_64px_64px_44px] items-center px-3 h-7 border-t border-gray-50 dark:border-slate-700/60">
+                                                    <span className="text-[13px] font-bold text-gray-700 dark:text-gray-200">{cat}</span>
+                                                    <span className="flex justify-center">
+                                                        <span className={`min-w-7 h-5 px-1.5 rounded-md flex items-center justify-center text-[13px] font-black tabular-nums ${m ? 'bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300' : 'text-gray-300 dark:text-slate-600'}`}>{m || '–'}</span>
                                                     </span>
-                                                    <span className="w-6 shrink-0 text-end text-xs font-black text-gray-900 dark:text-white tabular-nums">{c}</span>
+                                                    <span className="flex justify-center">
+                                                        <span className={`min-w-7 h-5 px-1.5 rounded-md flex items-center justify-center text-[13px] font-black tabular-nums ${f ? 'bg-pink-50 text-pink-700 dark:bg-pink-400/10 dark:text-pink-300' : 'text-gray-300 dark:text-slate-600'}`}>{f || '–'}</span>
+                                                    </span>
+                                                    <span className="text-end text-[13px] font-black text-gray-900 dark:text-white tabular-nums">{c}</span>
                                                 </div>
                                             );
                                         })}
+                                        <div className="grid grid-cols-[1fr_64px_64px_44px] items-center px-3 h-8 border-t border-gray-100 dark:border-slate-700 bg-gray-50/60 dark:bg-slate-900/60 text-sm font-black">
+                                            <span className="text-gray-500 dark:text-gray-400">{tr("المجموع")}</span>
+                                            <span className="text-center text-sky-700 dark:text-sky-300 tabular-nums">{males}</span>
+                                            <span className="text-center text-pink-700 dark:text-pink-300 tabular-nums">{total - males}</span>
+                                            <span className="text-end text-gray-900 dark:text-white tabular-nums">{total}</span>
+                                        </div>
                                     </div>
                                 </button>
                             );
@@ -124,7 +131,7 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
                     )}
                 </div>
 
-                <div className="py-2.5 px-5 text-center text-[11px] font-bold text-gray-400 dark:text-slate-500 border-t border-gray-100 dark:border-slate-800 shrink-0">
+                <div className="py-2 px-5 text-center text-[11px] font-bold text-gray-400 dark:text-slate-500 border-t border-gray-100 dark:border-slate-800 shrink-0">
                     {tr("اضغط على النوع لسجل الإنتاج المفصّل")}
                 </div>
             </div>
