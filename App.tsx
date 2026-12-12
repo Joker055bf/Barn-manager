@@ -30,7 +30,7 @@ import { Pen, MedicalRecord, FeedItem, FeedLogEntry, Sheep, SheepType, ChatMessa
 import CustomAlert, { AlertType } from './components/CustomAlert';
 import { CustomSelect, Option } from './components/CustomSelect';
 import type { ReportType } from './components/ReportsModal';
-import { getAnimalMetadata, calculateVaccineDueDate, getAnimalAgeLabel, generateId } from './utils/animalHelpers';
+import { getAnimalMetadata, calculateVaccineDueDate, getAnimalAgeLabel, generateId, describeSpan, pregnancyOverdueMs } from './utils/animalHelpers';
 import { projectedFeedQuantity } from './utils/alertRules';
 import { expectedBarnId } from './utils/barnScope';
 import { farmScopeFor } from './hooks/useFarmData';
@@ -2282,6 +2282,7 @@ function App() {
               } else if (sheep.reproductionStatus === 'pregnant') {
                 const daysPregnant = sheep.pregnancyDate ? Math.max(0, Math.floor((Date.now() - new Date(sheep.pregnancyDate).getTime()) / (1000 * 60 * 60 * 24))) : 0;
                 const remainingDays = Math.max(0, 150 - daysPregnant);
+                const overdueMs = pregnancyOverdueMs(sheep.pregnancyDate);
                 return (
                   <button
                     onClick={() => setReproductionConfirmState({ sheep, currentStatus: 'pregnant', nextStatus: 'mother', expectedDurationDays: 90 })}
@@ -2291,7 +2292,7 @@ function App() {
                     <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Sym name="birth" size={22} /></span>
                     <span className="min-w-0">
                       <span className="block text-sm font-bold">{tr("مضرع")}</span>
-                      <span className="block text-[11px] opacity-75">{tr("(باقي")} {remainingDays} {tr("يوم)")}</span>
+                      <span className="block text-[11px] opacity-75">{overdueMs > 0 ? tr("(متأخرة {0})", describeSpan(overdueMs)) : <>{tr("(باقي")} {remainingDays} {tr("يوم)")}</>}</span>
                     </span>
                   </button>
                 );
@@ -2315,7 +2316,7 @@ function App() {
                     <span className="ic shrink-0 w-9 h-9 rounded-xl flex items-center justify-center"><Sym name="weaning" size={22} /></span>
                     <span className="min-w-0">
                       <span className="block text-sm font-bold">{tr("أم حضانة")}</span>
-                      <span className="block text-[11px] opacity-75">{lactationOverdue > 0 ? tr("(انتهت المدة من {0} يوم)", lactationOverdue) : <>{tr("(باقي")} {remainingLactation} {tr("يوم)")}</>}</span>
+                      <span className="block text-[11px] opacity-75">{lactationOverdue > 0 ? tr("(انتهت المدة من {0})", describeSpan(Date.now() - new Date(sheep.lactationStartDate!).getTime() - 90 * 86400000)) : <>{tr("(باقي")} {remainingLactation} {tr("يوم)")}</>}</span>
                     </span>
                   </button>
                 );
@@ -2325,13 +2326,12 @@ function App() {
 
           {/* Warning if pregnant for > 5 months */}
           {sheep.gender === 'female' && sheep.reproductionStatus === 'pregnant' && sheep.pregnancyDate && (() => {
-            const start = new Date(sheep.pregnancyDate);
-            const diffDays = Math.ceil(Math.abs(Date.now() - start.getTime()) / (1000 * 60 * 60 * 24));
-            if (diffDays >= 150) {
+            const overdue = pregnancyOverdueMs(sheep.pregnancyDate);
+            if (overdue > 0) {
               return (
                 <div className="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold px-3 py-2.5 rounded-xl dark:bg-amber-900/20 dark:border-amber-800/40 dark:text-amber-300">
                   <AlertTriangle size={15} className="shrink-0 text-amber-500" />
-                  {tr("⚠️ تنبيه: مضى أكثر من 5 أشهر على الحمل!").replace('⚠️ ', '')}
+                  <span>{tr("تجاوزت 5 أشهر حمل بـ {0}، وموعد الولادة فات. تأكد منها.", describeSpan(overdue))}</span>
                 </div>
               );
             }
@@ -3623,11 +3623,11 @@ function App() {
 
                 {/* Barn Secondary Navigation */}
                 <div className="fixed bottom-safe-6 end-0 start-0 z-50 flex justify-center pointer-events-none">
-                   <div className="bg-white/85 backdrop-blur-xl border border-white/60 rounded-3xl shadow-2xl w-[90%] max-w-lg pointer-events-auto flex items-center justify-between px-2 py-2 animate-slide-up dark:bg-slate-900/85 dark:border-slate-800">
-                     {can('canViewFinance') && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Sym name="coins" size={26} /><span className="text-xs font-bold">{t.financials}</span></button>}
-                     <button onClick={() => setBarnTab('vaccines')} className={`nav-tab ${barnTab === 'vaccines' ? 'is-active' : ''}`}><Sym name="vaccine" size={26} /><span className="text-xs font-bold">{t.vaccination}</span></button>
-                      <div className="relative -top-6"><button onClick={() => setIsDashboardOpen(true)} className="w-14 h-14 bg-brand-500 rounded-full shadow-brand flex items-center justify-center text-white border-4 border-paper transition-transform duration-300 ease-spring hover:scale-110 hover:rotate-90 dark:bg-orange-600 dark:border-slate-950"><Plus size={28} strokeWidth={3} /></button></div>
-                     {can('canViewFeed') && <button onClick={() => setBarnTab('feed')} className={`nav-tab relative ${barnTab === 'feed' ? 'is-active' : ''}`}>
+                   {(() => {
+                     const tabs: React.ReactNode[] = [
+                       (can('canViewFinance') && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Sym name="coins" size={26} /><span className="text-xs font-bold">{t.financials}</span></button>),
+                       (<button onClick={() => setBarnTab('vaccines')} className={`nav-tab ${barnTab === 'vaccines' ? 'is-active' : ''}`}><Sym name="vaccine" size={26} /><span className="text-xs font-bold">{t.vaccination}</span></button>),
+                       (can('canViewFeed') && <button onClick={() => setBarnTab('feed')} className={`nav-tab relative ${barnTab === 'feed' ? 'is-active' : ''}`}>
                         <div className="relative">
                           <Sym name="feed" size={26} />
                           {isAnyFeedLowOrEmpty && (
@@ -3638,8 +3638,8 @@ function App() {
                           )}
                         </div>
                         <span className="text-xs font-bold">{t.stock}</span>
-                      </button>}
-                     {canSeeAlerts && <button onClick={() => setBarnTab('alerts')} className={`nav-tab relative ${barnTab === 'alerts' ? 'is-active' : ''}`}>
+                      </button>),
+                       (canSeeAlerts && <button onClick={() => setBarnTab('alerts')} className={`nav-tab relative ${barnTab === 'alerts' ? 'is-active' : ''}`}>
                         <div className="relative">
                           <Sym name="bell" size={26} className={urgentAlertCount > 0 && barnTab !== 'alerts' ? 'animate-bounce-subtle' : ''} />
                           {activeAlerts.length > 0 && (
@@ -3649,9 +3649,32 @@ function App() {
                           )}
                         </div>
                         <span className="text-xs font-bold">{tr("التنبيهات")}</span>
-                      </button>}
-                     <button onClick={() => setBarnTab('pens')} className={`nav-tab ${barnTab === 'pens' ? 'is-active' : ''}`}><Warehouse size={24} /><span className="text-xs font-bold">{t.sections}</span></button>
-                   </div>
+                      </button>),
+                       (<button onClick={() => setBarnTab('pens')} className={`nav-tab ${barnTab === 'pens' ? 'is-active' : ''}`}><Warehouse size={24} /><span className="text-xs font-bold">{t.sections}</span></button>),
+                     ].filter(Boolean).map((el, i) => <React.Fragment key={i}>{el}</React.Fragment>);
+                     const half = Math.ceil(tabs.length / 2);
+                     const per = Math.max(half, 1);
+                     const cell = (el: React.ReactNode, i: number) => (
+                       <div key={i} className="flex justify-center" style={{ width: `${100 / per}%` }}>{el}</div>
+                     );
+                     return (
+                       <div className="relative w-[94%] max-w-md pointer-events-auto animate-slide-up">
+                         <div className="h-[68px] bg-white/95 backdrop-blur-xl border border-gray-200/70 rounded-[26px] shadow-[0_10px_30px_-8px_rgba(0,0,0,0.25)] flex items-center px-1.5 dark:bg-slate-900/95 dark:border-slate-800 [&_.nav-tab]:w-full [&_.nav-tab]:px-0 [&_.nav-tab]:py-1.5 [&_.nav-tab]:gap-0.5 [&_.nav-tab>span]:text-[10.5px] [&_.nav-tab>span]:whitespace-nowrap">
+                           <div className="flex-1 flex items-center justify-center min-w-0">{tabs.slice(0, half).map(cell)}</div>
+                           <div className="w-[70px] shrink-0 flex items-center justify-center">
+                             <button
+                               onClick={() => setIsDashboardOpen(true)}
+                               aria-label={tr("ملخص المزرعة")}
+                               className="group w-[54px] h-[54px] rounded-[20px] bg-gradient-to-b from-brand-500 to-brand-700 text-white shadow-brand flex items-center justify-center transition-transform duration-300 ease-spring active:scale-95 dark:from-orange-400 dark:to-orange-600 dark:text-slate-950"
+                             >
+                               <LayoutGrid size={24} strokeWidth={2.4} className="transition-transform duration-300 group-hover:rotate-90" />
+                             </button>
+                           </div>
+                           <div className="flex-1 flex items-center justify-center min-w-0">{tabs.slice(half).map((el, i) => cell(el, i + 100))}</div>
+                         </div>
+                       </div>
+                     );
+                   })()}
                 </div>
               </div>
             )}

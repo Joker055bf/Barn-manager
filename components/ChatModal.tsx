@@ -504,74 +504,91 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
   }
 
   const selectedUser = users.find(u => u.id === selectedUserId);
+  const peer = isOwner ? selectedUser : users.find(u => u.role === 'owner');
+  const peerName = isOwner ? (selectedUser?.name || '') : (peer?.name || tr("المالك والمشرف"));
+  const dayLabel = (t: string) => {
+    const d = new Date(t), now = new Date();
+    const same = (x: Date, y: Date) => x.toDateString() === y.toDateString();
+    if (same(d, now)) return tr("اليوم");
+    if (same(d, new Date(now.getTime() - 86400000))) return tr("أمس");
+    return d.toLocaleDateString(appLocale, { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' });
+  };
 
   return (
     <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
       <div className="bg-paper w-full max-w-md h-[80vh] supports-[height:100dvh]:h-[80dvh] rounded-card shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
 
         {/* Header */}
-        <div className="p-4 border-b border-gray-100 bg-white dark:bg-slate-900 flex justify-between items-center shrink-0 shadow-sm z-10">
-          <div className="flex items-center gap-3">
-            {isOwner && isValidAvatar(selectedUser?.avatar) ? (
-              <img
-                src={selectedUser?.avatar}
-                className="w-9 h-9 rounded-full object-cover shadow border border-white dark:border-slate-800 shrink-0"
-                alt={selectedUser?.name}
-              />
-            ) : !isOwner && isValidAvatar(users.find(u => u.role === 'owner')?.avatar) ? (
-              <img
-                src={users.find(u => u.role === 'owner')?.avatar}
-                className="w-9 h-9 rounded-full object-cover shadow border border-white dark:border-slate-800 shrink-0"
-                alt="Owner"
-              />
-            ) : (
-              <div className="w-9 h-9 bg-orange-100 text-brand-500 rounded-full flex items-center justify-center shrink-0">
-                <User size={18} />
-              </div>
-            )}
-            <div>
-              <h3 className="font-extrabold text-sm text-gray-800 dark:text-white">
-                {isOwner ? selectedUser?.name : tr("المالك والمشرف")}
-              </h3>
-            </div>
+        <div className="home-hero px-4 py-3 text-white flex items-center gap-3 shrink-0">
+          {isOwner && (
+            <button onClick={() => setSelectedUserId(null)} className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 transition" aria-label={tr("رجوع")}>
+              <ChevronLeft size={20} className="rotate-180 ltr:rotate-0" />
+            </button>
+          )}
+          {isValidAvatar(peer?.avatar) ? (
+            <img src={peer?.avatar} className="w-10 h-10 rounded-full object-cover border-2 border-white/20 shrink-0" alt={peerName} />
+          ) : (
+            <span className="w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center text-base font-black shrink-0">
+              {peerName.trim().charAt(0) || <User size={18} />}
+            </span>
+          )}
+          <div className="flex-1 min-w-0 leading-tight text-start">
+            <h3 className="font-bold text-[15px] text-white truncate">{peerName}</h3>
+            <p className="text-[11px] text-white/60 font-semibold mt-0.5">{isOwner ? tr("عامل") : tr("المالك")}</p>
           </div>
-          <button onClick={() => isOwner ? setSelectedUserId(null) : onClose()} className="p-2 bg-gray-50 hover:bg-gray-100 rounded-full text-gray-500 transition-colors cursor-pointer dark:bg-slate-800 dark:text-gray-400">
-            <X size={18} />
+          <button onClick={onClose} className="w-9 h-9 rounded-xl bg-white/10 text-white/80 hover:bg-white/20 flex items-center justify-center shrink-0 transition" aria-label={tr("إغلاق")}>
+            <X size={20} />
           </button>
         </div>
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3.5 custom-scrollbar bg-slate-50 dark:bg-slate-900/20">
-          {messages.map((msg) => {
-            const isMe = msg.senderId === currentUser.id;
-            return (
-              <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                <div className={`rounded-[1.25rem] p-2.5 shadow-sm ${
-                  msg.type === 'audio' ? 'w-[150px] max-w-full' : 'max-w-[80%]'
-                } ${
-                  isMe
-                    ? 'bg-gradient-to-br from-brand-500 to-brand-700 text-white rounded-ss-sm shadow-premium-sm'
-                    : 'bg-white border border-gray-200 text-gray-800 rounded-se-sm dark:bg-slate-900 dark:border-slate-800 dark:text-gray-100'
-                }`}>
-                  {msg.type === 'text' ? (
-                    <p className="text-xs font-semibold leading-relaxed break-words whitespace-pre-wrap">{msg.content}</p>
-                  ) : (
-                    <AudioPlayer url={msg.content} isMe={isMe} peaks={msg.peaks} />
+        <div className="flex-1 overflow-y-auto px-3 py-4 custom-scrollbar bg-[#f3f1ea] dark:bg-slate-900/40">
+          {messages.length === 0 && !isUploading && (
+            <div className="h-full flex flex-col items-center justify-center text-center text-gray-400 gap-2">
+              <span className="w-14 h-14 rounded-full bg-white dark:bg-slate-800 flex items-center justify-center text-brand-500 shadow-sm"><MessageCircle size={26} /></span>
+              <p className="text-sm font-bold">{tr("ابدأ المحادثة مع {0}", peerName)}</p>
+            </div>
+          )}
+          <div className="space-y-1.5">
+            {messages.map((msg, i) => {
+              const isMe = msg.senderId === currentUser.id;
+              const prev = messages[i - 1];
+              const newDay = !prev || new Date(prev.timestamp).toDateString() !== new Date(msg.timestamp).toDateString();
+              const grouped = !newDay && prev && prev.senderId === msg.senderId;
+              return (
+                <React.Fragment key={msg.id}>
+                  {newDay && (
+                    <div className="flex justify-center py-2">
+                      <span className="text-[11px] font-bold text-gray-500 bg-white/80 dark:bg-slate-800 dark:text-gray-400 px-3 py-1 rounded-full shadow-sm">{dayLabel(msg.timestamp)}</span>
+                    </div>
                   )}
-                  <div className={`flex items-center justify-end gap-1 mt-1.5 ${isMe ? 'text-white/60' : 'text-gray-400'}`}>
-                    <span className="text-[10px] font-bold">
-                      {new Date(msg.timestamp).toLocaleTimeString(appLocale, { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' })}
-                    </span>
-                    {isMe && <DoubleCheck read={msg.read} isMe={isMe} />}
+                  <div className={`flex ${isMe ? 'justify-end' : 'justify-start'} ${grouped ? '' : 'pt-1.5'}`}>
+                    <div className={`px-3 pt-2 pb-1.5 shadow-sm ${msg.type === 'audio' ? 'w-[180px] max-w-full' : 'max-w-[78%]'} ${
+                      isMe
+                        ? `bg-brand-600 text-white rounded-2xl ${grouped ? '' : 'rounded-se-md'} dark:bg-orange-500 dark:text-slate-950`
+                        : `bg-white text-gray-800 rounded-2xl ${grouped ? '' : 'rounded-ss-md'} dark:bg-slate-800 dark:text-gray-100`
+                    }`}>
+                      {msg.type === 'text' ? (
+                        <p className="text-sm font-semibold leading-relaxed break-words whitespace-pre-wrap text-start">{msg.content}</p>
+                      ) : (
+                        <AudioPlayer url={msg.content} isMe={isMe} peaks={msg.peaks} />
+                      )}
+                      <div className={`flex items-center justify-end gap-1 mt-0.5 ${isMe ? 'text-white/70 dark:text-slate-900/60' : 'text-gray-400'}`}>
+                        <span className="text-[10px] font-bold tabular-nums">
+                          {new Date(msg.timestamp).toLocaleTimeString(appLocale, { hour: 'numeric', minute: '2-digit', numberingSystem: 'latn' })}
+                        </span>
+                        {isMe && <DoubleCheck read={msg.read} isMe={isMe} />}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            );
-          })}
+                </React.Fragment>
+              );
+            })}
+          </div>
           {isUploading && (
-            <div className="flex justify-end">
-              <div className="bg-gradient-to-br from-brand-500 to-brand-700 text-white rounded-[1.25rem] p-3 rounded-ss-sm flex items-center gap-2 shadow-sm opacity-90 animate-pulse">
-                <Loader2 size={12} className="animate-spin" />
+            <div className="flex justify-end mt-2">
+              <div className="bg-brand-600 text-white rounded-2xl px-3 py-2 flex items-center gap-2 shadow-sm opacity-90 animate-pulse">
+                <Loader2 size={14} className="animate-spin" />
                 <span className="text-xs font-bold">{tr("جاري إرسال التسجيل...")}</span>
               </div>
             </div>
@@ -591,28 +608,30 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <button
-                onClick={startRecording}
-                className="w-11 h-11 bg-gray-50 text-gray-500 hover:bg-gray-100 hover:text-gray-700 rounded-xl transition shrink-0 dark:bg-slate-800 dark:text-gray-400 dark:hover:bg-slate-700 flex items-center justify-center cursor-pointer border border-gray-100 dark:border-slate-800"
-              >
-                <Mic size={18} />
-              </button>
-              <div className="flex-1 relative">
+              <div className="flex-1 flex items-center h-12 bg-gray-50 border border-gray-200 rounded-full ps-4 pe-1 focus-within:border-brand-500 focus-within:bg-white transition dark:bg-slate-800 dark:border-slate-700">
                 <input
                   type="text"
                   value={inputText}
                   onChange={e => setInputText(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && handleSendText()}
                   placeholder={tr("اكتب رسالة هنا...")}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-2.5 text-xs font-semibold focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500 dark:bg-slate-800 dark:border-slate-700 dark:text-white h-11"
+                  className="flex-1 min-w-0 bg-transparent text-sm font-semibold outline-none dark:text-white"
                 />
+                <button
+                  onClick={startRecording}
+                  className="w-10 h-10 rounded-full text-gray-500 hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-slate-700 flex items-center justify-center shrink-0 transition cursor-pointer"
+                  aria-label={tr("تسجيل صوتي")}
+                >
+                  <Mic size={20} />
+                </button>
               </div>
               <button
                 onClick={handleSendText}
                 disabled={!inputText.trim()}
-                className="w-11 h-11 bg-brand-500 hover:bg-brand-700 text-white rounded-xl transition shrink-0 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer shadow-md"
+                className="w-12 h-12 rounded-full bg-brand-600 hover:bg-brand-700 text-white shrink-0 flex items-center justify-center shadow-md transition active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer dark:bg-orange-500 dark:text-slate-950"
+                aria-label={tr("إرسال")}
               >
-                <Send size={18} className="rotate-180 me-0.5" />
+                <Send size={19} className="rtl:-scale-x-100" />
               </button>
             </div>
           )}

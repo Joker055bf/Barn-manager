@@ -1,5 +1,6 @@
 import React from 'react';
-import { X, ArrowRight, Dna, Info } from 'lucide-react';
+import { X } from 'lucide-react';
+import { Sym } from './Sym';
 import { Skull, Trash2 } from './symIcons';
 import { Sheep, Pen } from '../types';
 
@@ -84,170 +85,152 @@ export const DeathsModal: React.FC<DeathsModalProps> = ({
         return true;
     });
 
+    const kindOf = (notes?: string) => {
+        const n = (notes || '').trim();
+        if (n.startsWith('ذبح')) return { label: tr("ذبح"), sym: 'slaughter', chip: 'bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300', tile: 'bg-amber-50 text-amber-600 dark:bg-amber-400/10' };
+        if (n.startsWith('ميت')) return { label: tr("ميت"), sym: 'dead', chip: 'bg-red-50 text-red-700 dark:bg-red-400/10 dark:text-red-300', tile: 'bg-red-50 text-red-600 dark:bg-red-400/10' };
+        if (n.startsWith('بيع')) return { label: tr("بيع"), sym: 'sell', chip: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300', tile: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-400/10' };
+        return { label: tr("آخر"), sym: 'exclude', chip: 'bg-gray-100 text-gray-600 dark:bg-slate-700 dark:text-gray-300', tile: 'bg-gray-100 text-gray-500 dark:bg-slate-700' };
+    };
+    const countOf = (k: string) => deaths.filter(d => {
+        const n = (d.notes || '').trim();
+        if (k === 'all') return true;
+        if (k === 'other') return !n.startsWith('ذبح') && !n.startsWith('ميت') && !n.startsWith('بيع');
+        return n.startsWith(k);
+    }).length;
+    const chip = (active: boolean) => `h-9 px-2 flex-1 justify-center rounded-full text-xs font-black transition border shrink-0 flex items-center gap-1 ${active
+        ? 'bg-red-700 border-red-700 text-white shadow-sm'
+        : 'bg-white border-gray-200 text-gray-600 hover:border-gray-300 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-300'}`;
+    const reasonText = (notes?: string) => {
+        const n = (notes || '').trim();
+        const rest = n.replace(/^(ذبح|ميت|بيع)\s*[:\-–،]?\s*/, '').trim();
+        return rest;
+    };
+
     return (
         <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/40 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-            <div className="bg-paper rounded-sheet w-full max-w-lg h-[80vh] supports-[height:100dvh]:h-[80dvh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800">
+            <div className="bg-paper rounded-sheet w-full max-w-lg h-[85vh] supports-[height:100dvh]:h-[85dvh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800">
 
                 {/* Header */}
-                <div className="bg-red-700 px-5 py-4 text-white relative overflow-hidden shrink-0">
-                    <div className="flex justify-between items-center relative z-10">
+                <div className="home-hero px-5 py-4 text-white shrink-0">
+                    <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-orange-200 shrink-0">
+                                <Sym name="exclude" size={22} />
+                            </span>
+                            <div className="leading-tight min-w-0 text-start">
+                                <h2 className="text-base font-bold">{tr("سجل الاستبعاد")}</h2>
+                                <p className="text-[11px] text-white/60 font-semibold mt-0.5 truncate">{barnName} · {tr("{0} حالة", deaths.length)}</p>
+                            </div>
+                        </div>
                         <button
                             onClick={onClose}
-                            className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition"
+                            className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition shrink-0"
+                            aria-label={tr("إغلاق")}
                         >
-                            <X size={18} />
+                            <X size={20} />
                         </button>
-
-                        <div className="flex items-center gap-3">
-                            <div>
-                                <h2 className="text-lg font-bold">{tr("سجل الاستبعاد")}</h2>
-                            </div>
-                            <div className="p-2.5 bg-white/10 rounded-xl backdrop-blur-md border border-white/10">
-                                <Skull size={20} className="text-white" />
-                            </div>
-                        </div>
-                    </div>
-                                    </div>
-
-                <div className="px-6 mt-4 space-y-3 shrink-0">
-                    <div className="bg-red-50/50 backdrop-blur-md border border-red-100 p-3 rounded-xl flex items-center justify-between dark:bg-red-900/10 dark:border-red-900/20">
-                       <span className="text-xs font-black text-red-900 dark:text-red-400">{barnName}</span>
-                       <span className="bg-red-600 text-white text-[11px] px-2.5 py-1 rounded-lg font-black">
-                           {filteredDeaths.length} {tr("من")} {deaths.length} {tr("حالات استبعاد")}
-                       </span>
-                    </div>
-
-                    {/* Filter Section */}
-                    <div className="space-y-2.5 bg-gray-50/50 dark:bg-slate-800/30 border border-gray-100 dark:border-slate-800/80 p-3 rounded-2xl">
-                        {/* Type Filter */}
-                        <div className="flex flex-col gap-1.5">
-                            <span className="text-[11px] font-black text-gray-400 dark:text-gray-500 text-start">{tr("نوع الاستبعاد")}</span>
-                            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                                {[
-                                    { id: 'all', label: tr("الكل") },
-                                    { id: 'ذبح', label: tr("ذبح") },
-                                    { id: 'ميت', label: tr("ميت") },
-                                    { id: 'بيع', label: tr("بيع") },
-                                    { id: 'other', label: tr("آخر") }
-                                ].map(t => (
-                                    <button
-                                        key={t.id}
-                                        type="button"
-                                        onClick={() => setTypeFilter(t.id as any)}
-                                        className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all duration-200 border cursor-pointer shrink-0 ${
-                                            typeFilter === t.id
-                                                ? 'bg-red-900 border-red-900 text-white shadow-md shadow-red-950/20'
-                                                : 'bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-slate-600'
-                                        }`}
-                                    >
-                                        {t.label}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Date Filter */}
-                        <div className="flex flex-col gap-1.5">
-                            <span className="text-[11px] font-black text-gray-400 dark:text-gray-500 text-start">{tr("تاريخ الاستبعاد")}</span>
-                            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                                {[
-                                    { id: 'all', label: tr("الكل") },
-                                    { id: 'day', label: tr("يوم") },
-                                    { id: 'week', label: tr("أسبوع") },
-                                    { id: 'month', label: tr("شهر") },
-                                    { id: 'year', label: tr("سنة") }
-                                ].map(d => (
-                                    <button
-                                        key={d.id}
-                                        type="button"
-                                        onClick={() => setDateFilter(d.id as any)}
-                                        className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all duration-200 border cursor-pointer shrink-0 ${
-                                            dateFilter === d.id
-                                                ? 'bg-red-900 border-red-900 text-white shadow-md shadow-red-950/20'
-                                                : 'bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700 text-gray-500 dark:text-gray-400 hover:border-gray-300 dark:hover:border-slate-600'
-                                        }`}
-                                    >
-                                        {d.label}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
                     </div>
                 </div>
 
+                <div className="px-4 pt-3 pb-2 space-y-2 shrink-0 border-b border-gray-100 dark:border-slate-800">
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                        {[
+                            { id: 'all', label: tr("الكل") },
+                            { id: 'ذبح', label: tr("ذبح") },
+                            { id: 'ميت', label: tr("ميت") },
+                            { id: 'بيع', label: tr("بيع") },
+                            { id: 'other', label: tr("آخر") }
+                        ].map(t => (
+                            <button key={t.id} type="button" onClick={() => setTypeFilter(t.id as any)} className={chip(typeFilter === t.id)}>
+                                {t.label}
+                                <span className={`text-[10px] tabular-nums ${typeFilter === t.id ? 'text-white/70' : 'text-gray-400'}`}>{countOf(t.id)}</span>
+                            </button>
+                        ))}
+                    </div>
+                    <div className="flex items-center gap-1 bg-gray-100/80 dark:bg-slate-800 rounded-xl p-1">
+                        {[
+                            { id: 'all', label: tr("الكل") },
+                            { id: 'day', label: tr("يوم") },
+                            { id: 'week', label: tr("أسبوع") },
+                            { id: 'month', label: tr("شهر") },
+                            { id: 'year', label: tr("سنة") }
+                        ].map(d => (
+                            <button
+                                key={d.id}
+                                type="button"
+                                onClick={() => setDateFilter(d.id as any)}
+                                className={`flex-1 h-8 rounded-lg text-xs font-black transition ${dateFilter === d.id ? 'bg-white text-gray-900 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}
+                            >
+                                {d.label}
+                            </button>
+                        ))}
+                    </div>
+                    {filteredDeaths.length !== deaths.length && (
+                        <p className="text-[11px] font-bold text-gray-400 text-start">{tr("يظهر {0} من {1}", filteredDeaths.length, deaths.length)}</p>
+                    )}
+                </div>
+
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
+                <div className="flex-1 overflow-y-auto p-4 space-y-2.5 custom-scrollbar">
                     {filteredDeaths.length > 0 ? (
-                        filteredDeaths.map((sheep) => (
-                            <div key={sheep.id} className="bg-white border border-gray-100 rounded-2xl p-4 transition-all hover:shadow-xl dark:bg-slate-800 dark:border-slate-700">
-                                <div className="flex items-center justify-between mb-3">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-9 h-9 rounded-xl bg-red-50 flex items-center justify-center text-red-600 relative shrink-0 dark:bg-red-900/20">
-                                            <Skull size={18} />
-                                            {sheep._count && sheep._count > 1 && (
-                                                <span className="absolute -top-1 -start-1 bg-red-600 text-white text-[11px] w-4.5 h-4.5 rounded-md flex items-center justify-center font-black">
-                                                    {sheep._count}
-                                                </span>
+                        filteredDeaths.map((sheep) => {
+                            const k = kindOf(sheep.notes);
+                            const reason = reasonText(sheep.notes);
+                            const penName = pens.find(p => p.id === sheep.penId)?.name;
+                            const mom = getParentSerial(sheep.motherId);
+                            const dad = getParentSerial(sheep.fatherId);
+                            return (
+                            <div key={sheep.id} className="bg-white border border-gray-100 rounded-2xl p-3.5 dark:bg-slate-800 dark:border-slate-700">
+                                <div className="flex items-center gap-3">
+                                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center relative shrink-0 ${k.tile}`}>
+                                        <Sym name={k.sym} size={22} />
+                                        {sheep._count && sheep._count > 1 && (
+                                            <span className="absolute -top-1.5 -start-1.5 bg-red-600 text-white text-[10px] min-w-5 h-5 px-1 rounded-full flex items-center justify-center font-black">
+                                                {sheep._count}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                        <div className="flex items-center gap-1.5">
+                                            {sheep.tagColor && (
+                                                <span className="w-2.5 h-2.5 rounded-full border border-black/10 shrink-0" style={{ backgroundColor: sheep.tagColor }} />
                                             )}
+                                            <h4 className="font-black text-gray-900 text-[15px] dark:text-white tabular-nums">#{sheep.serialNumber}</h4>
+                                            <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${k.chip}`}>{k.label}</span>
                                         </div>
-                                        <div>
-                                            <h4 className="font-black text-gray-900 text-sm dark:text-white flex items-center gap-1.5">
-                                                {sheep.tagColor && (
-                                                    <div className="w-2 h-2 rounded-full border border-gray-100 shadow-sm" style={{ backgroundColor: sheep.tagColor }} />
-                                                )}
-                                                #{sheep.serialNumber}
-                                            </h4>
-                                            <div className="text-[11px] text-gray-400 font-bold flex items-center gap-1.5 mt-0.5">
-                                                <span>{tr(sheep.type)}</span>
-                                                <span className="text-gray-200">/</span>
-                                                <span>{sheep.gender === 'male' ? tr("ذكر") : tr("أنثى")}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    {isOwner && (
-                                        <button
-                                            onClick={() => onDelete(sheep.id)}
-                                            className="p-2 bg-gray-50 text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all dark:bg-slate-900 dark:text-slate-600 dark:hover:bg-red-900/20"
-                                        >
-                                            <Trash2 size={14} />
-                                        </button>
-                                    )}
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-3">
-                                    <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-50 dark:bg-slate-900 dark:border-slate-800">
-                                        <p className="text-[10px] font-black text-gray-400 mb-0.5 leading-none">{tr("العمر عند الاستبعاد")}</p>
-                                        <p className="text-xs font-black text-gray-800 dark:text-gray-200">
-                                            {calculateAgeDisplay(sheep.birthDate)}
+                                        <p className="text-xs text-gray-500 dark:text-gray-400 font-bold mt-0.5 truncate">
+                                            {tr(sheep.type)} · <span className={sheep.gender === 'male' ? 'text-sky-600' : 'text-pink-600'}>{sheep.gender === 'male' ? `♂ ${tr("ذكر")}` : `♀ ${tr("أنثى")}`}</span> · {calculateAgeDisplay(sheep.birthDate)}
                                         </p>
                                     </div>
-                                    <div className="bg-gray-50/50 p-3 rounded-xl border border-gray-50 dark:bg-slate-900 dark:border-slate-800">
-                                        <p className="text-[10px] font-black text-gray-400 mb-0.5 leading-none">{tr("تاريخ الاستبعاد")}</p>
-                                        <p className="text-xs font-black text-red-600">
-                                            {sheep.exclusionDate ? new Date(sheep.exclusionDate).toLocaleDateString('en-GB') : '-'}
-                                        </p>
+                                    <div className="text-end shrink-0">
+                                        <p className="text-xs font-black text-gray-700 dark:text-gray-200 tabular-nums" dir="ltr">{sheep.exclusionDate ? new Date(sheep.exclusionDate).toLocaleDateString('en-GB') : '-'}</p>
+                                        {isOwner && (
+                                            <button
+                                                onClick={() => onDelete(sheep.id)}
+                                                className="mt-1 w-8 h-8 inline-flex items-center justify-center text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-lg transition dark:text-slate-500 dark:hover:bg-red-900/20"
+                                                aria-label={tr("حذف")}
+                                            >
+                                                <Trash2 size={15} />
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
 
-                                <div className="mt-3 p-3 bg-orange-50/30 rounded-xl border border-orange-50 dark:bg-orange-900/5 dark:border-orange-900/10">
-                                    <p className="text-[10px] font-black text-brand-500 mb-0.5 leading-none">{tr("ملاحظات وسبب الاستبعاد")}</p>
-                                    <p className="text-[12.5px] font-bold text-gray-600 italic ltr:text-end rtl:text-start dark:text-gray-400">
-                                        "{sheep.notes || tr("لم يتم تحديد سبب الاستبعاد بالتفصيل")}"
-                                    </p>
-                                </div>
+                                {reason && (
+                                    <p className="mt-2.5 text-[13px] font-semibold text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-slate-900 rounded-xl px-3 py-2 text-start">{reason}</p>
+                                )}
 
-                                <div className="mt-4 flex items-center justify-between text-[10px] font-black text-gray-400 border-t border-gray-50 pt-3 dark:border-slate-700">
-                                    <div className="flex items-center gap-1.5">
-                                        <Dna size={10} className="opacity-40" />
-                                        <span>{tr("الأم:")}{getParentSerial(sheep.motherId)} {tr("/ الأب:")}{getParentSerial(sheep.fatherId)}</span>
+                                {(penName || mom !== '-' || dad !== '-') && (
+                                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-gray-500 dark:text-gray-400">
+                                        {penName && <span className="px-2 py-1 rounded-lg bg-gray-50 dark:bg-slate-900">{tr("القسم")}: {penName}</span>}
+                                        {mom !== '-' && <span className="px-2 py-1 rounded-lg bg-pink-50 text-pink-700 dark:bg-pink-400/10 dark:text-pink-300">{tr("الأم")} #{mom}</span>}
+                                        {dad !== '-' && <span className="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">{tr("الأب")} #{dad}</span>}
                                     </div>
-                                    <div className="flex items-center gap-1 bg-gray-50 px-1.5 py-0.5 rounded-md dark:bg-slate-900">
-                                        <Info size={8} />
-                                        <span>{tr("الموقع:")} {pens.find(p => p.id === sheep.penId)?.name || tr("غير معروف")}</span>
-                                    </div>
-                                </div>
+                                )}
                             </div>
-                        ))
+                            );
+                        })
                     ) : deaths.length > 0 ? (
                         <div className="flex flex-col items-center justify-center py-16 text-gray-400 bg-white border border-gray-100 rounded-2xl dark:bg-slate-800 dark:border-slate-700">
                             <div className="bg-gray-50 p-6 rounded-xl mb-4 dark:bg-slate-900">

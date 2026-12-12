@@ -1,6 +1,33 @@
 import { Bird, Cat, Dog, Fish, Rabbit, Squirrel, Warehouse, Wheat, Zap, Info, ShieldCheck, DollarSign, Activity } from 'lucide-react';
 import React from 'react';
 import { VACCINES, VaccineInfo } from '../constants/vaccines';
+import { tr } from '../constants/i18n';
+
+
+/** How long a span of time is, in words: hours under a day, then days, then months and days, then years. */
+export const describeSpan = (ms: number): string => {
+  const t = tr;
+  const hours = Math.floor(ms / 3600000);
+  if (hours < 24) return hours <= 0 ? t('أقل من ساعة') : t('{0} ساعة', hours);
+  const days = Math.floor(hours / 24);
+  if (days < 30) return t('{0} يوم', days);
+  const years = Math.floor(days / 365);
+  const months = Math.floor((days % 365) / 30);
+  const rest = (days % 365) % 30;
+  const parts: string[] = [];
+  if (years) parts.push(t('{0} سنة', years));
+  if (months) parts.push(t('{0} شهر', months));
+  if (rest) parts.push(t('{0} يوم', rest));
+  return parts.join(t(' و '));
+};
+
+/** Pregnancy is due after 150 days; returns ms past that, or 0 if not overdue. */
+export const pregnancyOverdueMs = (pregnancyDate?: string): number => {
+  if (!pregnancyDate) return 0;
+  const start = new Date(pregnancyDate).getTime();
+  if (isNaN(start)) return 0;
+  return Math.max(0, Date.now() - (start + 150 * 86400000));
+};
 
 export const generateId = () => {
     return (typeof crypto !== 'undefined' && crypto.randomUUID) 

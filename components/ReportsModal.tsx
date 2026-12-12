@@ -617,18 +617,24 @@ export function ReportsModal({
                                 <div className="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-6 shadow-sm border border-gray-100/50 dark:bg-slate-900 dark:border-slate-800">
                                     {activeReport === 'feed' && (
                                         <div className="space-y-4">
-                                            <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4 dark:border-slate-800">
+                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
+
+                                                <div className="flex items-center gap-2.5">
+
+                                                    <div className="w-9 h-9 bg-orange-50 rounded-xl flex items-center justify-center text-orange-600 dark:bg-orange-900/20">
+
+                                                        <Sym name="feed" size={18} />
+
+                                                    </div>
+
+                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("تقرير المخزون")}</h3>
+
+                                                </div>
                                                 {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="p-2 bg-paper-tint hover:bg-gray-100 rounded-lg text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
+                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
                                                         <Share2 size={16} />
                                                     </button>
                                                 ) : <div />}
-                                                <div className="flex items-center gap-2">
-                                                    <h3 className="font-bold text-brand-700 text-sm dark:text-white">{tr("تقرير المخزون")}</h3>
-                                                    <div className="w-8 h-8 bg-orange-50 rounded-lg flex items-center justify-center text-orange-600 dark:bg-orange-900/20">
-                                                        <Sym name="feed" size={16} />
-                                                    </div>
-                                                </div>
                                             </div>
                                             <div className="overflow-hidden rounded-xl border border-gray-50 dark:border-slate-700">
                                                 <table className="w-full text-start border-collapse">
@@ -687,125 +693,141 @@ export function ReportsModal({
 
                                     {activeReport === 'financial' && (
                                         <div className="space-y-4">
-                                            <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4 dark:border-slate-800">
+                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
+
+                                                <div className="flex items-center gap-2.5">
+
+                                                    <div className="w-9 h-9 bg-brand-50 rounded-xl flex items-center justify-center text-brand-600 dark:bg-brand-900/20">
+
+                                                        <Wallet size={18} />
+
+                                                    </div>
+
+                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("سجل المصروفات")}</h3>
+
+                                                </div>
                                                 {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="p-2 bg-paper-tint hover:bg-gray-100 rounded-lg text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
+                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
                                                         <Share2 size={16} />
                                                     </button>
                                                 ) : <div />}
-                                                <div className="flex items-center gap-2">
-                                                    <h3 className="font-bold text-brand-700 text-sm dark:text-white">{tr("سجل المصروفات")}</h3>
-                                                    <div className="w-8 h-8 bg-brand-50 rounded-lg flex items-center justify-center text-brand-600 dark:bg-brand-900/20">
-                                                        <Wallet size={16} />
-                                                    </div>
-                                                </div>
                                             </div>
 
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                                <div className="bg-gray-50/50 p-3.5 rounded-xl border border-gray-50 dark:bg-slate-900 dark:border-slate-800">
-                                                    <h4 className="text-[11px] font-black text-gray-400 mb-2">{tr("التوزيع حسب الفئة")}</h4>
-                                                    <div className="space-y-2">
-                                                        {Object.entries(expenseCategories).map(([cat, amount]) => (
-                                                            <div key={cat} className="flex justify-between items-center group">
-                                                                <span className="text-xs font-bold text-gray-700 dark:text-gray-400 group-hover:text-brand-600 transition-colors">{categoryTranslations[cat] || cat}</span>
-                                                                <span className="text-xs font-black text-gray-900 dark:text-white">{amount.toLocaleString()} {tr("ريال")}</span>
+                                            {(() => {
+                                                const cats = (Object.entries(expenseCategories) as [string, number][]).sort((x, y) => y[1] - x[1]);
+                                                const CAT_COLORS = ['bg-amber-500', 'bg-sky-500', 'bg-violet-500', 'bg-rose-500', 'bg-teal-500'];
+                                                const list = [...expenseRecords].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                                                return (<>
+                                                    <div className="rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 text-white p-4 shadow-md">
+                                                        <p className="text-[11px] font-bold text-white/60">{tr("إجمالي المصاريف")}</p>
+                                                        <p className="text-3xl font-black tabular-nums mt-1" dir="ltr">{totalExpenses.toLocaleString('en-US')} <span className="text-sm font-bold">{tr("ريال")}</span></p>
+                                                        <p className="text-[11px] font-semibold text-white/60 mt-1">{tr("{0} عملية", list.length)}</p>
+                                                    </div>
+                                                    {cats.length > 0 && (
+                                                        <div className="rounded-2xl border border-gray-100 dark:border-slate-800 p-4 space-y-3">
+                                                            <h4 className="text-xs font-black text-gray-500">{tr("التوزيع حسب الفئة")}</h4>
+                                                            <div className="flex h-2.5 rounded-full overflow-hidden bg-gray-100 dark:bg-slate-800">
+                                                                {cats.map(([cat, amt], i) => <span key={cat} className={CAT_COLORS[i % CAT_COLORS.length]} style={{ width: `${(amt / (totalExpenses || 1)) * 100}%` }} />)}
+                                                            </div>
+                                                            {cats.map(([cat, amt], i) => (
+                                                                <div key={cat} className="flex items-center justify-between gap-2">
+                                                                    <span className="flex items-center gap-2 text-sm font-bold text-gray-700 dark:text-gray-300">
+                                                                        <span className={`w-2.5 h-2.5 rounded-sm ${CAT_COLORS[i % CAT_COLORS.length]}`} />
+                                                                        {categoryTranslations[cat] || cat}
+                                                                        <span className="text-[11px] text-gray-400 tabular-nums">{Math.round((amt / (totalExpenses || 1)) * 100)}%</span>
+                                                                    </span>
+                                                                    <span className="text-sm font-black text-gray-900 dark:text-white tabular-nums" dir="ltr">{amt.toLocaleString('en-US')} <span className="text-[11px] font-bold text-gray-400">{tr("ريال")}</span></span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                    <div className="rounded-2xl border border-gray-100 dark:border-slate-800 divide-y divide-gray-50 dark:divide-slate-800 overflow-hidden">
+                                                        {list.map(exp => (
+                                                            <div key={exp.id} className="flex items-center gap-3 px-3.5 py-2.5">
+                                                                <div className="flex-1 min-w-0">
+                                                                    <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{exp.title}</p>
+                                                                    <p className="text-[11px] font-semibold text-gray-400 tabular-nums text-start">{new Date(exp.date).toLocaleDateString('en-GB')}</p>
+                                                                </div>
+                                                                <span className="text-sm font-black text-red-600 dark:text-red-400 tabular-nums shrink-0" dir="ltr">{exp.amount.toLocaleString('en-US')} <span className="text-[11px] font-bold">{tr("ريال")}</span></span>
                                                             </div>
                                                         ))}
                                                     </div>
-                                                </div>
-                                                <div className="bg-brand-600 p-4 rounded-xl shadow-md flex flex-col justify-center text-white relative overflow-hidden">
-                                                    <div className="relative z-10">
-                                                        <h4 className="text-[10px] font-black text-brand-100/60 mb-0.5">{tr("إجمالي المصاريف")}</h4>
-                                                        <div className="text-xl font-black">{totalExpenses.toLocaleString()} <span className="text-xs font-bold">{tr("ريال")}</span></div>
-                                                    </div>
-                                                    <div className="absolute -start-6 -bottom-6 w-16 h-16 bg-white/10 rounded-full blur-xl" />
-                                                </div>
-                                            </div>
-
-                                            <div className="rounded-xl border border-gray-50 overflow-hidden dark:border-slate-800">
-                                                <table className="w-full text-start border-collapse">
-                                                    <thead>
-                                                        <tr className="bg-gray-50/50 dark:bg-slate-900">
-                                                            <th className="p-2.5 px-3 font-black text-[11px] text-gray-400">{tr("التاريخ")}</th>
-                                                            <th className="p-2.5 px-3 font-black text-[11px] text-gray-400">{tr("الصنف")}</th>
-                                                            <th className="p-2.5 px-3 font-black text-[11px] text-gray-400 text-end">{tr("المبلغ")}</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
-                                                        {expenseRecords.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(exp => (
-                                                            <tr key={exp.id} className="hover:bg-brand-50/30 transition-colors dark:hover:bg-slate-800/50">
-                                                                <td className="p-2.5 px-3 text-xs text-gray-500 font-bold dark:text-gray-500" dir="ltr">{new Date(exp.date).toLocaleDateString('en-GB')}</td>
-                                                                <td className="p-2.5 px-3 font-bold text-gray-900 dark:text-white text-xs">{exp.title}</td>
-                                                                <td className="p-2.5 px-3 text-end font-bold text-brand-600 dark:text-brand-400 text-xs">{exp.amount.toLocaleString()} {tr("ريال")}</td>
-                                                            </tr>
-                                                        ))}
-                                                    </tbody>
-                                                </table>
-                                            </div>
+                                                </>);
+                                            })()}
                                         </div>
                                     )}
 
                                     {activeReport === 'sales' && (
                                         <div className="space-y-4">
-                                            <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4 dark:border-slate-800">
+                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
+
+                                                <div className="flex items-center gap-2.5">
+
+                                                    <div className="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 dark:bg-emerald-900/20">
+
+                                                        <Banknote size={18} />
+
+                                                    </div>
+
+                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("تقرير المبيعات")}</h3>
+
+                                                </div>
                                                 {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="p-2 bg-paper-tint hover:bg-gray-100 rounded-lg text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
+                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
                                                         <Share2 size={16} />
                                                     </button>
                                                 ) : <div />}
-                                                <div className="flex items-center gap-2">
-                                                    <h3 className="font-bold text-brand-700 text-sm dark:text-white">{tr("تقرير المبيعات")}</h3>
-                                                    <div className="w-8 h-8 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 dark:bg-emerald-900/20">
-                                                        <Banknote size={16} />
+                                            </div>
+
+                                            {(() => {
+                                                const list = [...salesRecords].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+                                                return (<>
+                                                    <div className="rounded-2xl bg-gradient-to-br from-emerald-600 to-emerald-800 text-white p-4 shadow-md">
+                                                        <p className="text-[11px] font-bold text-white/60">{tr("صافي المبيعات")}</p>
+                                                        <p className="text-3xl font-black tabular-nums mt-1" dir="ltr">{totalSalesValue.toLocaleString('en-US')} <span className="text-sm font-bold">{tr("ريال")}</span></p>
+                                                        <p className="text-[11px] font-semibold text-white/60 mt-1">{tr("{0} عملية", list.length)}</p>
                                                     </div>
-                                                </div>
-                                            </div>
-
-                                            <div className="bg-gradient-to-br from-emerald-600 to-green-800 py-3 px-4 rounded-xl shadow-md flex justify-center items-center text-white relative overflow-hidden h-16">
-                                                <div className="relative z-10 text-center">
-                                                    <p className="text-[10px] font-black text-emerald-100/60 mb-0.5">{tr("صافي المبيعات")}</p>
-                                                    <h2 className="text-xl font-black">{totalSalesValue.toLocaleString()} <span className="text-xs">{tr("ريال")}</span></h2>
-                                                </div>
-                                                <div className="absolute -start-10 top-0 w-24 h-24 bg-white/5 rounded-full blur-2xl" />
-                                            </div>
-
-                                            <div className="rounded-xl border border-gray-50 overflow-hidden dark:border-slate-800">
-                                                <table className="w-full text-start border-collapse">
-                                                    <thead>
-                                                        <tr className="bg-gray-50/50 dark:bg-slate-900">
-                                                            <th className="p-2.5 px-3 font-black text-[11px] text-gray-400">{tr("التاريخ")}</th>
-                                                            <th className="p-2.5 px-3 font-black text-[11px] text-gray-400">{tr("العملية")}</th>
-                                                            <th className="p-2.5 px-3 font-black text-[11px] text-gray-400 text-end">{tr("المبلغ")}</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
-                                                        {salesRecords.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(exp => (
-                                                            <tr key={exp.id} className="hover:bg-emerald-50/30 transition-colors dark:hover:bg-slate-800/50">
-                                                                <td className="p-2.5 px-3 text-xs text-gray-500 font-bold" dir="ltr">{new Date(exp.date).toLocaleDateString('en-GB')}</td>
-                                                                <td className="p-2.5 px-3 font-bold text-gray-900 dark:text-white text-xs">{exp.title}</td>
-                                                                <td className="p-2.5 px-3 text-end font-bold text-emerald-600 dark:text-emerald-400 text-xs">{exp.amount.toLocaleString()} {tr("ريال")}</td>
-                                                            </tr>
-                                                        ))}
-                                                    </tbody>
-                                                </table>
-                                            </div>
+                                                    {list.length === 0 ? (
+                                                        <div className="rounded-2xl border border-dashed border-gray-200 dark:border-slate-700 py-10 text-center text-sm font-bold text-gray-400">{tr("لا توجد مبيعات بعد")}</div>
+                                                    ) : (
+                                                        <div className="rounded-2xl border border-gray-100 dark:border-slate-800 divide-y divide-gray-50 dark:divide-slate-800 overflow-hidden">
+                                                            {list.map(exp => (
+                                                                <div key={exp.id} className="flex items-center gap-3 px-3.5 py-2.5">
+                                                                    <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-400/10 flex items-center justify-center shrink-0"><Banknote size={18} /></span>
+                                                                    <div className="flex-1 min-w-0">
+                                                                        <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{exp.title}</p>
+                                                                        <p className="text-[11px] font-semibold text-gray-400 tabular-nums text-start">{new Date(exp.date).toLocaleDateString('en-GB')}</p>
+                                                                    </div>
+                                                                    <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0" dir="ltr">{exp.amount.toLocaleString('en-US')} <span className="text-[11px] font-bold">{tr("ريال")}</span></span>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
+                                                </>);
+                                            })()}
                                         </div>
                                     )}
 
                                     {activeReport === 'mortality' && (
                                         <div className="space-y-4">
-                                            <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4 dark:border-slate-800">
+                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
+
+                                                <div className="flex items-center gap-2.5">
+
+                                                    <div className="w-9 h-9 bg-red-50 rounded-xl flex items-center justify-center text-red-600 dark:bg-red-900/20">
+
+                                                        <Skull size={18} />
+
+                                                    </div>
+
+                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("سجل النفوق والنافق")}</h3>
+
+                                                </div>
                                                 {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="p-2 bg-paper-tint hover:bg-gray-100 rounded-lg text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
+                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
                                                         <Share2 size={16} />
                                                     </button>
                                                 ) : <div />}
-                                                <div className="flex items-center gap-2">
-                                                    <h3 className="font-bold text-brand-700 text-sm dark:text-white">{tr("سجل النفوق والنافق")}</h3>
-                                                    <div className="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-600 dark:bg-red-900/20">
-                                                        <Skull size={16} />
-                                                    </div>
-                                                </div>
                                             </div>
                                             <div className="bg-red-50/50 backdrop-blur-md p-3 rounded-xl border border-red-100 flex justify-between items-center dark:bg-red-900/10 dark:border-red-900/20">
                                                 <span className="text-xs font-bold text-red-900 dark:text-red-400">{tr("معدل الخسارة الكلية")}</span>
@@ -827,30 +849,62 @@ export function ReportsModal({
 
                                     {activeReport === 'health' && (
                                         <div className="space-y-4">
-                                            <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4 dark:border-slate-800">
+                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
+
+                                                <div className="flex items-center gap-2.5">
+
+                                                    <div className="w-9 h-9 bg-brand-50 rounded-xl flex items-center justify-center text-brand-600 dark:bg-brand-900/20">
+
+                                                        <Activity size={18} />
+
+                                                    </div>
+
+                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("تقرير السلامة الحيوية")}</h3>
+
+                                                </div>
                                                 {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="p-2 bg-paper-tint hover:bg-gray-100 rounded-lg text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
+                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
                                                         <Share2 size={16} />
                                                     </button>
                                                 ) : <div />}
-                                                <div className="flex items-center gap-2">
-                                                    <h3 className="font-bold text-brand-700 text-sm dark:text-white">{tr("تقرير السلامة الحيوية")}</h3>
-                                                    <div className="w-8 h-8 bg-brand-50 rounded-lg flex items-center justify-center text-brand-600 dark:bg-brand-900/20">
-                                                        <Activity size={16} />
-                                                    </div>
-                                                </div>
                                             </div>
 
-                                            <div className="grid grid-cols-2 gap-3">
-                                                <div className="bg-emerald-50 rounded-xl p-3.5 border border-emerald-100 text-center dark:bg-emerald-900/10 dark:border-emerald-900/20">
-                                                    <p className="text-[11px] font-black text-emerald-800 dark:text-emerald-400 mb-1">{tr("إجمالي السليم")}</p>
-                                                    <p className="text-xl font-black text-emerald-600">{healthyCount}</p>
-                                                </div>
-                                                <div className="bg-red-50 rounded-xl p-3.5 border border-red-100 text-center dark:bg-red-900/10 dark:border-red-900/20">
-                                                    <p className="text-[11px] font-black text-red-800 dark:text-red-400 mb-1">{tr("الحالات المرضية")}</p>
-                                                    <p className="text-xl font-black text-red-600">{sickCount}</p>
-                                                </div>
-                                            </div>
+                                            {(() => {
+                                                const total = healthyCount + sickCount;
+                                                const pct = total ? Math.round((healthyCount / total) * 100) : 100;
+                                                return (
+                                                    <div className="rounded-2xl border border-gray-100 dark:border-slate-800 p-4">
+                                                        <div className="flex items-end justify-between">
+                                                            <div>
+                                                                <p className="text-[11px] font-bold text-gray-400">{tr("نسبة السليم")}</p>
+                                                                <p className="text-3xl font-black text-emerald-600 tabular-nums leading-tight">{pct}%</p>
+                                                            </div>
+                                                            <p className="text-xs font-bold text-gray-400 tabular-nums">{tr("{0} رأس", total)}</p>
+                                                        </div>
+                                                        <div className="flex h-2.5 rounded-full overflow-hidden bg-gray-100 dark:bg-slate-800 mt-3">
+                                                            <span className="bg-emerald-500" style={{ width: `${pct}%` }} />
+                                                            <span className="bg-red-500 flex-1" style={{ display: sickCount ? undefined : 'none' }} />
+                                                        </div>
+                                                        <div className="grid grid-cols-2 gap-2 mt-3">
+                                                            <div className="rounded-xl bg-emerald-50 dark:bg-emerald-400/10 px-3 py-2.5 flex items-center gap-2.5">
+                                                                <span className="w-9 h-9 rounded-lg bg-white/70 dark:bg-slate-900 text-emerald-600 flex items-center justify-center"><Sym name="isolation" size={20} /></span>
+                                                                <div>
+                                                                    <p className="text-xl font-black text-emerald-700 dark:text-emerald-300 tabular-nums leading-none">{healthyCount}</p>
+                                                                    <p className="text-[11px] font-bold text-emerald-700/70 dark:text-emerald-300/70 mt-1">{tr("سليم")}</p>
+                                                                </div>
+                                                            </div>
+                                                            <div className="rounded-xl bg-red-50 dark:bg-red-400/10 px-3 py-2.5 flex items-center gap-2.5">
+                                                                <span className="w-9 h-9 rounded-lg bg-white/70 dark:bg-slate-900 text-red-600 flex items-center justify-center"><Sym name="sick" size={20} /></span>
+                                                                <div>
+                                                                    <p className="text-xl font-black text-red-700 dark:text-red-300 tabular-nums leading-none">{sickCount}</p>
+                                                                    <p className="text-[11px] font-bold text-red-700/70 dark:text-red-300/70 mt-1">{tr("مريض")}</p>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        {sickCount === 0 && <p className="text-xs font-bold text-emerald-600 text-center mt-3">{tr("ما في حالات مرضية، كل الحلال سليم")}</p>}
+                                                    </div>
+                                                );
+                                            })()}
 
                                             {sickCount > 0 && (
                                                 <div className="space-y-2">
@@ -893,18 +947,24 @@ export function ReportsModal({
 
                                      {activeReport === 'production' && (
                                         <div className="space-y-4">
-                                            <div className="flex items-center justify-between border-b border-gray-100 pb-3 mb-4 dark:border-slate-800">
+                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
+
+                                                <div className="flex items-center gap-2.5">
+
+                                                    <div className="w-9 h-9 bg-purple-50 rounded-xl flex items-center justify-center text-purple-600 dark:bg-purple-900/20">
+
+                                                        <BarChart3 size={18} />
+
+                                                    </div>
+
+                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("سجل الإنتاج والمواليد")}</h3>
+
+                                                </div>
                                                 {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="p-2 bg-paper-tint hover:bg-gray-100 rounded-lg text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
+                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
                                                         <Share2 size={16} />
                                                     </button>
                                                 ) : <div />}
-                                                <div className="flex items-center gap-2">
-                                                    <h3 className="font-bold text-brand-700 text-sm dark:text-white">{tr("سجل الإنتاج والمواليد")}</h3>
-                                                    <div className="w-8 h-8 bg-purple-50 rounded-lg flex items-center justify-center text-purple-600 dark:bg-purple-900/20">
-                                                        <BarChart3 size={16} />
-                                                    </div>
-                                                </div>
                                             </div>
 
                                             <div className="grid grid-cols-2 gap-3">

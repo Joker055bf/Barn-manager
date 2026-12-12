@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { X, Trophy, AlertCircle } from 'lucide-react';
+import { X, AlertCircle } from 'lucide-react';
+import { Sym } from './Sym';
 import { Sheep } from '../types';
 import { getAnimalAgeLabel, getPossibleAgeLabels } from '../utils/animalHelpers';
 
@@ -15,7 +16,7 @@ interface TypeAgeStatsModalProps {
 export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, onClose, sheep, onSelectBreed }) => {
     const statsByType = useMemo(() => {
         // Group sheep by type/breed
-        const grouped: Record<string, { total: number; ageCounts: Record<string, number>; orderedCategories: string[] }> = {};
+        const grouped: Record<string, { total: number; males: number; ageCounts: Record<string, number>; maleCounts: Record<string, number>; orderedCategories: string[] }> = {};
 
         sheep.forEach((s) => {
             const typeLabel = s.type;
@@ -32,13 +33,19 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
 
                 grouped[typeLabel] = {
                     total: 0,
+                    males: 0,
                     ageCounts: {},
+                    maleCounts: {},
                     orderedCategories
                 };
             }
 
             grouped[typeLabel].total += 1;
             grouped[typeLabel].ageCounts[ageLabel] = (grouped[typeLabel].ageCounts[ageLabel] || 0) + 1;
+            if (s.gender === 'male') {
+                grouped[typeLabel].males += 1;
+                grouped[typeLabel].maleCounts[ageLabel] = (grouped[typeLabel].maleCounts[ageLabel] || 0) + 1;
+            }
         });
 
         return Object.entries(grouped).sort((a, b) => b[1].total - a[1].total);
@@ -54,7 +61,7 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
                     <div className="flex justify-between items-center gap-3">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 shrink-0 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center">
-                                <Trophy size={20} className="text-orange-200" />
+                                <Sym name="summary" size={20} className="text-orange-200" />
                             </div>
                             <h2 className="text-lg font-bold">{tr("تفاصيل الأعمار")}</h2>
                         </div>
@@ -65,49 +72,48 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
                 </div>
 
                 {/* Content */}
-                <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
+                <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
                     {statsByType.length > 0 ? (
-                        statsByType.map(([breed, { total, ageCounts, orderedCategories }]) => {
-                            // Filter categories to only show those that have a count > 0 to keep UI clean and focused,
-                            // or show all possible but highlight/dim? Clean is better.
-                            const activeCategories = orderedCategories.filter(cat => ageCounts[cat] > 0);
-
+                        statsByType.map(([breed, { total, males, ageCounts, maleCounts, orderedCategories }], i) => {
+                            const cats = orderedCategories.filter(cat => ageCounts[cat] > 0);
+                            const max = Math.max(1, ...cats.map(c => ageCounts[c]));
+                            const tone = ['text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-400/10', 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-400/10', 'text-sky-700 bg-sky-50 dark:text-sky-300 dark:bg-sky-400/10', 'text-violet-700 bg-violet-50 dark:text-violet-300 dark:bg-violet-400/10'][i % 4];
                             return (
-                                <div
+                                <button
                                     key={breed}
+                                    type="button"
                                     onClick={() => onSelectBreed?.(breed)}
-                                    className="bg-white p-5 rounded-card border border-gray-100 shadow-sm dark:bg-slate-800 dark:border-slate-700/50 space-y-4 cursor-pointer hover:scale-[1.01] hover:border-orange-300 dark:hover:border-orange-500/30 transition-all"
+                                    className="w-full text-start bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700/50 shadow-sm p-4 hover:border-brand-200 active:scale-[0.99] transition"
                                 >
-                                    {/* Breed Name & Total */}
-                                    <div className="flex justify-between items-center pb-2 border-b border-gray-50 dark:border-slate-700/50">
-                                        <h3 className="text-sm font-black text-gray-800 dark:text-gray-100 flex items-center gap-2">
-                                            {breed}
-                                        </h3>
-                                        <span className="text-xs font-black bg-brand-500/10 text-brand-500 px-2.5 py-0.5 rounded-full dark:bg-orange-500/10 dark:text-orange-400">
-                                            {tr("العدد الإجمالي:")} {total} {tr("رأس")}
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className={`text-sm font-black px-2.5 py-1 rounded-lg ${tone}`}>{breed}</span>
+                                        <span className="flex items-baseline gap-1">
+                                            <span className="text-2xl font-black text-gray-900 dark:text-white tabular-nums leading-none">{total}</span>
+                                            <span className="text-xs font-bold text-gray-400">{tr("رأس")}</span>
                                         </span>
                                     </div>
-
-                                    {/* Age Breakdown Grid */}
-                                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                                        {activeCategories.map((category) => (
-                                            <div
-                                                key={category}
-                                                className="bg-gray-50/70 p-2 py-1.5 rounded-xl border border-gray-100 flex flex-col items-center justify-center text-center dark:bg-slate-900/60 dark:border-slate-700/30 transition-transform hover:scale-[1.02]"
-                                            >
-                                                <span className="text-[11px] font-bold text-gray-400 dark:text-slate-500 mb-0.5">
-                                                    {category}
-                                                </span>
-                                                <span className="text-base font-black text-brand-900 dark:text-orange-200 leading-tight">
-                                                    {ageCounts[category]}
-                                                </span>
-                                                <span className="text-[10px] font-bold text-gray-400 dark:text-slate-500">
-                                                    {tr("رأس")}
-                                                </span>
-                                            </div>
-                                        ))}
+                                    <div className="flex items-center gap-3 mt-2 text-[11px] font-bold">
+                                        <span className="flex items-center gap-1 text-sky-600 dark:text-sky-300"><span className="w-2 h-2 rounded-sm bg-sky-500" />♂ {tr("ذكور")} <b className="tabular-nums">{males}</b></span>
+                                        <span className="flex items-center gap-1 text-pink-600 dark:text-pink-300"><span className="w-2 h-2 rounded-sm bg-pink-500" />♀ {tr("إناث")} <b className="tabular-nums">{total - males}</b></span>
                                     </div>
-                                </div>
+                                    <div className="mt-3 space-y-1.5">
+                                        {cats.map(cat => {
+                                            const c = ageCounts[cat], m = maleCounts[cat] || 0;
+                                            return (
+                                                <div key={cat} className="flex items-center gap-2.5">
+                                                    <span className="w-11 shrink-0 text-xs font-bold text-gray-600 dark:text-gray-300">{cat}</span>
+                                                    <span className="flex-1 h-2.5 rounded-full bg-gray-100 dark:bg-slate-900 overflow-hidden">
+                                                        <span className="flex h-full rounded-full overflow-hidden" style={{ width: `${(c / max) * 100}%` }}>
+                                                            <span className="bg-sky-500 h-full" style={{ width: `${(m / c) * 100}%` }} />
+                                                            <span className="bg-pink-500 h-full flex-1" />
+                                                        </span>
+                                                    </span>
+                                                    <span className="w-6 shrink-0 text-end text-xs font-black text-gray-900 dark:text-white tabular-nums">{c}</span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </button>
                             );
                         })
                     ) : (
@@ -118,9 +124,8 @@ export const TypeAgeStatsModal: React.FC<TypeAgeStatsModalProps> = ({ isOpen, on
                     )}
                 </div>
 
-                {/* Footer info/legend */}
-                <div className="bg-gray-50 dark:bg-slate-900/30 py-3 px-6 text-center text-xs font-bold text-gray-400 dark:text-slate-500 border-t border-gray-100 dark:border-slate-800 shrink-0">
-                    {tr("* يتم احتساب وتصنيف السن تلقائياً.")}
+                <div className="py-2.5 px-5 text-center text-[11px] font-bold text-gray-400 dark:text-slate-500 border-t border-gray-100 dark:border-slate-800 shrink-0">
+                    {tr("اضغط على النوع لسجل الإنتاج المفصّل")}
                 </div>
             </div>
         </div>

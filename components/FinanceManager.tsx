@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Tag, PlusCircle, ChevronDown, X, TrendingUp, TrendingDown, Target, ShoppingBag, Check } from 'lucide-react';
 import { Wallet, Trash2, Receipt, Users, Calendar } from './symIcons';
 import { Expense, Sale, Sheep, SheepType } from '../types';
+import { Sym } from './Sym';
 import { generateId } from '../utils/animalHelpers';
 
-import { tr, isEnglish } from '../constants/i18n';
+import { tr, isEnglish, appLocale } from '../constants/i18n';
 
 interface FinanceManagerProps {
     penId: string;
@@ -212,66 +213,88 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
 
                 {/* List Content */}
                 <div className="space-y-3">
-                    <div className="flex items-center justify-between px-2">
-                        <h3 className="font-bold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-                            {activeTab === 'expenses' ? <Receipt size={18} className="text-red-500" /> : <ShoppingBag size={18} className="text-emerald-500" />}
-                            {tr("سجل")} {activeTab === 'expenses' ? tr("المصاريف") : tr("المبيعات")}
-                        </h3>
-                        {canAdd && <button
-                            onClick={() => {
-                                setCategory(activeTab === 'expenses' ? 'feed' : 'sheep');
-                                setIsFormOpen(true);
-                            }}
-                            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border font-bold text-xs transition ${activeTab === 'expenses' ? 'bg-red-600 text-white border-red-600 hover:bg-red-700' : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'}`}
-                        >
-                            <PlusCircle size={14} />
-                            {tr("إضافة")} {activeTab === 'expenses' ? tr("مصروف") : tr("بيع")}
-                        </button>}
-                    </div>
+                    {(() => {
+                        const isExp = activeTab === 'expenses';
+                        const list = [...(isExp ? currentExpenses : currentSales)].sort((x: any, y: any) => String(y.date || '').localeCompare(String(x.date || '')));
+                        const fmtAmt = (n: number) => Number(n || 0).toLocaleString('en-US');
+                        const isFeed = (t: string) => /مخزون|أعلاف|علف|شعير|برسيم|تبن|حبوب|ذرة|قصب/.test(t || '');
+                        const groups: { key: string; label: string; total: number; items: any[] }[] = [];
+                        list.forEach((it: any) => {
+                            const d = it.date ? new Date(it.date) : null;
+                            const key = d && !isNaN(d.getTime()) ? `${d.getFullYear()}-${d.getMonth()}` : 'none';
+                            let g = groups.find(x => x.key === key);
+                            if (!g) {
+                                g = { key, label: d && !isNaN(d.getTime()) ? d.toLocaleDateString(appLocale, { month: 'long', year: 'numeric', numberingSystem: 'latn' }) : tr("بدون تاريخ"), total: 0, items: [] };
+                                groups.push(g);
+                            }
+                            g.total += Number(it.amount) || 0;
+                            g.items.push(it);
+                        });
+                        const accent = isExp ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400';
+                        return (<>
+                            <div className="flex items-center justify-between gap-2 px-1">
+                                <h3 className="font-black text-gray-800 dark:text-gray-200 flex items-center gap-2">
+                                    {isExp ? <Receipt size={20} className="text-red-500" /> : <ShoppingBag size={18} className="text-emerald-500" />}
+                                    {tr("سجل")} {isExp ? tr("المصاريف") : tr("المبيعات")}
+                                    <span className="text-xs font-bold text-gray-400 tabular-nums">({list.length})</span>
+                                </h3>
+                                {canAdd && <button
+                                    onClick={() => {
+                                        setCategory(isExp ? 'feed' : 'sheep');
+                                        setIsFormOpen(true);
+                                    }}
+                                    className={`flex items-center gap-1.5 h-9 px-3.5 rounded-xl font-black text-xs text-white shadow-sm transition active:scale-95 ${isExp ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
+                                >
+                                    <PlusCircle size={15} />
+                                    {tr("إضافة")} {isExp ? tr("مصروف") : tr("بيع")}
+                                </button>}
+                            </div>
 
-                    <div className="bg-white dark:bg-slate-900 rounded-3xl border border-gray-100 dark:border-slate-800 overflow-hidden shadow-sm">
-                        {(activeTab === 'expenses' ? currentExpenses : currentSales).length === 0 ? (
-                            <div className="p-12 text-center text-gray-400">
-                                <Wallet size={48} className="mx-auto mb-4 opacity-10" />
-                                <p className="text-sm">{tr("لا توجد سجلات")} {activeTab === 'expenses' ? tr("مصاريف") : tr("مبيعات")} {tr("حالياً")}</p>
-                            </div>
-                        ) : (
-                            <div className="divide-y divide-gray-50 dark:divide-slate-800">
-                                {(activeTab === 'expenses' ? currentExpenses : currentSales).map((item: any) => (
-                                    <div key={item.id} className="p-4 flex items-center justify-between hover:bg-gray-50 dark:hover:bg-slate-800 transition group">
-                                        <div className="flex items-center gap-4">
-                                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${activeTab === 'expenses' ? 'bg-red-50 text-red-600 dark:bg-red-900/20' : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-900/20'}`}>
-                                                {activeTab === 'expenses' ? <TrendingDown size={20} /> : <TrendingUp size={20} />}
-                                            </div>
-                                            <div>
-                                                <h4 className="font-bold text-gray-800 dark:text-gray-100 text-sm">{item.title}</h4>
-                                                <div className="flex items-center gap-3 text-xs text-gray-400 mt-1">
-                                                    <span className="flex items-center gap-1">
-                                                        <Calendar size={10} />
-                                                        {item.date ? (item.date.includes('T') ? item.date.split('T')[0] : item.date) : ''}
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-4">
-                                            <div className="text-start">
-                                                <span className={`text-base font-black ${activeTab === 'expenses' ? 'text-red-600' : 'text-emerald-600'}`} dir="ltr">{item.amount} <small className="text-xs font-normal">{tr("ريال")}</small></span>
-                                                {item.buyer && <span className="block text-[11px] text-gray-400">{tr("المشتري:")} {item.buyer}</span>}
-                                            </div>
-                                            {canDelete && (
-                                                <button
-                                                    onClick={() => activeTab === 'expenses' ? onDeleteExpense(item.id) : onDeleteSale(item.id)}
-                                                    className="p-2 text-gray-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition opacity-0 group-hover:opacity-100"
-                                                >
-                                                    <Trash2 size={16} />
-                                                </button>
-                                            )}
-                                        </div>
+                            {list.length === 0 ? (
+                                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 p-12 text-center text-gray-400">
+                                    <Wallet size={44} className="mx-auto mb-3 opacity-20" />
+                                    <p className="text-sm font-bold">{tr("لا توجد سجلات")} {isExp ? tr("مصاريف") : tr("مبيعات")} {tr("حالياً")}</p>
+                                </div>
+                            ) : groups.map(g => (
+                                <section key={g.key} className="space-y-2">
+                                    <div className="flex items-center justify-between px-1">
+                                        <span className="text-xs font-black text-gray-500 dark:text-gray-400">{g.label}</span>
+                                        <span className={`text-xs font-black tabular-nums ${accent}`} dir="ltr">{fmtAmt(g.total)} <span className="font-bold">{tr("ريال")}</span></span>
                                     </div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm divide-y divide-gray-50 dark:divide-slate-800 overflow-hidden">
+                                        {g.items.map((item: any) => {
+                                            const feed = isFeed(item.title);
+                                            const d = item.date ? new Date(item.date) : null;
+                                            return (
+                                                <div key={item.id} className="flex items-center gap-3 px-3.5 py-3">
+                                                    <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${isExp ? (feed ? 'bg-amber-50 text-amber-600 dark:bg-amber-400/10' : 'bg-red-50 text-red-600 dark:bg-red-400/10') : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-400/10'}`}>
+                                                        {isExp ? <Sym name={feed ? 'hay' : 'expense'} size={20} /> : <Sym name="sell" size={20} />}
+                                                    </span>
+                                                    <div className="flex-1 min-w-0 text-start">
+                                                        <h4 className="font-bold text-sm text-gray-800 dark:text-gray-100 truncate">{item.title}</h4>
+                                                        <p className="text-[11px] font-semibold text-gray-400 mt-0.5 truncate">
+                                                            <span className="tabular-nums" dir="ltr">{d && !isNaN(d.getTime()) ? d.toLocaleDateString('en-GB') : '-'}</span>
+                                                            {item.buyer && <> · {tr("المشتري:")} {item.buyer}</>}
+                                                        </p>
+                                                    </div>
+                                                    <span className={`text-[15px] font-black tabular-nums shrink-0 ${accent}`} dir="ltr">{fmtAmt(item.amount)} <span className="text-[11px] font-bold">{tr("ريال")}</span></span>
+                                                    {canDelete && (
+                                                        <button
+                                                            onClick={() => isExp ? onDeleteExpense(item.id) : onDeleteSale(item.id)}
+                                                            className="w-8 h-8 -me-1 rounded-lg text-gray-300 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center justify-center shrink-0 transition"
+                                                            aria-label={tr("حذف")}
+                                                        >
+                                                            <Trash2 size={16} />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </section>
+                            ))}
+                        </>);
+                    })()}
                 </div>
             </div>
 

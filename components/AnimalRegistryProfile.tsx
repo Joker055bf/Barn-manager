@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { X, User, FileText, History, Shield, Clock } from 'lucide-react';
 import { Baby, Activity, HeartPulse, ArrowRightLeft, Calendar, Warehouse } from './symIcons';
 import { Sheep, Pen } from '../types';
-import { getAnimalAgeLabel } from '../utils/animalHelpers';
+import { getAnimalAgeLabel, describeSpan, pregnancyOverdueMs } from '../utils/animalHelpers';
 
 import { tr, isEnglish } from '../constants/i18n';
 
@@ -242,7 +242,7 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
                         {/* Current pregnancy status info banner */}
                         {isPregnancyOverdue() ? (
                           <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-bold p-3 rounded-2xl text-center flex items-center gap-2 justify-center dark:bg-red-950/20 dark:border-red-900/50">
-                            <span>{tr("⚠️ تنبيه: مضى أكثر من 5 أشهر على الحمل! موعد الولادة المتوقع قد حان.")}</span>
+                            <span>{tr("⚠️ تجاوزت 5 أشهر حمل بـ {0}، وموعد الولادة فات.", describeSpan(pregnancyOverdueMs(sheep.pregnancyDate)))}</span>
                           </div>
                         ) : (
                           <div className="bg-gray-50 border border-gray-100 text-gray-500 text-xs font-bold p-2.5 rounded-2xl text-center flex flex-col gap-1 items-center justify-center dark:bg-slate-800 dark:border-slate-700">

@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { generateId } from '../utils/animalHelpers';
-import { X, Save } from 'lucide-react';
+import { X, Check } from 'lucide-react';
+import { Sym } from './Sym';
 import { CustomSelect } from './CustomSelect';
 import { Pen } from '../types';
 
-import { tr } from '../constants/i18n';
+import { tr, isEnglish } from '../constants/i18n';
 
 interface PenModalProps {
   isOpen: boolean;
@@ -64,50 +65,50 @@ export const PenModal: React.FC<PenModalProps> = ({ isOpen, onClose, onSave, ini
 
   if (!isOpen) return null;
 
+  const field = "w-full h-12 px-4 bg-white text-gray-800 border border-gray-200 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none text-sm font-bold text-start transition placeholder:text-gray-300 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100";
+  const label = "block text-xs font-black text-gray-600 dark:text-gray-300 mb-2 text-start";
+  const title = initialData
+    ? (isGroupMode ? tr("تعديل الحظيرة") : tr("تعديل القسم"))
+    : (isGroupMode ? tr("حظيرة جديدة") : tr("قسم جديد"));
+  const step = (d: number) => setCapacity(c => Math.max(1, (Number(c) || 0) + d));
+
   return (
-    <div className="modal-backdrop fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+    <div className="modal-backdrop fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" dir={isEnglish ? 'ltr' : 'rtl'}>
       <div className="bg-paper rounded-sheet w-full max-w-sm shadow-2xl overflow-hidden animate-scale-in dark:bg-slate-900">
-        {/* Header */}
         <div className="home-hero flex justify-between items-center px-5 py-4 text-white">
-          <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-orange-200">
+              <Sym name={isGroupMode ? (initialData ? 'barn' : 'add-barn') : 'barn'} size={22} />
+            </span>
+            <div className="leading-tight text-start">
+              <h2 className="text-base font-bold text-white">{title}</h2>
+              <p className="text-[11px] text-white/60 font-semibold mt-0.5">{isGroupMode ? tr("الحظيرة تجمع أقسامك") : tr("الأقسام داخل الحظيرة")}</p>
+            </div>
+          </div>
+          <button type="button" onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition" aria-label={tr("إغلاق")}>
             <X size={20} />
           </button>
-          <h2 className="text-lg font-bold text-white text-start">
-            {initialData
-              ? (isGroupMode ? tr("تعديل الحظيرة") : tr("تعديل القسم"))
-              : (isGroupMode ? tr("حظيرة جديدة") : tr("قسم جديد"))}
-          </h2>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="p-5 space-y-4">
           <div>
-            <label className="block text-xs font-bold text-brand-400 mb-1.5 text-start">
-              {isGroupMode ? tr("اسم الحظيرة الرئيسية") : tr("مسمى القسم")}
-            </label>
+            <label className={label}>{isGroupMode ? tr("اسم الحظيرة الرئيسية") : tr("مسمى القسم")}</label>
             <input
               required
+              autoFocus
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={isGroupMode ? tr("مثال: الحظيرة الشمالية") : tr("مثال: قسم أ")}
-              className="w-full px-5 py-3.5 bg-white text-brand-700 border border-paper-edge rounded-2xl focus:ring-2 focus:ring-brand-700 focus:border-brand-700 outline-none text-sm font-bold text-start shadow-sm placeholder-brand-300 transition"
+              className={field}
             />
           </div>
 
           {isGroupMode && (
             <>
               <div>
-                <label className="block text-xs font-bold text-brand-400 mb-1.5 text-start">
-                  {tr("اسم المالك")}
-                </label>
-                <input
-                  type="text"
-                  value={ownerName}
-                  onChange={(e) => setOwnerName(e.target.value)}
-                  placeholder={tr("أدخل اسم المالك...")}
-                  className="w-full px-5 py-3.5 bg-white text-brand-700 border border-paper-edge rounded-2xl focus:ring-2 focus:ring-brand-700 focus:border-brand-700 outline-none text-sm font-bold text-start shadow-sm placeholder-brand-300 transition"
-                />
+                <label className={label}>{tr("اسم المالك")} <span className="font-semibold text-gray-400">{tr("(اختياري)")}</span></label>
+                <input type="text" value={ownerName} onChange={(e) => setOwnerName(e.target.value)} placeholder={tr("أدخل اسم المالك...")} className={field} />
               </div>
 
               {!initialData && (
@@ -130,30 +131,33 @@ export const PenModal: React.FC<PenModalProps> = ({ isOpen, onClose, onSave, ini
           )}
 
           {!isGroupMode && (
-            <div className="bg-paper-edge rounded-3xl p-5 border border-gray-300 dark:bg-slate-800 dark:border-slate-700 flex flex-col items-center">
-              <span className="text-xs font-bold text-brand-700 mb-3 text-center w-full block">{tr("السعة الاستيعابية القصوى")}</span>
-              <div className="flex items-center justify-between w-full px-2">
-                <span className="text-sm font-bold text-brand-400 shrink-0">{tr("رأس")}</span>
-                <input
-                  type="number"
-                  min="1"
-                  value={capacity}
-                  onChange={(e) => setCapacity(parseInt(e.target.value) || 0)}
-                  className="w-32 py-3 bg-white text-brand-700 text-center font-black rounded-2xl shadow-sm outline-none focus:ring-2 focus:ring-brand-700 border-0 transition"
-                />
+            <div>
+              <label className={label}>{tr("السعة الاستيعابية القصوى")}</label>
+              <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-2xl p-1.5 dark:bg-slate-800 dark:border-slate-700">
+                <button type="button" onClick={() => step(-5)} className="w-11 h-11 rounded-xl bg-gray-50 text-gray-600 text-xl font-black hover:bg-gray-100 active:scale-95 transition dark:bg-slate-900 dark:text-gray-300" aria-label="-5">−</button>
+                <div className="flex-1 flex items-baseline justify-center gap-1.5">
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min="1"
+                    value={capacity}
+                    onChange={(e) => setCapacity(parseInt(e.target.value) || 0)}
+                    className="w-16 bg-transparent text-center text-2xl font-black text-gray-900 outline-none tabular-nums dark:text-white"
+                  />
+                  <span className="text-xs font-bold text-gray-400">{tr("رأس")}</span>
+                </div>
+                <button type="button" onClick={() => step(5)} className="w-11 h-11 rounded-xl bg-brand-50 text-brand-700 text-xl font-black hover:bg-brand-100 active:scale-95 transition dark:bg-orange-400/10 dark:text-orange-300" aria-label="+5">+</button>
               </div>
             </div>
           )}
 
-          <div className="pt-4">
-            <button
-              type="submit"
-              className="w-full flex items-center justify-center gap-2 bg-brand-700 hover:bg-brand-800 text-white font-bold py-4 px-4 rounded-2xl transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 duration-150"
-            >
-              <Save size={18} />
-              <span>{tr("إتمام الحفظ")}</span>
-            </button>
-          </div>
+          <button
+            type="submit"
+            className="w-full h-14 flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-black text-sm rounded-2xl transition shadow-brand dark:bg-orange-500 dark:text-slate-950"
+          >
+            <Check size={20} strokeWidth={3} />
+            <span>{initialData ? tr("حفظ التعديلات") : isGroupMode ? tr("إضافة الحظيرة") : tr("إضافة القسم")}</span>
+          </button>
         </form>
       </div>
     </div>
