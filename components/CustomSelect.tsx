@@ -234,8 +234,10 @@ export const CustomSelect: React.FC<CustomSelectProps> = ({
                 type="button"
                 onClick={() => setIsOpen(!isOpen)}
                 className={`w-full bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 focus:ring-2 focus:ring-brand-500 focus:border-brand-500 outline-none transition-all font-bold flex items-center justify-between shadow-sm cursor-pointer ${
-                    textSize === 'text-xs' 
-                        ? 'px-2.5 h-[36px] rounded-xl text-xs' 
+                    textSize === 'text-xs'
+                        ? 'px-2.5 h-[36px] rounded-xl text-xs'
+                        : textSize === 'md'
+                        ? 'px-3 h-10 rounded-xl text-sm'
                         : 'px-4 py-3.5 rounded-2xl text-sm'
                 }`}
             >

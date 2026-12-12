@@ -48,7 +48,7 @@ export const PenModal: React.FC<PenModalProps> = ({ isOpen, onClose, onSave, ini
       isGroup: isGroupMode,
       // Only include specific fields if it's NOT a group
       ...(!isGroupMode && {
-        capacity,
+        capacity: capacity > 0 ? capacity : 50,
         // Preserve existing count if editing, otherwise default to 0
         currentCount: initialData?.currentCount || 0,
       }),
@@ -137,12 +137,13 @@ export const PenModal: React.FC<PenModalProps> = ({ isOpen, onClose, onSave, ini
                 <button type="button" onClick={() => step(-5)} className="w-11 h-11 rounded-xl bg-gray-50 text-gray-600 text-xl font-black hover:bg-gray-100 active:scale-95 transition dark:bg-slate-900 dark:text-gray-300" aria-label="-5">−</button>
                 <div className="flex-1 flex items-baseline justify-center gap-1.5">
                   <input
-                    type="number"
+                    type="text"
                     inputMode="numeric"
-                    min="1"
-                    value={capacity}
-                    onChange={(e) => setCapacity(parseInt(e.target.value) || 0)}
-                    className="w-16 bg-transparent text-center text-2xl font-black text-gray-900 outline-none tabular-nums dark:text-white"
+                    value={capacity > 0 ? String(capacity) : ''}
+                    placeholder="50"
+                    onFocus={(e) => e.target.select()}
+                    onChange={(e) => setCapacity(parseInt(e.target.value.replace(/\D/g, '').slice(0, 5)) || 0)}
+                    className="w-20 bg-transparent text-center text-2xl font-black text-gray-900 outline-none tabular-nums placeholder:text-gray-300 dark:text-white"
                   />
                   <span className="text-xs font-bold text-gray-400">{tr("رأس")}</span>
                 </div>

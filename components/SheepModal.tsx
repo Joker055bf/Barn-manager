@@ -452,7 +452,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
           <div className="absolute -start-10 -bottom-10 w-48 h-48 bg-white/5 rounded-full blur-3xl" />
         </div>
 
-        <form onSubmit={handleSubmit} className="p-4 space-y-4 overflow-y-auto custom-scrollbar flex-1 dark:bg-transparent">
+        <form onSubmit={handleSubmit} className="p-4 space-y-3 overflow-y-auto custom-scrollbar flex-1 dark:bg-transparent">
           {prefill?.requiredBirth && !initialData && (
             <div className="flex items-start gap-2.5 rounded-2xl border border-brand-200 bg-brand-50 px-3.5 py-3 text-sm text-brand-800 dark:border-orange-400/30 dark:bg-orange-400/10 dark:text-orange-200">
               <Baby size={18} className="shrink-0 mt-0.5" />
@@ -588,10 +588,11 @@ export const SheepModal: React.FC<SheepModalProps> = ({
             </div>
           ) : (
             /* Single Mode: Serial No + Type + Color + Nickname (One Row) */
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {/* Pen Selector */}
               <div>
                 <CustomSelect
+                      textSize="md"
                   label={tr("القسم / الحظيرة")}
                   value={selectedPenId}
                   onChange={(val) => setSelectedPenId(val)}
@@ -608,12 +609,13 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                 />
               </div>
 
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {/* Single Row for the Four Inputs */}
-                <div className="grid grid-cols-2 gap-x-2.5 gap-y-3 items-end">
+                <div className="grid grid-cols-2 gap-x-2.5 gap-y-2.5 items-end">
                   {/* Type (النوع) - col-span-3 */}
                   <div className="space-y-1">
                     <CustomSelect
+                      textSize="md"
                       label={tr("النوع")}
                       value={type}
                       onChange={(val) => setType(val as SheepType)}
@@ -641,6 +643,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                   {/* Tag Color (الشارة) - col-span-3 */}
                   <div className="space-y-1">
                     <CustomSelect
+                      textSize="md"
                       label={tr("الشارة")}
                       value={tagColor}
                       onChange={(val) => { setTagColor(val); setColor(val); }}
@@ -669,7 +672,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                         setSerialNumber(val);
                       }}
                       placeholder="000"
-                      className="w-full h-12 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all font-black text-base tracking-widest text-center shadow-sm tabular-nums"
+                      className="w-full h-10 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all font-black text-sm tracking-widest text-center shadow-sm tabular-nums"
                     />
                   </div>
 
@@ -681,7 +684,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                       value={nickname}
                       onChange={(e) => setNickname(e.target.value)}
                       placeholder={tr("اختياري")}
-                      className="w-full h-12 px-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all font-bold text-center shadow-sm placeholder:text-gray-300 dark:placeholder:text-slate-500 text-sm"
+                      className="w-full h-10 px-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all font-bold text-center shadow-sm placeholder:text-gray-300 dark:placeholder:text-slate-500 text-sm"
                     />
                   </div>
                 </div>
@@ -696,14 +699,14 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                       required
                       value={birthDate}
                       onChange={(e) => setBirthDate(e.target.value)}
-                      className="w-full h-12 px-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all font-bold text-center text-sm shadow-sm"
+                      className="w-full h-10 px-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all font-bold text-center text-sm shadow-sm"
                     />
                   </div>
 
                   {/* Age */}
                   <div className="space-y-1">
                     <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-start mb-1">{tr("العمر")}</label>
-                    <div className="w-full h-12 px-2 bg-brand-500/10 text-brand-500 border border-gray-200 dark:border-slate-700 rounded-xl flex items-center justify-center gap-1 shadow-sm overflow-hidden">
+                    <div className="w-full h-10 px-2 bg-brand-500/10 text-brand-500 border border-gray-200 dark:border-slate-700 rounded-xl flex items-center justify-center gap-1 shadow-sm overflow-hidden">
                       <span className="font-black text-sm whitespace-nowrap">{ageString || '-'}</span>
                     </div>
                   </div>
@@ -717,13 +720,13 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setGender('male')}
-                      className={`flex-1 h-11 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                      className={`flex-1 h-10 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                         gender === 'male'
                           ? 'bg-sky-500 text-white shadow-sm font-black'
                           : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700/50'
                       }`}
                     >
-                      <span className="text-base leading-none">♂</span>
+                      <span className="text-sm leading-none">♂</span>
                       <span>{t.male}</span>
                     </button>
 
@@ -731,13 +734,13 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setGender('female')}
-                      className={`flex-1 h-11 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                      className={`flex-1 h-10 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
                         gender === 'female'
                           ? 'bg-pink-500 text-white shadow-sm font-black'
                           : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-slate-700/50'
                       }`}
                     >
-                      <span className="text-base leading-none">♀</span>
+                      <span className="text-sm leading-none">♀</span>
                       <span>{t.female}</span>
                     </button>
                   </div>
@@ -749,7 +752,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
           {/* Parents - Only for Sheep/Camels/Cows (Not batch mode) */}
           {(!isBatchMode || initialData) && isSheep && (
-            <div className="space-y-3 pt-3.5 border-t border-gray-100 dark:border-slate-800">
+            <div className="space-y-2.5 pt-3 border-t border-gray-100 dark:border-slate-800">
 
               <label className="text-xs font-bold text-gray-700 dark:text-gray-300 block text-start">{tr("من وين جا؟")}</label>
               <div className="grid grid-cols-2 gap-2">
@@ -757,7 +760,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                   { id: 'purchase', label: tr("شراء"), sym: 'coins' },
                   { id: 'born', label: tr("مولود"), sym: 'newborn' },
                 ] as const).map(o => (
-                  <label key={o.id} className={`cursor-pointer rounded-2xl border-2 transition-all h-12 flex items-center justify-center gap-2 ${source === o.id ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-orange-400/10 dark:border-orange-400 dark:text-orange-300' : 'border-gray-100 bg-white text-gray-500 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-400 hover:border-gray-200'}`}>
+                  <label key={o.id} className={`cursor-pointer rounded-2xl border-2 transition-all h-10 flex items-center justify-center gap-2 ${source === o.id ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-orange-400/10 dark:border-orange-400 dark:text-orange-300' : 'border-gray-100 bg-white text-gray-500 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-400 hover:border-gray-200'}`}>
                     <input type="radio" name="source" value={o.id} checked={source === o.id} onChange={() => setSource(o.id)} className="hidden" />
                     <Sym name={o.sym} size={20} />
                     <span className="font-black text-sm">{o.label}</span>
@@ -776,7 +779,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                       value={purchaseAmount}
                       onChange={(e) => setPurchaseAmount(e.target.value)}
                       placeholder="0"
-                      className="w-full h-12 px-2 bg-white dark:bg-slate-900 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm text-center font-black text-base tabular-nums"
+                      className="w-full h-10 px-2 bg-white dark:bg-slate-900 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all shadow-sm text-center font-black text-sm tabular-nums"
                     />
                   </div>
                   <div className="space-y-1">
@@ -786,7 +789,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                       required
                       value={purchaseDate}
                       onChange={(e) => setPurchaseDate(e.target.value)}
-                      className="w-full h-12 px-2 bg-white dark:bg-slate-900 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all font-bold text-center text-sm shadow-sm"
+                      className="w-full h-10 px-2 bg-white dark:bg-slate-900 text-gray-900 dark:text-white border border-gray-200 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none transition-all font-bold text-center text-sm shadow-sm"
                     />
                   </div>
                 </div>
@@ -834,7 +837,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                                   }
                                 }}
                                 placeholder={tr("رقم الأم")}
-                                className={`w-full h-12 px-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border ${selectedMother ? 'border-pink-500 ring-1 ring-pink-500/20' : 'border-gray-200 dark:border-slate-700'} rounded-xl focus:ring-2 focus:ring-pink-500 outline-none text-center font-bold text-sm shadow-sm placeholder:text-gray-300 dark:placeholder:text-slate-500 transition-all`}
+                                className={`w-full h-10 px-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border ${selectedMother ? 'border-pink-500 ring-1 ring-pink-500/20' : 'border-gray-200 dark:border-slate-700'} rounded-xl focus:ring-2 focus:ring-pink-500 outline-none text-center font-bold text-sm shadow-sm placeholder:text-gray-300 dark:placeholder:text-slate-500 transition-all`}
                               />
                               {selectedMother && (
                                 <>
@@ -927,7 +930,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                                   }
                                 }}
                                 placeholder={tr("رقم الأب")}
-                                className={`w-full h-12 px-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border ${selectedFather ? 'border-blue-500 ring-1 ring-blue-500/20' : 'border-gray-200 dark:border-slate-700'} rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-center font-bold text-sm shadow-sm placeholder:text-gray-300 dark:placeholder:text-slate-500 transition-all`}
+                                className={`w-full h-10 px-2 bg-white dark:bg-slate-800 text-gray-900 dark:text-white border ${selectedFather ? 'border-blue-500 ring-1 ring-blue-500/20' : 'border-gray-200 dark:border-slate-700'} rounded-xl focus:ring-2 focus:ring-blue-500 outline-none text-center font-bold text-sm shadow-sm placeholder:text-gray-300 dark:placeholder:text-slate-500 transition-all`}
                               />
                               {selectedFather && (
                                 <>
@@ -992,17 +995,17 @@ export const SheepModal: React.FC<SheepModalProps> = ({
 
 
 
-          <div className="pt-3 border-t border-gray-100 dark:border-slate-800 flex gap-2.5 sticky bottom-0 bg-paper dark:bg-slate-900 -mx-4 px-4 -mb-4 pb-4">
+          <div className="pt-1 flex gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 h-12 rounded-2xl border border-gray-200 bg-white text-gray-600 font-bold hover:bg-gray-50 transition text-sm cursor-pointer dark:bg-slate-800 dark:border-slate-700 dark:text-gray-300"
+              className="px-5 h-11 rounded-2xl border border-gray-200 bg-white text-gray-600 font-bold hover:bg-gray-50 transition text-sm cursor-pointer dark:bg-slate-800 dark:border-slate-700 dark:text-gray-300"
             >
               {tr("إلغاء")}
             </button>
             <button
               type="submit"
-              className="flex-1 h-12 rounded-2xl bg-brand-600 text-white font-black hover:bg-brand-700 active:scale-[0.98] transition shadow-brand flex items-center justify-center gap-2 text-sm cursor-pointer dark:bg-orange-500 dark:text-slate-950"
+              className="flex-1 h-11 rounded-2xl bg-brand-600 text-white font-black hover:bg-brand-700 active:scale-[0.98] transition shadow-brand flex items-center justify-center gap-2 text-sm cursor-pointer dark:bg-orange-500 dark:text-slate-950"
             >
               <Check size={20} strokeWidth={3} />
               <span>{initialData ? tr("حفظ التعديلات") : tr("حفظ البيانات")}</span>
