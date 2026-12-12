@@ -6,6 +6,8 @@ import { getAnimalAgeLabel } from '../utils/animalHelpers';
 
 import { tr, isEnglish } from '../constants/i18n';
 
+const fmtDate = (d?: string) => { if (!d) return '-'; const x = new Date(d); return isNaN(x.getTime()) ? d : x.toLocaleDateString('en-GB'); };
+
 interface AnimalRegistryProfileProps {
   isOpen: boolean;
   onClose: () => void;
@@ -181,94 +183,55 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
           {activeTab === 'general' && (
             <div className="space-y-5 animate-fade-in">
 
-              {/* Detailed Strip grid */}
-              <div className="bg-white rounded-3xl p-5 border border-paper-edge shadow-sm grid grid-cols-2 gap-4">
-                <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-xs font-bold text-brand-400">{tr("النوع")}</span>
-                  <span className="text-sm font-black text-brand-700">{tr(sheep.type)}</span>
-                </div>
-                <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-xs font-bold text-brand-400">{tr("الجنس")}</span>
-                  <span className="text-sm font-black text-brand-700">{sheep.gender === 'male' ? tr("ذكر") : tr("أنثى")}</span>
-                </div>
-
-                <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-xs font-bold text-brand-400">{tr("رقم المعرف / التاج")}</span>
-                  <span className="text-sm font-black text-brand-700">#{sheep.serialNumber}</span>
-                </div>
-                <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-xs font-bold text-brand-400">{tr("اللون")}</span>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    {sheep.tagColor && (
-                      <div className="w-3.5 h-3.5 rounded-full border border-gray-200" style={{ backgroundColor: sheep.tagColor }}></div>
-                    )}
-                    <span className="text-sm font-black text-brand-700">
-                      {sheep.color && sheep.color !== 'غير محدد' ? sheep.color : ''}
-                    </span>
+              {/* Quick facts */}
+              {(() => {
+                const male = sheep.gender === 'male';
+                const sick = sheep.status === 'sick';
+                const mother = sheep.motherId ? allSheep.find(s => s.id === sheep.motherId || s.serialNumber === sheep.motherId) : undefined;
+                const repro = sheep.reproductionStatus === 'pregnant' ? { t: tr("مضرع (حامل)"), c: 'text-rose-600' }
+                  : sheep.reproductionStatus === 'mother' ? { t: tr("أم"), c: 'text-pink-600' } : { t: tr("غير مضرع"), c: 'text-amber-600' };
+                const Tile = ({ label, value, tone }: { label: string; value: React.ReactNode; tone: string }) => (
+                  <div className={`rounded-2xl px-3 py-2.5 text-start ${tone}`}>
+                    <div className="text-[11px] font-bold opacity-70">{label}</div>
+                    <div className="text-[15px] font-black mt-0.5 truncate">{value}</div>
                   </div>
-                </div>
-
-                <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-xs font-bold text-brand-400">{tr("العمر بالتدقيق")}</span>
-                  <span className="text-sm font-black text-emerald-700">{calculateDetailedAge(sheep.birthDate)}</span>
-                </div>
-                <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-xs font-bold text-brand-400">{tr("مسمى العمر")}</span>
-                  <span className="text-sm font-black text-brand-700">{tr(getAnimalAgeLabel(sheep.birthDate, sheep.type, sheep.gender))}</span>
-                </div>
-
-                <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-xs font-bold text-brand-400">{tr("تاريخ الميلاد")}</span>
-                  <span className="text-sm font-black text-brand-700">{sheep.birthDate || '-'}</span>
-                </div>
-                <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-xs font-bold text-brand-400">{tr("الأم")}</span>
-                  {sheep.motherId ? (() => {
-                    const motherSheep = allSheep.find(s => s.id === sheep.motherId || s.serialNumber === sheep.motherId);
-                    return (
-                      <div className="flex items-center gap-2 mt-0.5">
-                        {motherSheep?.tagColor && (
-                          <div className="w-3.5 h-3.5 rounded-full border border-gray-200" style={{ backgroundColor: motherSheep.tagColor }}></div>
-                        )}
-                        <span className="text-sm font-black text-brand-700">#{motherSheep ? motherSheep.serialNumber : sheep.motherId}</span>
-                      </div>
-                    );
-                  })() : (
-                    <span className="text-sm font-black text-gray-400">-</span>
-                  )}
-                </div>
-
-                <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-xs font-bold text-brand-400">{tr("المكان / القسم الحالي")}</span>
-                  <span className="text-sm font-black text-brand-700">{getPenName(sheep.penId)}</span>
-                </div>
-                <div className="flex flex-col border-b border-paper-tint pb-2 border-transparent">
-                  {/* Empty cell to keep grid alignment neat */}
-                </div>
-
-                <div className="flex flex-col border-b border-paper-tint pb-2">
-                  <span className="text-xs font-bold text-brand-400">{tr("الحالة الصحية")}</span>
-                  <span className={`text-sm font-black ${sheep.status === 'sick' ? 'text-red-600' : 'text-green-600'}`}>
-                    {sheep.status === 'sick' ? tr("مريض / تحت الملاحظة") : tr("سليم")}
-                  </span>
-                </div>
-                {sheep.gender === 'female' && !isBaby ? (
-                  <div className="flex flex-col border-b border-paper-tint pb-2">
-                    <span className="text-xs font-bold text-brand-400">{tr("حالة الإخصاب والتناسل")}</span>
-                    <span className={`text-sm font-black ${
-                      sheep.reproductionStatus === 'pregnant' ? 'text-rose-600' :
-                      sheep.reproductionStatus === 'mother' ? 'text-pink-600' : 'text-amber-600'
-                    }`}>
-                      {sheep.reproductionStatus === 'pregnant' ? tr("مضرع (حامل)") :
-                       sheep.reproductionStatus === 'mother' ? tr("أم") : tr("غير مضرع")}
-                    </span>
+                );
+                const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
+                  <div className="flex items-center justify-between gap-3 py-2.5">
+                    <span className="text-xs font-bold text-gray-400 shrink-0">{label}</span>
+                    <span className="text-sm font-black text-gray-800 dark:text-gray-100 flex items-center gap-1.5 min-w-0 text-end">{children}</span>
                   </div>
-                ) : (
-                  <div className="flex flex-col border-b border-paper-tint pb-2 border-transparent">
-                    {/* Empty cell if breeding is hidden */}
+                );
+                return (
+                  <div className="space-y-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      <Tile label={tr("النوع")} value={tr(sheep.type)} tone="bg-amber-50 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300" />
+                      <Tile label={tr("الجنس")} value={male ? `♂ ${tr("ذكر")}` : `♀ ${tr("أنثى")}`} tone={male ? 'bg-sky-50 text-sky-800 dark:bg-sky-400/10 dark:text-sky-300' : 'bg-pink-50 text-pink-800 dark:bg-pink-400/10 dark:text-pink-300'} />
+                      <Tile label={tr("مسمى العمر")} value={tr(getAnimalAgeLabel(sheep.birthDate, sheep.type, sheep.gender))} tone="bg-violet-50 text-violet-800 dark:bg-violet-400/10 dark:text-violet-300" />
+                      <Tile label={tr("الحالة الصحية")} value={sick ? tr("مريض") : tr("سليم")} tone={sick ? 'bg-red-50 text-red-700 dark:bg-red-400/10 dark:text-red-300' : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-300'} />
+                    </div>
+                    <div className="bg-white dark:bg-slate-900 rounded-2xl px-4 py-1 border border-paper-edge dark:border-slate-800 shadow-sm divide-y divide-paper-tint dark:divide-slate-800">
+                      <Row label={tr("رقم التاج")}>
+                        {sheep.tagColor && <span className="w-3 h-3 rounded-full border border-black/10 shrink-0" style={{ backgroundColor: sheep.tagColor }} />}
+                        <span className="tabular-nums">#{sheep.serialNumber}</span>
+                        {sheep.color && sheep.color !== 'غير محدد' && !sheep.color.startsWith('#') && <span className="text-xs font-bold text-gray-400">({sheep.color})</span>}
+                      </Row>
+                      <Row label={tr("العمر بالتدقيق")}><span className="text-emerald-700 dark:text-emerald-400">{calculateDetailedAge(sheep.birthDate)}</span></Row>
+                      <Row label={tr("تاريخ الميلاد")}><span className="tabular-nums" dir="ltr">{fmtDate(sheep.birthDate)}</span></Row>
+                      <Row label={tr("الأم")}>
+                        {sheep.motherId ? (<>
+                          {mother?.tagColor && <span className="w-3 h-3 rounded-full border border-black/10 shrink-0" style={{ backgroundColor: mother.tagColor }} />}
+                          <span className="tabular-nums">#{mother ? mother.serialNumber : sheep.motherId}</span>
+                        </>) : <span className="text-gray-300">-</span>}
+                      </Row>
+                      <Row label={tr("المكان الحالي")}><span className="truncate">{getPenName(sheep.penId)}</span></Row>
+                      {sheep.gender === 'female' && !isBaby && (
+                        <Row label={tr("حالة التناسل")}><span className={repro.c}>{repro.t}</span></Row>
+                      )}
+                    </div>
                   </div>
-                )}
-              </div>
+                );
+              })()}
 
               {/* Breeding & Reproduction Countdown Details - Females only, mature only, and active states only */}
               {sheep.gender === 'female' && !isBaby && (sheep.reproductionStatus === 'pregnant' || sheep.reproductionStatus === 'mother') && (
@@ -328,29 +291,26 @@ export const AnimalRegistryProfile: React.FC<AnimalRegistryProfileProps> = ({
                   <p>{tr("لا يوجد سجلات تنقل سابقة للحيوان بين الأقسام.")}</p>
                 </div>
               ) : (
-                <div className="bg-white rounded-3xl p-5 border border-paper-edge shadow-sm divide-y divide-paper-tint">
-                  {movements.map((move, idx) => (
-                    <div key={idx} className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-orange-50 text-orange-600 flex items-center justify-center shrink-0">
-                          <ArrowRightLeft size={14} />
+                <ol className="relative space-y-2.5 before:absolute before:top-3 before:bottom-3 before:start-[17px] before:w-0.5 before:bg-orange-100 dark:before:bg-slate-800">
+                  {[...movements].reverse().map((move, idx) => (
+                    <li key={idx} className="relative flex gap-3">
+                      <span className="relative z-[1] w-9 h-9 shrink-0 rounded-full bg-orange-50 text-orange-600 ring-4 ring-paper dark:bg-orange-400/10 dark:ring-slate-950 flex items-center justify-center">
+                        <ArrowRightLeft size={16} />
+                      </span>
+                      <div className="flex-1 min-w-0 bg-white dark:bg-slate-900 rounded-2xl border border-paper-edge dark:border-slate-800 shadow-sm p-3">
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                          <span className="text-[11px] font-black text-gray-500 tabular-nums" dir="ltr">{fmtDate(move.date)}</span>
+                          <span className="text-[11px] font-bold text-gray-400 flex items-center gap-1 truncate"><User size={11} />{move.movedBy}</span>
                         </div>
-                        <div className="flex flex-col text-start">
-                          <span className="text-xs font-black text-brand-700">
-                            {tr("من قسم [")}{move.fromPenName}{tr("] إلى [")}{move.toPenName}]
-                          </span>
-                          <span className="text-[11px] text-brand-400 font-bold mt-0.5 flex items-center gap-1">
-                            <User size={10} />
-                            {tr("المسؤول:")} {move.movedBy}
-                          </span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-black px-2 py-1 rounded-lg bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-gray-300">{move.fromPenName}</span>
+                          <span className="text-gray-300 text-sm font-black">{isEnglish ? '→' : '←'}</span>
+                          <span className="text-xs font-black px-2 py-1 rounded-lg bg-brand-50 text-brand-700 dark:bg-orange-400/10 dark:text-orange-300">{move.toPenName}</span>
                         </div>
                       </div>
-                      <span className="text-[11px] bg-gray-50 text-gray-500 font-bold px-2.5 py-1 rounded-xl border border-gray-100 whitespace-nowrap">
-                        {move.date}
-                      </span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ol>
               )}
             </div>
           )}

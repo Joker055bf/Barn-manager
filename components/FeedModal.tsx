@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { generateId } from '../utils/animalHelpers';
-import { X, Save, Check, Plus } from 'lucide-react';
+import { X, Check } from 'lucide-react';
 import { Wheat, Layers } from './symIcons';
 import { Sym } from './Sym';
 import { CustomSelect } from './CustomSelect';
@@ -163,59 +163,61 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
 
   if (!isOpen) return null;
 
+  const isGrain = category === 'grain';
+  const unit = isGrain ? tr("كيس") : tr("حزمة");
+  const fieldCls = "w-full h-12 px-4 bg-white text-gray-800 border border-gray-200 rounded-2xl focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 outline-none text-sm font-bold text-start transition dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100";
+  const labelCls = "block text-xs font-black text-gray-600 dark:text-gray-300 mb-2 text-start";
+
   return (
     <div className="modal-backdrop fixed inset-0 z-[150] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-      <div className="bg-paper rounded-sheet w-full max-w-md shadow-2xl border border-paper-edge/50 animate-scale-in my-auto">
+      <div className="bg-paper dark:bg-slate-900 rounded-sheet w-full max-w-md shadow-2xl border border-paper-edge/50 dark:border-slate-800 animate-scale-in my-auto overflow-hidden">
         {/* Header */}
-        <div className="home-hero flex justify-between items-center px-5 py-4 rounded-t-sheet text-white">
-          <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
+        <div className="home-hero flex justify-between items-center px-5 py-4 text-white">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-orange-200">
+              <Sym name={isGrain ? 'feed' : 'hay'} size={22} />
+            </span>
+            <div className="leading-tight text-start">
+              <h2 className="text-base font-bold text-white">{initialData ? tr("تحديث مخزون") : tr("إضافة مخزون")}</h2>
+              <p className="text-[11px] text-white/60 font-semibold mt-0.5">{initialData ? name : tr("اختر النوع والصنف والكمية")}</p>
+            </div>
+          </div>
+          <button type="button" onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition" aria-label={tr("إغلاق")}>
             <X size={20} />
           </button>
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            {initialData ? tr("تحديث مخزون") : tr("إضافة مخزون")}
-            <Sym name="feed" className="text-orange-200" size={20} />
-          </h2>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
-
-          {/* Category Selector */}
-          <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-100">
-             <button
-               type="button"
-               disabled={!!initialData}
-               onClick={() => setCategory('grain')}
-               className={`flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition ${
-                 category === 'grain'
-                   ? 'bg-white text-orange-600 shadow-sm border border-orange-100'
-                   : 'text-gray-400 hover:text-gray-600'
-               } ${!!initialData ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
-             >
-               <Sym name="feed" size={18} /> {tr("حبوب")}
-             </button>
-             <button
-               type="button"
-               disabled={!!initialData}
-               onClick={() => setCategory('fodder')}
-               className={`flex-1 py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition ${
-                 category === 'fodder'
-                   ? 'bg-white text-green-600 shadow-sm border border-green-100'
-                   : 'text-gray-400 hover:text-gray-600'
-               } ${!!initialData ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
-             >
-               <Sym name="hay" size={18} /> {tr("أعلاف")}
-             </button>
+        <form onSubmit={handleSubmit} className="p-5 space-y-5">
+          {/* Category */}
+          <div className="grid grid-cols-2 gap-2.5">
+            {([
+              { id: 'grain', label: tr("حبوب"), sym: 'feed', on: 'border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300', tile: 'bg-amber-100 text-amber-600 dark:bg-amber-400/20' },
+              { id: 'fodder', label: tr("أعلاف"), sym: 'hay', on: 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300', tile: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-400/20' },
+            ] as const).map(c => {
+              const active = category === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  disabled={!!initialData}
+                  onClick={() => setCategory(c.id)}
+                  className={`relative flex items-center gap-3 p-3 rounded-2xl border-2 text-start transition ${active ? c.on : 'border-gray-100 bg-white text-gray-500 hover:border-gray-200 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-400'} ${initialData && !active ? 'opacity-40' : ''} disabled:cursor-not-allowed`}
+                >
+                  <span className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${active ? c.tile : 'bg-gray-50 text-gray-400 dark:bg-slate-900'}`}>
+                    <Sym name={c.sym} size={22} />
+                  </span>
+                  <span className="text-sm font-black">{c.label}</span>
+                  {active && <Check size={16} strokeWidth={3} className="absolute top-2 end-2" />}
+                </button>
+              );
+            })}
           </div>
 
+          {/* Item name */}
           <div>
-            <label className="block text-xs font-bold text-gray-500 mb-2 text-start font-bold">
-              {tr("اسم الصنف")}
-            </label>
+            <label className={labelCls}>{tr("اسم الصنف")}</label>
             {initialData ? (
-              <div className="w-full px-5 py-4 bg-gray-50 text-gray-400 border border-gray-200 rounded-2xl text-sm font-bold text-start shadow-sm cursor-not-allowed">
-                {name}
-              </div>
+              <div className={`${fieldCls} flex items-center bg-gray-50 text-gray-500 cursor-not-allowed`}>{name}</div>
             ) : (
               <>
                 <CustomSelect
@@ -223,126 +225,77 @@ export const FeedModal: React.FC<FeedModalProps> = ({ isOpen, onClose, onSave, i
                   placeholder={tr("اختر الصنف")}
                   value={isCustomName ? 'other' : name}
                   onChange={(val) => {
-                    if (val === 'other') {
-                      setIsCustomName(true);
-                      setName('');
-                    } else {
-                      setIsCustomName(false);
-                      setName(val);
-                    }
+                    if (val === 'other') { setIsCustomName(true); setName(''); }
+                    else { setIsCustomName(false); setName(val); }
                   }}
                   options={[
-                    ...(category === 'grain' ? GRAIN_OPTIONS : FODDER_OPTIONS).map(opt => ({ value: opt, label: opt })),
+                    ...(isGrain ? GRAIN_OPTIONS : FODDER_OPTIONS).map(opt => ({ value: opt, label: opt })),
                     { value: 'other', label: tr("أخرى (كتابة يدوية)") }
                   ]}
                 />
-
                 {isCustomName && (
-                  <input
-                    required
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder={tr("اكتب اسم الصنف هنا...")}
-                    className="w-full mt-3 px-5 py-4 bg-white text-gray-800 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-orange-500 outline-none text-sm font-bold text-start shadow-sm transition animate-fade-in"
-                  />
+                  <input required type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={tr("اكتب اسم الصنف هنا...")} className={`${fieldCls} mt-2.5 animate-fade-in`} />
                 )}
               </>
             )}
           </div>
 
+          {/* Quantity */}
           {!initialData && (
             <div>
-              <label className="block text-xs font-bold text-gray-500 mb-2 text-start">
-                {category === 'grain' ? tr("الكمية المراد إضافتها (أكياس)") : tr("الكمية المراد إضافتها (حزم)")}
-              </label>
-              <input
-                type="number"
-                min="0"
-                step="0.1"
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                placeholder="0"
-                className="w-full px-5 py-4 bg-white text-gray-800 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-orange-500 outline-none text-sm font-bold text-start shadow-sm transition"
-              />
+              <label className={labelCls}>{tr("الكمية المراد إضافتها")}</label>
+              <div className="relative">
+                <input type="number" inputMode="decimal" min="0" step="0.1" value={quantity} onChange={(e) => setQuantity(e.target.value)} placeholder="0" className={`${fieldCls} pe-16 text-lg tabular-nums`} />
+                <span className="absolute end-3 top-1/2 -translate-y-1/2 text-xs font-black text-gray-400 bg-gray-50 dark:bg-slate-900 px-2 py-1 rounded-lg">{unit}</span>
+              </div>
             </div>
           )}
 
-          {/* Consumption Method Settings */}
-          <div className="pt-2 border-t border-gray-100">
-             <label className="block text-xs font-bold text-gray-600 mb-3 text-start">
-                {tr("إعدادات طريقة الاستهلاك اليومي")}
-             </label>
-             <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-100 mb-4">
-                <button
-                  type="button"
-                  onClick={() => setConsumptionMethod('uniform')}
-                  className={`flex-1 py-3 rounded-xl text-[12.5px] font-bold transition ${consumptionMethod === 'uniform' ? 'bg-white text-orange-600 shadow-sm border border-orange-100' : 'text-gray-400 hover:text-gray-600'}`}
-                >
-                  {tr("استهلاك يومي موحد")}
+          {/* Daily use */}
+          <div className="rounded-2xl border border-gray-100 bg-white p-4 space-y-3 dark:bg-slate-800/50 dark:border-slate-800">
+            <label className="block text-xs font-black text-gray-600 dark:text-gray-300 text-start">{tr("الاستهلاك اليومي")}</label>
+            <div className="flex p-1 bg-gray-100 rounded-xl dark:bg-slate-900">
+              {([
+                { id: 'uniform', label: tr("ثابت كل يوم") },
+                { id: 'varied', label: tr("يختلف حسب اليوم") },
+              ] as const).map(m => (
+                <button key={m.id} type="button" onClick={() => setConsumptionMethod(m.id)}
+                  className={`flex-1 h-9 rounded-lg text-xs font-black transition ${consumptionMethod === m.id ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-700 dark:text-orange-300' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400'}`}>
+                  {m.label}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setConsumptionMethod('varied')}
-                  className={`flex-1 py-3 rounded-xl text-[12.5px] font-bold transition ${consumptionMethod === 'varied' ? 'bg-white text-orange-600 shadow-sm border border-orange-100' : 'text-gray-400 hover:text-gray-600'}`}
-                >
-                  {tr("يختلف استهلاك اليوم")}
-                </button>
-             </div>
+              ))}
+            </div>
 
-             {consumptionMethod === 'uniform' ? (
-               <div className="flex gap-3">
-                 <div className="flex-1 bg-gray-50 rounded-2xl p-3 border border-gray-100 flex flex-col items-center justify-center">
-                    <span className="text-xs text-gray-400 font-bold mb-1">{tr("يكفي لمدة (يوم)")}</span>
-                    <span className="text-xl font-black text-gray-400">{calculatedDaysLeft()}</span>
-                 </div>
-                 <div className="flex-1">
-                    <label className="block text-xs font-bold text-gray-500 mb-1 text-start">
-                      {tr("كم يتم استهلاكه في اليوم")}
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.1"
-                      value={dailyConsumption}
-                      onChange={(e) => setDailyConsumption(e.target.value)}
-                      placeholder={category === 'grain' ? tr("مثال: 5 كجم") : tr("مثال: 2 حزمة")}
-                      className="w-full px-4 py-3 bg-white text-gray-800 border border-gray-200 rounded-2xl focus:ring-2 focus:ring-orange-500 outline-none text-sm font-bold text-center shadow-sm transition"
-                    />
-                 </div>
-               </div>
-             ) : (
-               <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100 grid grid-cols-2 gap-3 max-h-48 overflow-y-auto">
-                 {DAYS.map(day => (
-                   <div key={day.id} className="flex flex-col">
-                     <label className="text-xs font-bold text-gray-500 mb-1 text-start">{day.name}</label>
-                     <div className="relative">
-                       <input
-                         type="number"
-                         min="0"
-                         step="0.1"
-                         value={variedConsumption[day.id] || ''}
-                         onChange={(e) => handleVariedChange(day.id, e.target.value)}
-                         placeholder="0"
-                         className="w-full ps-4 pe-10 py-2.5 bg-white text-gray-800 border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 outline-none text-sm font-bold text-start shadow-sm transition"
-                       />
-                       <span className="absolute end-2 top-1/2 -translate-y-1/2 text-[11px] text-gray-400">{category === 'grain' ? tr("كجم") : tr("حزمة")}</span>
-                     </div>
-                   </div>
-                 ))}
-               </div>
-             )}
+            {consumptionMethod === 'uniform' ? (
+              <div className="flex items-stretch gap-2.5">
+                <div className="flex-1 relative">
+                  <input type="number" inputMode="decimal" min="0" step="0.1" value={dailyConsumption} onChange={(e) => setDailyConsumption(e.target.value)} placeholder="0"
+                    className={`${fieldCls} pe-20 tabular-nums`} aria-label={tr("كم يتم استهلاكه في اليوم")} />
+                  <span className="absolute end-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-gray-400">{isGrain ? tr("كجم / يوم") : tr("حزمة / يوم")}</span>
+                </div>
+                <div className="w-24 shrink-0 rounded-2xl bg-brand-50 text-brand-700 flex flex-col items-center justify-center dark:bg-orange-400/10 dark:text-orange-300">
+                  <span className="text-lg font-black leading-none tabular-nums">{calculatedDaysLeft()}</span>
+                  <span className="text-[10px] font-bold mt-1 opacity-70">{tr("يكفي (يوم)")}</span>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto custom-scrollbar">
+                {DAYS.map(day => (
+                  <label key={day.id} className="flex items-center gap-2 h-11 ps-3 pe-2 rounded-xl border border-gray-200 bg-white focus-within:border-brand-500 dark:bg-slate-800 dark:border-slate-700">
+                    <span className="text-xs font-bold text-gray-500 w-12 shrink-0">{day.name}</span>
+                    <input type="number" inputMode="decimal" min="0" step="0.1" value={variedConsumption[day.id] || ''} onChange={(e) => handleVariedChange(day.id, e.target.value)} placeholder="0"
+                      className="flex-1 min-w-0 bg-transparent outline-none text-sm font-black text-gray-800 dark:text-gray-100 tabular-nums" />
+                    <span className="text-[10px] text-gray-400 font-bold">{isGrain ? tr("كجم") : tr("حزمة")}</span>
+                  </label>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="pt-2">
-            <button
-              type="submit"
-              className="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold py-4 px-4 rounded-2xl transition shadow-lg shadow-orange-900/20 transform hover:-translate-y-0.5 cursor-pointer"
-            >
-              {initialData ? <Save size={20} /> : <Plus size={20} />}
-              <span>{initialData ? tr("حفظ التعديلات") : tr("إضافة للمخزون")}</span>
-            </button>
-          </div>
+          <button type="submit" className="w-full h-14 flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white font-black text-sm rounded-2xl transition shadow-brand dark:bg-orange-500 dark:text-slate-950">
+            <Check size={20} strokeWidth={3} />
+            <span>{initialData ? tr("حفظ التعديلات") : tr("إضافة للمخزون")}</span>
+          </button>
         </form>
       </div>
     </div>

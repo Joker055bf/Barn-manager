@@ -220,6 +220,13 @@ export interface ActivityEntry {
   tagColor?: string;
   serialNumber?: string;
   changes?: string[];
+  /** Snapshot of what the entry is about, shown when the user opens its details. */
+  sections?: ActivitySection[];
+}
+
+export interface ActivitySection {
+  title: string;
+  rows: { k: string; v: string; color?: string }[];
 }
 
 export interface User {

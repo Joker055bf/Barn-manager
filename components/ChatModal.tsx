@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Send, Mic, Square, Loader2, Play, Pause, User } from 'lucide-react';
+import { X, Send, Mic, Square, Loader2, Play, Pause, User, ChevronLeft } from 'lucide-react';
 import { MessageCircle } from './symIcons';
 import { collection, addDoc, query, where, onSnapshot, updateDoc } from 'firebase/firestore';
 import { sendPush } from '../services/pushService';
@@ -433,16 +433,28 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
 
   // If owner and no user selected, show list of workers
   if (isOwner && !selectedUserId) {
-    const workers = users.filter(u => u.role === 'worker');
+    const workers = users
+      .filter(u => u.role === 'worker')
+      .sort((x, y) => (unreadCounts[y.id] || 0) - (unreadCounts[x.id] || 0) || x.name.localeCompare(y.name, 'ar'));
+    const totalUnread = workers.reduce((n, w) => n + (unreadCounts[w.id] || 0), 0);
+    const TINTS = ['bg-emerald-100 text-emerald-700', 'bg-sky-100 text-sky-700', 'bg-amber-100 text-amber-700', 'bg-rose-100 text-rose-700', 'bg-violet-100 text-violet-700', 'bg-teal-100 text-teal-700'];
+    const tint = (id: string) => TINTS[[...id].reduce((h, c) => h + c.charCodeAt(0), 0) % TINTS.length];
     return (
       <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-        <div className="bg-paper w-full max-w-md h-[70vh] supports-[height:100dvh]:h-[70dvh] rounded-card shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950">
+        <div className="bg-paper w-full max-w-md max-h-[80vh] supports-[height:100dvh]:max-h-[80dvh] rounded-card shadow-2xl overflow-hidden flex flex-col dark:bg-slate-950 animate-scale-in">
           <div className="home-hero px-5 py-4 text-white flex justify-between items-center shrink-0">
-            <h3 className="font-bold text-lg text-white flex items-center gap-2">
-              <MessageCircle className="text-orange-200" size={20} />
-              {tr("الرسائل النشطة")}
-            </h3>
-            <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition cursor-pointer">
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-orange-200">
+                <MessageCircle size={22} />
+              </span>
+              <div className="leading-tight text-start">
+                <h3 className="font-bold text-base text-white">{tr("المحادثات")}</h3>
+                <p className="text-[11px] text-white/60 font-semibold mt-0.5">
+                  {tr("{0} عامل", workers.length)}{totalUnread > 0 ? ` · ${tr("{0} رسالة جديدة", totalUnread)}` : ''}
+                </p>
+              </div>
+            </div>
+            <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition cursor-pointer" aria-label={tr("إغلاق")}>
               <X size={20} />
             </button>
           </div>
@@ -450,35 +462,39 @@ export const ChatModal: React.FC<ChatModalProps> = ({ isOpen, onClose, currentUs
             {workers.length === 0 ? (
               <div className="text-center py-12 text-gray-400 text-xs font-bold">{tr("لا يوجد عمال مضافين حالياً للمراسلة.")}</div>
             ) : (
-              <div className="space-y-2.5">
-                {workers.map(worker => (
-                  <button
-                    key={worker.id}
-                    onClick={() => setSelectedUserId(worker.id)}
-                    className="w-full flex items-center gap-3 p-4 bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all dark:bg-slate-900 dark:border-slate-800 text-start cursor-pointer"
-                  >
-                    {isValidAvatar(worker.avatar) ? (
-                      <img
-                        src={worker.avatar}
-                        className="w-11 h-11 rounded-full object-cover shadow border border-white dark:border-slate-800 shrink-0"
-                        alt={worker.name}
-                      />
-                    ) : (
-                      <div className="w-11 h-11 bg-orange-100 text-brand-500 rounded-full flex items-center justify-center shrink-0">
-                        <User size={22} />
-                      </div>
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-extrabold text-gray-800 dark:text-gray-100 text-sm truncate">{worker.name}</h4>
-                      <p className="text-xs text-gray-400 mt-1">{tr("اضغط لفتح المحادثة والدردشة")}</p>
-                    </div>
-                    {unreadCounts[worker.id] > 0 && (
-                      <div className="bg-red-500 text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full shrink-0 animate-pulse">
-                        {unreadCounts[worker.id]}
-                      </div>
-                    )}
-                  </button>
-                ))}
+              <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm divide-y divide-gray-100 dark:divide-slate-800 overflow-hidden">
+                {workers.map(worker => {
+                  const unread = unreadCounts[worker.id] || 0;
+                  return (
+                    <button
+                      key={worker.id}
+                      onClick={() => setSelectedUserId(worker.id)}
+                      className="w-full flex items-center gap-3 px-4 py-3 text-start cursor-pointer hover:bg-gray-50 active:bg-gray-100 dark:hover:bg-slate-800/60 transition-colors"
+                    >
+                      <span className="relative shrink-0">
+                        {isValidAvatar(worker.avatar) ? (
+                          <img src={worker.avatar} className="w-12 h-12 rounded-full object-cover" alt={worker.name} />
+                        ) : (
+                          <span className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-black ${tint(worker.id)}`}>
+                            {worker.name.trim().charAt(0) || '؟'}
+                          </span>
+                        )}
+                        {unread > 0 && <span className="absolute -top-0.5 -end-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900" />}
+                      </span>
+                      <span className="flex-1 min-w-0">
+                        <span className={`block text-[15px] truncate ${unread ? 'font-black text-gray-900 dark:text-white' : 'font-bold text-gray-800 dark:text-gray-100'}`}>{worker.name}</span>
+                        <span className={`block text-xs mt-0.5 truncate ${unread ? 'font-bold text-emerald-600 dark:text-emerald-400' : 'font-semibold text-gray-400'}`}>
+                          {unread ? tr("{0} رسالة جديدة", unread) : tr("لا رسائل جديدة")}
+                        </span>
+                      </span>
+                      {unread > 0 ? (
+                        <span className="min-w-[24px] h-6 px-1.5 rounded-full bg-emerald-500 text-white text-xs font-black flex items-center justify-center tabular-nums shrink-0">{unread}</span>
+                      ) : (
+                        <ChevronLeft size={18} className="text-gray-300 shrink-0 ltr:rotate-180" />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>

@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { User, WorkerPermissions, DEFAULT_WORKER_PERMISSIONS, Pen } from '../types';
-import { X, UserPlus, Eye, EyeOff, ChevronDown, ChevronUp, Dna, FileText, Edit3, Check, Shield, History, Lock, Camera, Archive } from 'lucide-react';
+import { X, UserPlus, Eye, EyeOff, ChevronDown, ChevronUp, Edit3, Check, Shield, History, Lock, Camera, Archive } from 'lucide-react';
+import { symIcon, SymName } from './Sym';
 import { Trash2, ShieldCheck, Wallet, Wheat, Skull, ArrowRightLeft, Activity, Bell, Warehouse } from './symIcons';
 
 import { tr, isEnglish } from '../constants/i18n';
@@ -62,32 +63,44 @@ const BarnAccessToggle: React.FC<{ pens: Pen[], selectedIds: string[], onChange:
   );
 };
 
-const PERMISSION_LABELS: { key: keyof WorkerPermissions; label: string; icon: any; color: string }[] = [
-  { key: 'canAddAnimals',    label: tr("إضافة رأس"),          icon: Dna,            color: 'text-emerald-600 bg-emerald-50' },
-  { key: 'canEditAnimals',   label: tr("تعديل رأس"),          icon: Edit3,          color: 'text-blue-600 bg-blue-50' },
-  { key: 'canDeleteAnimals',  label: tr("حذف رأس"),           icon: Trash2,         color: 'text-red-600 bg-red-50' },
-  { key: 'canMoveAnimals',   label: tr("نقل رأس"),            icon: ArrowRightLeft, color: 'text-orange-600 bg-orange-50' },
-  { key: 'canAddMedical',    label: tr("التلقيح والعلاج"),    icon: ShieldCheck,    color: 'text-purple-600 bg-purple-50' },
-  { key: 'canViewFeed',      label: tr("عرض المخزون"),        icon: Wheat,          color: 'text-yellow-600 bg-yellow-50' },
-  { key: 'canEditFeed',      label: tr("تعديل وإضافة المخزون"), icon: Wheat,         color: 'text-amber-600 bg-amber-50' },
-  { key: 'canViewFinance',   label: tr("عرض المالية"),        icon: Wallet,         color: 'text-indigo-600 bg-indigo-50' },
-  { key: 'canAddExpenses',   label: tr("إضافة مصروفات"),      icon: Wallet,         color: 'text-pink-600 bg-pink-50' },
-  { key: 'canDeleteExpenses', label: tr("حذف مصروفات"),       icon: Trash2,         color: 'text-red-500 bg-red-50' },
-  { key: 'canViewReports',   label: tr("عرض إدارة الأعلاف والتقارير"), icon: FileText, color: 'text-teal-600 bg-teal-50' },
-  { key: 'canViewDeaths',    label: tr("عرض المستبعدة"),      icon: Skull,          color: 'text-rose-600 bg-rose-50' },
-  { key: 'canAddDeath',      label: tr("القيام بالاستبعاد"),  icon: Skull,          color: 'text-rose-700 bg-rose-100' },
-  { key: 'canViewProduction', label: tr("عرض سجل الإنتاج"),   icon: Activity,       color: 'text-purple-600 bg-purple-50' },
-  { key: 'canViewEvents',    label: tr("عرض سجل الأحداث"),     icon: History,        color: 'text-pink-500 bg-pink-50' },
-  { key: 'canViewAlerts',    label: tr("عرض التنبيهات"),       icon: Bell,           color: 'text-red-500 bg-red-50' },
-  { key: 'canArchiveAlerts', label: tr("أرشفة التنبيهات"),     icon: Archive,        color: 'text-slate-600 bg-slate-100' },
-  { key: 'canViewActivity',  label: tr("عرض اسم القائم بالعمل"), icon: Shield,       color: 'text-slate-600 bg-slate-100' },
-  { key: 'canReorderPens',   label: tr("إعادة ترتيب الأقسام"), icon: ArrowRightLeft, color: 'text-orange-600 bg-orange-50' },
-  { key: 'canAddPens',       label: tr("إضافة قسم"),          icon: Warehouse,      color: 'text-emerald-600 bg-emerald-50' },
-  { key: 'canEditPens',      label: tr("تعديل قسم"),          icon: Edit3,          color: 'text-blue-600 bg-blue-50' },
-  { key: 'canDeletePens',    label: tr("حذف قسم"),            icon: Trash2,         color: 'text-red-600 bg-red-50' },
-  { key: 'canAddBarns',      label: tr("إضافة حظيرة"),        icon: Warehouse,      color: 'text-emerald-600 bg-emerald-50' },
-  { key: 'canEditBarns',     label: tr("تعديل حظيرة"),        icon: Edit3,          color: 'text-blue-600 bg-blue-50' },
-  { key: 'canDeleteBarns',   label: tr("حذف حظيرة"),          icon: Trash2,         color: 'text-red-600 bg-red-50' },
+const SYM = (name: SymName) => symIcon(name);
+const PERMISSION_LABELS: { key: keyof WorkerPermissions; label: string; icon: any }[] = [
+  { key: 'canAddAnimals',     label: tr("إضافة رأس"),          icon: SYM('add-sheep') },
+  { key: 'canEditAnimals',    label: tr("تعديل رأس"),          icon: Edit3 },
+  { key: 'canDeleteAnimals',  label: tr("حذف رأس"),            icon: SYM('delete') },
+  { key: 'canMoveAnimals',    label: tr("نقل رأس"),            icon: SYM('move') },
+  { key: 'canAddMedical',     label: tr("التلقيح والعلاج"),    icon: SYM('vaccine') },
+  { key: 'canViewFeed',       label: tr("عرض المخزون"),        icon: SYM('feed') },
+  { key: 'canEditFeed',       label: tr("تعديل وإضافة المخزون"), icon: SYM('hay') },
+  { key: 'canViewFinance',    label: tr("عرض المالية"),        icon: SYM('coins') },
+  { key: 'canAddExpenses',    label: tr("إضافة مصروفات"),      icon: SYM('expense') },
+  { key: 'canDeleteExpenses', label: tr("حذف مصروفات"),        icon: SYM('delete') },
+  { key: 'canViewReports',    label: tr("عرض إدارة الأعلاف والتقارير"), icon: SYM('summary') },
+  { key: 'canViewDeaths',     label: tr("عرض المستبعدة"),      icon: SYM('dead') },
+  { key: 'canAddDeath',       label: tr("القيام بالاستبعاد"),  icon: SYM('exclude') },
+  { key: 'canViewProduction', label: tr("عرض سجل الإنتاج"),    icon: SYM('birth') },
+  { key: 'canViewEvents',     label: tr("عرض سجل الأحداث"),    icon: History },
+  { key: 'canViewAlerts',     label: tr("عرض التنبيهات"),      icon: SYM('bell') },
+  { key: 'canArchiveAlerts',  label: tr("أرشفة التنبيهات"),    icon: Archive },
+  { key: 'canViewActivity',   label: tr("عرض اسم القائم بالعمل"), icon: SYM('worker') },
+  { key: 'canReorderPens',    label: tr("إعادة ترتيب الأقسام"), icon: SYM('sort') },
+  { key: 'canAddPens',        label: tr("إضافة قسم"),          icon: SYM('barn') },
+  { key: 'canEditPens',       label: tr("تعديل قسم"),          icon: Edit3 },
+  { key: 'canDeletePens',     label: tr("حذف قسم"),            icon: SYM('delete') },
+  { key: 'canAddBarns',       label: tr("إضافة حظيرة"),        icon: SYM('add-barn') },
+  { key: 'canEditBarns',      label: tr("تعديل حظيرة"),        icon: Edit3 },
+  { key: 'canDeleteBarns',    label: tr("حذف حظيرة"),          icon: SYM('delete') },
+];
+
+// Sections of the list, each with its own colour.
+const PERMISSION_GROUPS: { title: string; tone: string; keys: (keyof WorkerPermissions)[] }[] = [
+  { title: tr("الحيوانات"), tone: 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-400/10', keys: ['canAddAnimals', 'canEditAnimals', 'canDeleteAnimals', 'canMoveAnimals'] },
+  { title: tr("الصحة والاستبعاد"), tone: 'text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-400/10', keys: ['canAddMedical', 'canViewDeaths', 'canAddDeath'] },
+  { title: tr("المخزون"), tone: 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-400/10', keys: ['canViewFeed', 'canEditFeed'] },
+  { title: tr("المالية"), tone: 'text-indigo-700 bg-indigo-50 dark:text-indigo-300 dark:bg-indigo-400/10', keys: ['canViewFinance', 'canAddExpenses', 'canDeleteExpenses'] },
+  { title: tr("التقارير والسجلات"), tone: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-400/10', keys: ['canViewReports', 'canViewProduction', 'canViewEvents', 'canViewActivity'] },
+  { title: tr("التنبيهات"), tone: 'text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-400/10', keys: ['canViewAlerts', 'canArchiveAlerts'] },
+  { title: tr("الأقسام والحظائر"), tone: 'text-sky-700 bg-sky-50 dark:text-sky-300 dark:bg-sky-400/10', keys: ['canReorderPens', 'canAddPens', 'canEditPens', 'canDeletePens', 'canAddBarns', 'canEditBarns', 'canDeleteBarns'] },
 ];
 
 interface PermissionToggleProps {
@@ -95,38 +108,68 @@ interface PermissionToggleProps {
   onChange: (key: keyof WorkerPermissions, value: boolean) => void;
 }
 
-const PermissionToggle: React.FC<PermissionToggleProps> = ({ permissions, onChange }) => (
-  <div className="space-y-2">
-    {PERMISSION_LABELS.map(({ key, label, icon: Icon, color }) => (
-      <div
-        key={key}
-        className={`flex items-center justify-between p-3 rounded-xl border transition cursor-pointer ${
-          permissions[key]
-            ? 'bg-white border-gray-200 shadow-sm'
-            : 'bg-gray-50/50 border-gray-200 opacity-60'
-        }`}
-        onClick={() => onChange(key, !permissions[key])}
-      >
-        <div className="flex items-center gap-2.5">
-          <div className={`p-1.5 rounded-lg ${permissions[key] ? color : 'text-gray-400 bg-gray-100'}`}>
-            <Icon size={14} />
-          </div>
-          <span className={`text-xs font-bold ${permissions[key] ? 'text-gray-800' : 'text-gray-400'}`}>
-            {label}
-          </span>
-        </div>
-        {/* Toggle */}
-        <div className={`relative w-9 h-5 rounded-full transition-all duration-200 ${
-          permissions[key] ? 'bg-emerald-500' : 'bg-gray-200'
-        }`}>
-          <div className={`absolute top-0.5 w-4 h-4 rounded-full bg-white shadow transition-all duration-200 ${
-            permissions[key] ? 'start-0.5' : 'end-0.5'
-          }`} />
-        </div>
-      </div>
-    ))}
-  </div>
+const Switch: React.FC<{ on: boolean; partial?: boolean }> = ({ on, partial }) => (
+  <span className={`relative inline-flex w-11 h-6 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-emerald-500' : partial ? 'bg-emerald-200 dark:bg-emerald-900' : 'bg-gray-200 dark:bg-slate-700'}`} aria-hidden>
+    <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all duration-200 ${on ? 'start-[22px]' : 'start-0.5'}`} />
+  </span>
 );
+
+const PermissionToggle: React.FC<PermissionToggleProps> = ({ permissions, onChange }) => {
+  const byKey = new Map(PERMISSION_LABELS.map(p => [p.key, p]));
+  return (
+    <div className="space-y-3">
+      {PERMISSION_GROUPS.map(g => {
+        const onCount = g.keys.filter(k => permissions[k]).length;
+        const all = onCount === g.keys.length;
+        return (
+          <section key={g.title} className="rounded-2xl border border-gray-100 bg-white overflow-hidden dark:bg-slate-900 dark:border-slate-800">
+            {/* group header: name, how many are on, all on / off */}
+            <button
+              type="button"
+              onClick={() => g.keys.forEach(k => onChange(k, !all))}
+              className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 bg-gray-50/70 dark:bg-slate-800/50"
+            >
+              <span className="flex items-center gap-2">
+                <span className={`text-[11px] font-black px-2 py-0.5 rounded-md ${g.tone}`}>{g.title}</span>
+                <span className="text-[11px] font-bold text-gray-400 tabular-nums">{onCount}/{g.keys.length}</span>
+              </span>
+              <span className="flex items-center gap-2 text-[11px] font-bold text-gray-500 dark:text-gray-400">
+                {all ? tr("إيقاف الكل") : tr("تشغيل الكل")}
+                <Switch on={all} partial={onCount > 0} />
+              </span>
+            </button>
+            <div className="divide-y divide-gray-100 dark:divide-slate-800">
+              {g.keys.map(key => {
+                const p = byKey.get(key);
+                if (!p) return null;
+                const on = !!permissions[key];
+                const Icon = p.icon;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="switch"
+                    aria-checked={on}
+                    onClick={() => onChange(key, !on)}
+                    className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-start hover:bg-gray-50/60 dark:hover:bg-slate-800/40 transition-colors"
+                  >
+                    <span className="flex items-center gap-3 min-w-0">
+                      <span className={`w-8 h-8 shrink-0 rounded-xl flex items-center justify-center transition-colors ${on ? g.tone : 'text-gray-300 bg-gray-50 dark:text-slate-600 dark:bg-slate-800'}`}>
+                        <Icon size={17} />
+                      </span>
+                      <span className={`text-sm font-bold truncate ${on ? 'text-gray-800 dark:text-gray-100' : 'text-gray-400'}`}>{p.label}</span>
+                    </span>
+                    <Switch on={on} />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+};
 
 export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
   isOpen, onClose, users, onAddWorker, onUpdateWorker, onDeleteWorker, onResetWorkerPassword, pens, onShowAlert, onShowConfirm
@@ -531,7 +574,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                   </div>
                 )}
 
-                <div className="max-h-48 overflow-y-auto custom-scrollbar px-1">
+                <div className="px-0.5">
                   {newAccessiblePens.length <= 1 ? (
                     <PermissionToggle
                       permissions={newPerms}
@@ -748,7 +791,7 @@ export const WorkerManageModal: React.FC<WorkerManageModalProps> = ({
                           </div>
                         )}
 
-                        <div className="max-h-60 overflow-y-auto custom-scrollbar px-1">
+                        <div className="px-0.5">
                           {workerAccess.length <= 1 ? (
                             <PermissionToggle
                               permissions={currentPerms}

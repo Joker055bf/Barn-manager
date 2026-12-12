@@ -6,7 +6,7 @@ import { Sym, symIcon } from './components/Sym';
 // the app's own symbols as icon components (lists that take `icon: Component`)
 const SYM_FEED = symIcon('feed'), SYM_MOVE = symIcon('move'), SYM_BIRTH = symIcon('birth-done'), SYM_ADD = symIcon('add-sheep'),
   SYM_DEAD = symIcon('dead'), SYM_VACCINE = symIcon('vaccine'), SYM_COINS = symIcon('coins'), SYM_EDIT = symIcon('data'),
-  SYM_SICK = symIcon('sick'), SYM_EXPENSE = symIcon('expense'), SYM_WORKER = symIcon('worker'), SYM_CHAT = symIcon('chat');
+  SYM_SICK = symIcon('sick'), SYM_NEWBORN = symIcon('newborn'), SYM_EXPENSE = symIcon('expense'), SYM_WORKER = symIcon('worker'), SYM_CHAT = symIcon('chat');
 import { buildAlertCenter, archiveKey, splitArchived, staleArchive, AlertArchive, CenterAlert } from './utils/alertCenter';
 
 import { PenModal } from './components/PenModal';
@@ -26,7 +26,7 @@ import { LandingPage } from './components/LandingPage';
 import { SwipeableBarnCard } from './components/SwipeableBarnCard';
 import { DeathsModal } from './components/DeathsModal';
 import { TypeAgeStatsModal } from './components/TypeAgeStatsModal';
-import { Pen, MedicalRecord, FeedItem, FeedLogEntry, Sheep, SheepType, ChatMessage, Expense, Sale, Death, User, WorkerPermissions, ActivityEntry, DEFAULT_WORKER_PERMISSIONS } from './types';
+import { Pen, MedicalRecord, FeedItem, FeedLogEntry, Sheep, SheepType, ChatMessage, Expense, Sale, Death, User, WorkerPermissions, ActivityEntry, ActivitySection, DEFAULT_WORKER_PERMISSIONS } from './types';
 import CustomAlert, { AlertType } from './components/CustomAlert';
 import { CustomSelect, Option } from './components/CustomSelect';
 import type { ReportType } from './components/ReportsModal';
@@ -89,7 +89,7 @@ const shouldPushOwner = (action: string, detail: string) =>
 const ACTION_ICON: [string, string, string][] = [
   ['وفاة', '⚰️', 'activity-death'], ['استبعاد', '🚫', 'activity-exclude'], ['حذف', '🗑️', 'activity-delete'],
   ['نقل', '🔀', 'activity-move'], ['مبيعات', '💰', 'activity-sale'], ['مصروف', '🧾', 'activity-expense'],
-  ['ولادة', '🐑', 'activity-birth'], ['الحالة الصحية', '🤒', 'activity-health'],
+  ['ولادة', '🐑', 'activity-birth'], ['مولود', '🍼', 'activity-birth'], ['الحالة الصحية', '🤒', 'activity-health'],
 ];
 const actionMatch = (action: string) => ACTION_ICON.find(([k]) => action.includes(k));
 const actionIcon = (action: string) => actionMatch(action)?.[1] || '👷';
@@ -105,7 +105,20 @@ function App() {
 
   const isOwner = currentUser?.role === 'owner';
   const ownerId = isOwner ? currentUser?.id : currentUser?.ownerId;
-  const { pens, setPens, rawSheep, setRawSheep, feedItems, expenses, sales, deaths, activityLog } = useFarmData(ownerId, farmScopeFor(currentUser));
+  const { pens, setPens, rawSheep, setRawSheep, feedItems, expenses, sales, deaths, activityLog: storedActivityLog } = useFarmData(ownerId, farmScopeFor(currentUser));
+  // Newborns used to be logged as a plain "إضافة حيوان". Show those as "مولود جديد":
+  // the add that a birth confirmation names, or an animal with a mother added within 3 days of its birth.
+  const activityLog = React.useMemo(() => {
+    const confirms = storedActivityLog.filter(l => l.action === 'تأكيد ولادة');
+    return storedActivityLog.map(l => {
+      if (l.action !== 'إضافة حيوان' || !l.serialNumber) return l;
+      const t = new Date(l.timestamp).getTime();
+      const named = confirms.some(c => Math.abs(new Date(c.timestamp).getTime() - t) < 3600000 && c.detail?.includes(`#${l.serialNumber}`) && !c.detail.startsWith(`تم تسجيل ولادة للحيوان #${l.serialNumber} `));
+      const kid = rawSheep.find(x => String(x.serialNumber) === String(l.serialNumber) && x.tagColor === (l.tagColor || undefined)) || rawSheep.find(x => String(x.serialNumber) === String(l.serialNumber));
+      const bornNow = !!kid?.motherId && !!kid.birthDate && Math.abs(t - new Date(kid.birthDate).getTime()) < 3 * 86400000;
+      return named || bornNow ? { ...l, action: 'مولود جديد' } : l;
+    });
+  }, [storedActivityLog, rawSheep]);
 
   const can = (permission: keyof WorkerPermissions, specificPenId?: string | null) => {
     if (isOwner) return true;
@@ -126,7 +139,7 @@ function App() {
   const lastLogTimestampMsRef = useRef<number>(0);
   const timestampSubSeqRef = useRef<number>(0);
 
-  const logActivity = async (action: string, detail: string, serialNumber?: string | number, tagColor?: string, changes?: string[]) => {
+  const logActivity = async (action: string, detail: string, serialNumber?: string | number, tagColor?: string, changes?: string[], sections?: ActivitySection[]) => {
     if (!currentUser || !ownerId) return;
 
     const nowMs = Date.now();
@@ -152,7 +165,8 @@ function App() {
       timestamp: uniqueTimestamp,
       serialNumber: serialNumber !== undefined && serialNumber !== null ? String(serialNumber) : null,
       tagColor: tagColor || null,
-      changes: changes || null
+      changes: changes || null,
+      sections: sections && sections.length ? sections : null
     }));
     try {
       await addDoc(collection(db, 'farms', ownerId, 'activity'), entry);
@@ -167,6 +181,68 @@ function App() {
     }
   };
 
+
+  const REPRO_LABEL: Record<string, string> = { empty: 'غير مضرع', pregnant: 'مضرع', mother: 'أم مرضعة' };
+  const findAnimalRef = (ref?: string) => ref ? allSheep.find(x => x.id === ref) || allSheep.find(x => x.serialNumber === ref) : undefined;
+  /** A frozen description of one animal, saved with the log entry. */
+  const animalSection = (title: string, s: Sheep): ActivitySection => {
+    const rows: ActivitySection['rows'] = [];
+    const add = (k: string, v?: string | null, color?: string) => { if (v) rows.push(color ? { k, v, color } : { k, v }); };
+    add('الرقم', `#${s.serialNumber}`);
+    add('لون الشارة', s.tagColor ? (colorNames[s.tagColor] || 'ملون') : '', s.tagColor);
+    add('اللقب', s.nickname);
+    add('النوع', s.type);
+    add('الجنس', s.gender === 'male' ? 'ذكر' : s.gender === 'female' ? 'أنثى' : '');
+    add('تاريخ الميلاد', s.birthDate ? new Date(s.birthDate).toLocaleDateString('en-GB') : '');
+    add('العمر', s.birthDate ? getAnimalAgeLabel(s.birthDate, s.type, s.gender) : '');
+    add('القسم', pens.find(p => p.id === s.penId)?.name);
+    if (s.gender === 'female' && s.reproductionStatus) add('الحالة', REPRO_LABEL[s.reproductionStatus]);
+    const mother = findAnimalRef(s.motherId);
+    add('الأم', s.motherId ? (mother ? `#${mother.serialNumber}${mother.tagColor ? ` (${colorNames[mother.tagColor] || ''})` : ''}` : `#${s.motherId}`) : '');
+    const father = findAnimalRef(s.fatherId);
+    add('الأب', s.fatherId ? (father ? `#${father.serialNumber}` : `#${s.fatherId}`) : '');
+    return { title, rows };
+  };
+
+  /** The open "details" of any log entry: who, what, when, and what the animal looked like. */
+  const renderLogDetails = (log: ActivityEntry) => {
+    let sections: ActivitySection[] = (log.sections || []) as ActivitySection[];
+    if (!sections.length) {
+      if (log.changes?.length) sections = [{ title: 'التغييرات', rows: log.changes.map((c, i) => ({ k: String(i + 1), v: c })) }];
+      const s = log.serialNumber ? (allSheep.find(x => x.serialNumber === log.serialNumber && x.tagColor === (log.tagColor || undefined)) || allSheep.find(x => x.serialNumber === log.serialNumber)) : undefined;
+      if (s && log.action === 'مولود جديد') {
+        const mom = findAnimalRef(s.motherId);
+        sections = [...sections, animalSection('المولود', s), ...(mom ? [animalSection('الأم', mom)] : [])];
+      } else if (s) sections = [...sections, animalSection('بيانات الرأس (الآن)', s)];
+    }
+    const Row: React.FC<{ k: string; v: React.ReactNode; color?: string }> = ({ k, v, color }) => (
+      <div className="flex items-start gap-3 py-1.5">
+        <dt className="w-24 shrink-0 text-[11.5px] font-bold text-gray-400">{k}</dt>
+        <dd className="flex-1 min-w-0 text-[12.5px] font-bold text-gray-800 dark:text-gray-100 flex items-center gap-1.5 break-words">
+          {color && <span className="w-2.5 h-2.5 rounded-full shrink-0 border border-black/10" style={{ backgroundColor: color }} />}
+          {v}
+        </dd>
+      </div>
+    );
+    return (
+      <div className="space-y-2.5 text-start animate-fade-in">
+        <dl className="rounded-2xl bg-gray-50 dark:bg-slate-800/60 border border-gray-100 dark:border-slate-800 px-3.5 py-1.5 divide-y divide-gray-100 dark:divide-slate-800">
+          <Row k={tr("الإجراء")} v={tr(log.action)} />
+          {log.detail && <Row k={tr("الشرح")} v={log.detail} />}
+          {can('canViewActivity') && <Row k={tr("القائم بالعمل")} v={`${log.userName}${log.userRole === 'owner' ? ` · ${tr("المالك")}` : ` · ${tr("عامل")}`}`} />}
+          <Row k={tr("التاريخ والوقت")} v={new Date(log.timestamp).toLocaleString(appLocale, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', numberingSystem: 'latn' })} />
+        </dl>
+        {sections.map((sec, i) => (
+          <section key={i} className="rounded-2xl border border-gray-100 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
+            <h6 className="px-3.5 py-2 text-[11.5px] font-black text-brand-700 dark:text-orange-300 bg-brand-50/60 dark:bg-orange-400/5 border-b border-gray-100 dark:border-slate-800">{tr(sec.title)}</h6>
+            <dl className="px-3.5 py-1 divide-y divide-gray-50 dark:divide-slate-800">
+              {sec.rows.map((r, j) => <Row key={j} k={/^\d+$/.test(r.k) ? `${r.k}.` : tr(r.k)} v={r.k === 'الجنس' || r.k === 'الحالة' || r.k === 'لون الشارة' ? tr(r.v) : r.v} color={r.color} />)}
+            </dl>
+          </section>
+        ))}
+      </div>
+    );
+  };
 
   // Custom Alert State
   const [alertConfig, setAlertConfig] = useState<{
@@ -1442,7 +1518,7 @@ function App() {
     setActiveTab('sheepList');
   }
 
-  const handleSaveSheep = async (sheepData: Sheep | Sheep[], expense?: { amount: number, date: string }): Promise<boolean> => {
+  const handleSaveSheep = async (sheepData: Sheep | Sheep[], expense?: { amount: number, date: string }, opts?: { newbornOf?: Sheep }): Promise<boolean> => {
     if (!ownerId) return false;
     let saved = false;
     const sheepList = Array.isArray(sheepData) ? sheepData : [sheepData];
@@ -1507,13 +1583,25 @@ function App() {
         }
 
         const detailsText = changes.length > 0 ? `تم تعديل #${newSheep.serialNumber} (${changes.join(' | ')})` : `تم تعديل بيانات #${newSheep.serialNumber}`;
-        logActivity('تعديل حيوان', detailsText, newSheep.serialNumber, newSheep.tagColor, changes);
+        logActivity('تعديل حيوان', detailsText, newSheep.serialNumber, newSheep.tagColor, changes, [
+          ...(changes.length ? [{ title: 'التغييرات', rows: changes.map((c, i) => ({ k: String(i + 1), v: c })) }] : []),
+          animalSection('بيانات الرأس بعد التعديل', newSheep),
+        ]);
       } else {
-        if (!Array.isArray(sheepData)) {
+        const mother = opts?.newbornOf;
+        if (mother) {
+          // A newborn: say so, and keep both its details and its mother's.
+          for (const kid of sheepList) {
+            const sex = kid.gender === 'male' ? 'ذكر' : kid.gender === 'female' ? 'أنثى' : '';
+            logActivity('مولود جديد', `مولود جديد #${kid.serialNumber} (${[kid.type, sex].filter(Boolean).join('، ')}) من الأم #${mother.serialNumber}`,
+              kid.serialNumber, kid.tagColor, undefined, [animalSection('المولود', kid), animalSection('الأم', mother)]);
+          }
+        } else if (!Array.isArray(sheepData)) {
           const newSheep = sheepData as Sheep;
-          logActivity('إضافة حيوان', `تمت إضافة رأس #${newSheep.serialNumber} (${newSheep.type})`, newSheep.serialNumber, newSheep.tagColor);
+          logActivity('إضافة حيوان', `تمت إضافة رأس #${newSheep.serialNumber} (${newSheep.type})`, newSheep.serialNumber, newSheep.tagColor, undefined, [animalSection('بيانات الرأس', newSheep)]);
         } else {
-          logActivity('إضافة حيوان', `تمت إضافة ${sheepList.length} رأس`);
+          logActivity('إضافة حيوان', `تمت إضافة ${sheepList.length} رأس`, undefined, undefined, undefined,
+            sheepList.slice(0, 10).map((x, i) => animalSection(`رأس ${i + 1}`, x)));
         }
       }
       saved = true;
@@ -1537,7 +1625,11 @@ function App() {
         lastBirthDate: d,
       });
       const kidsText = kids.map(k => `#${k.serialNumber}`).join('، ');
-      logActivity('تأكيد ولادة', `تم تسجيل ولادة للحيوان #${birth.mother.serialNumber} (المولود ${kidsText})`, birth.mother.serialNumber, birth.mother.tagColor);
+      logActivity('تأكيد ولادة', `تم تسجيل ولادة للحيوان #${birth.mother.serialNumber} (المولود ${kidsText})`, birth.mother.serialNumber, birth.mother.tagColor, undefined, [
+        { title: 'الولادة', rows: [{ k: 'تاريخ الولادة', v: new Date(birth.date).toLocaleDateString('en-GB') }, { k: 'عدد المواليد', v: String(kids.length) }] },
+        animalSection('الأم', { ...birth.mother, reproductionStatus: 'mother' }),
+        ...kids.map((k, i) => animalSection(kids.length > 1 ? `المولود ${i + 1}` : 'المولود', k)),
+      ]);
     } catch (e: any) {
       console.error('Birth confirm error:', e);
       showAlert('error', tr("خطأ"), tr("تم حفظ المولود لكن تعذّر تحويل الأم إلى أم مرضعة. أكّد الولادة مرة ثانية."));
@@ -3445,7 +3537,9 @@ function App() {
                                           let dotColor = 'bg-slate-400 border-slate-200';
                                           if (log.action.includes('سجل طبي') || log.action.includes('تلقيح') || log.action.includes('تحصين') || log.action.includes('علاج') || log.action.includes('شفاء') || log.action.includes('صحة')) {
                                             dotColor = 'bg-purple-500 border-purple-200';
-                                          } else if (log.action.includes('إضافة') || log.action.includes('تسجيل')) {
+                                          } else if (log.action.includes('مولود')) {
+                        dotColor = 'bg-pink-500 border-pink-200';
+                      } else if (log.action.includes('إضافة') || log.action.includes('تسجيل')) {
                                             dotColor = 'bg-emerald-500 border-emerald-200';
                                           } else if (log.action.includes('نقل') || log.action.includes('تحديث') || log.action.includes('تعديل')) {
                                             dotColor = 'bg-orange-500 border-orange-200';
@@ -3503,29 +3597,7 @@ function App() {
 
                                                {/* Accordion dropdown content */}
                                                {isExpanded && (
-                                                 <div className="ms-6 me-2 mt-2 p-3 bg-orange-50/50 dark:bg-slate-800/50 rounded-2xl border border-orange-100/30 dark:border-slate-800 text-xs font-bold text-gray-600 dark:text-gray-300 space-y-1.5 animate-slide-up text-start">
-                                                   {can('canViewActivity') && <div><span className="text-gray-400">{tr("القائم بالعمل:")} </span>{log.userName}</div>}
-                                                   <div><span className="text-gray-400">{tr("الإجراء:")} </span>{tr(log.action)}</div>
-                                                   <div><span className="text-gray-400">{tr("التفاصيل:")} </span>{log.detail || tr("تحديث بيانات")}</div>
-                                                   {(() => {
-                                                     const s = log.serialNumber ? (allSheep.find(s => s.serialNumber === log.serialNumber && s.tagColor === (log.tagColor || undefined)) || allSheep.find(s => s.serialNumber === log.serialNumber)) : null;
-                                                     const tagCol = log.tagColor || s?.tagColor;
-                                                     if (!tagCol) return null;
-                                                     return (
-                                                       <div className="flex items-center justify-start gap-1.5">
-                                                         <span className="text-gray-400">{tr("لون الشارة:")} </span>
-                                                         <span className="inline-flex items-center gap-1.5">
-                                                           <span
-                                                             className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-900 shadow-sm shrink-0"
-                                                             style={{ backgroundColor: tagCol }}
-                                                           />
-                                                           {colorNames[tagCol] || tr("ملون")}
-                                                         </span>
-                                                       </div>
-                                                     );
-                                                   })()}
-                                                   <div><span className="text-gray-400">{tr("التاريخ:")} </span>{new Date(log.timestamp).toLocaleString(appLocale, { numberingSystem: 'latn' })}</div>
-                                                 </div>
+                                                 <div className="ms-6 me-2 mt-2">{renderLogDetails(log)}</div>
                                                )}
                                              </div>
                                               );
@@ -3782,6 +3854,8 @@ function App() {
                       let dotColor = 'bg-slate-400 border-slate-200';
                       if (log.action.includes('سجل طبي') || log.action.includes('تلقيح') || log.action.includes('تحصين') || log.action.includes('علاج') || log.action.includes('شفاء') || log.action.includes('صحة')) {
                         dotColor = 'bg-purple-500 border-purple-200';
+                      } else if (log.action.includes('مولود')) {
+                        dotColor = 'bg-pink-500 border-pink-200';
                       } else if (log.action.includes('إضافة') || log.action.includes('تسجيل')) {
                         dotColor = 'bg-emerald-500 border-emerald-200';
                       } else if (log.action.includes('نقل') || log.action.includes('تحديث') || log.action.includes('تعديل')) {
@@ -3940,12 +4014,12 @@ function App() {
                   {[
                     { id: 'all', label: tr("كافة الأحداث"), icon: LayoutGrid },
                     { id: 'edit', label: tr("تعديلات"), icon: Edit },
-                    { id: 'birth', label: tr("ولادات/إضافة"), icon: Dna },
+                    { id: 'birth', label: tr("ولادات/إضافة"), icon: SYM_ADD },
                     { id: 'death', label: tr("استبعاد/وفيات"), icon: Skull },
                     { id: 'medical', label: tr("علاجات/تحصين"), icon: Syringe },
                     { id: 'expense', label: tr("مصروفات"), icon: Wallet },
                     { id: 'feed', label: tr("إضافة مخزون"), icon: Wheat },
-                    { id: 'feed_update', label: tr("تحديث الاستهلاك"), icon: RefreshCw },
+                    { id: 'feed_update', label: tr("تحديث الاستهلاك"), icon: SYM_FEED },
                     { id: 'transfer', label: tr("نقل"), icon: ArrowRightLeft },
                   ].map(f => (
                     <button
@@ -4014,10 +4088,14 @@ function App() {
                     type = 'transfer';
                     icon = SYM_MOVE;
                     color = 'text-indigo-600 bg-indigo-50';
+                  } else if (log.action.includes('مولود')) {
+                    type = 'birth';
+                    icon = SYM_NEWBORN;
+                    color = 'text-pink-600 bg-pink-50';
                   } else if (log.action.includes('إضافة') || log.action.includes('ولادة')) {
                     type = 'birth';
                     icon = log.action.includes('ولادة') ? SYM_BIRTH : SYM_ADD;
-                    color = 'text-emerald-600 bg-emerald-50';
+                    color = log.action.includes('ولادة') ? 'text-teal-600 bg-teal-50' : 'text-emerald-600 bg-emerald-50';
                   } else if (log.action.includes('حذف') || log.action.includes('استبعاد') || log.action.includes('وفاة') || log.action.includes('نفوق')) {
                     type = 'death';
                     icon = SYM_DEAD;
@@ -4081,27 +4159,7 @@ function App() {
                     ),
                     icon,
                     color,
-                    details: (
-                      <div className="space-y-1.5 text-[12.5px] font-bold text-gray-500 dark:text-gray-400 text-start">
-                        {can('canViewActivity') && <div><span className="text-gray-400">{tr("القائم بالعمل:")} </span>{log.userName}</div>}
-                        <div><span className="text-gray-400">{tr("الإجراء:")} </span>{tr(log.action)}</div>
-                        <div><span className="text-gray-400">{tr("التفاصيل:")} </span>{log.detail}</div>
-                        {logTagColor && (
-                          <div className="flex items-center justify-start gap-1.5">
-                            <span className="text-gray-400">{tr("لون الشارة:")} </span>
-                            <span className="inline-flex items-center gap-1.5">
-                              <span
-                                className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-800 shadow-sm shrink-0"
-                                style={{ backgroundColor: logTagColor }}
-                              />
-                              {colorNames[logTagColor] || tr("ملون")}
-                            </span>
-                          </div>
-                        )}
-
-                        <div><span className="text-gray-400">{tr("التاريخ والوقت:")} </span>{new Date(log.timestamp).toLocaleString(appLocale, { numberingSystem: 'latn' })}</div>
-                      </div>
-                    )
+                    details: renderLogDetails(log)
                   };
                 })
                 .filter(e => checkDate(e.date))
@@ -4260,7 +4318,7 @@ function App() {
           const kids = Array.isArray(data) ? data : [data];
           // The newborn always belongs to the mother being confirmed.
           if (birth) kids.forEach(k => { k.motherId = birth.mother.id; });
-          const saved = await handleSaveSheep(data, expense);
+          const saved = await handleSaveSheep(data, expense, birth ? { newbornOf: birth.mother } : undefined);
           if (birth && saved) await completePendingBirth(birth, kids);
           setPendingBirth(null);
           setNewbornPrefill(undefined);
@@ -4666,20 +4724,20 @@ function App() {
                   {[
                     { id: 'all', label: tr("كافة الأحداث"), icon: LayoutGrid },
                     { id: 'edit', label: tr("تعديلات"), icon: Edit },
-                    { id: 'birth', label: tr("ولادات/إضافة"), icon: Dna },
+                    { id: 'birth', label: tr("ولادات/إضافة"), icon: SYM_ADD },
                     { id: 'death', label: tr("استبعاد/وفيات"), icon: Skull },
                     { id: 'medical', label: tr("علاجات/تحصين"), icon: Syringe },
                     { id: 'expense', label: tr("مصروفات"), icon: Wallet },
                     { id: 'feed', label: tr("إضافة مخزون"), icon: Wheat },
-                    { id: 'feed_update', label: tr("تحديث الاستهلاك"), icon: RefreshCw },
+                    { id: 'feed_update', label: tr("تحديث الاستهلاك"), icon: SYM_FEED },
                     { id: 'transfer', label: tr("نقل"), icon: ArrowRightLeft },
                   ].map(f => (
                     <button
                       key={f.id}
                       onClick={() => setWorkerActivityFilter(f.id as any)}
-                      className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition border ${workerActivityFilter === f.id ? 'bg-brand-500/10 text-brand-500 border-brand-500/30 shadow-sm' : 'bg-white text-gray-500 border-gray-200 hover:border-gray-300 dark:bg-slate-800 dark:border-slate-700'}`}
+                      className={`flex items-center gap-1.5 px-3 h-9 rounded-xl text-xs font-black whitespace-nowrap transition border ${workerActivityFilter === f.id ? 'bg-brand-600 text-white border-brand-600 shadow-sm dark:bg-orange-500 dark:border-orange-500 dark:text-slate-950' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-300'}`}
                     >
-                      {f.icon && <f.icon size={12} className={(f as any).color || ''} />}
+                      {f.icon && <f.icon size={16} />}
                       {f.label}
                     </button>
                   ))}
@@ -4687,7 +4745,7 @@ function App() {
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-6 pb-8 pt-6 custom-scrollbar relative">
+            <div className="flex-1 overflow-y-auto px-4 pb-8 pt-3 custom-scrollbar relative">
               {(() => {
                 const now = new Date();
                 const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -4717,7 +4775,7 @@ function App() {
                       type = 'feed';
                     } else if (l.action.includes('نقل')) {
                       type = 'transfer';
-                    } else if (l.action.includes('إضافة') || l.action.includes('ولادة')) {
+                    } else if (l.action.includes('إضافة') || l.action.includes('ولادة') || l.action.includes('مولود')) {
                       type = 'birth';
                     } else if (l.action.includes('حذف') || l.action.includes('استبعاد') || l.action.includes('وفاة') || l.action.includes('نفوق')) {
                       type = 'death';
@@ -4740,66 +4798,92 @@ function App() {
                   </div>
                 );
 
+                const getActionInfo = (action: string) => {
+                  if (action.includes('إضافة حظيرة') || action.includes('حظيرة')) return { icon: Warehouse, tile: 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-400/10' };
+                  if (action.includes('تحديث الاستهلاك') || action.includes('مخزون') || action.includes('أعلاف') || action.includes('حبوب') || action.includes('صنف')) return { icon: SYM_FEED, tile: 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-400/10' };
+                  if (action.includes('نقل')) return { icon: SYM_MOVE, tile: 'text-indigo-700 bg-indigo-50 dark:text-indigo-300 dark:bg-indigo-400/10' };
+                  if (action.includes('مولود')) return { icon: SYM_NEWBORN, tile: 'text-pink-600 bg-pink-50 dark:text-pink-300 dark:bg-pink-400/10' };
+                  if (action.includes('ولادة')) return { icon: SYM_BIRTH, tile: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-400/10' };
+                  if (action.includes('إضافة')) return { icon: SYM_ADD, tile: 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-400/10' };
+                  if (action.includes('حذف') || action.includes('استبعاد') || action.includes('وفاة') || action.includes('نفوق')) return { icon: SYM_DEAD, tile: 'text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-400/10' };
+                  if (action.includes('علاج') || action.includes('تحصين') || action.includes('تلقيح') || action.includes('طبي')) return { icon: SYM_VACCINE, tile: 'text-purple-700 bg-purple-50 dark:text-purple-300 dark:bg-purple-400/10' };
+                  if (action.includes('مصروف') || action.includes('مبيعات') || action.includes('شراء') || action.includes('بيع') || action.includes('مالي')) return { icon: SYM_COINS, tile: 'text-blue-700 bg-blue-50 dark:text-blue-300 dark:bg-blue-400/10' };
+                  if (action.includes('تعديل') || action.includes('تحديث')) return { icon: Edit, tile: 'text-orange-700 bg-orange-50 dark:text-orange-300 dark:bg-orange-400/10' };
+                  return { icon: History, tile: 'text-gray-600 bg-gray-100 dark:text-gray-300 dark:bg-slate-800' };
+                };
+                // group by day: "اليوم", "أمس", then the date
+                const dayKey = (t: string) => new Date(t).toDateString();
+                const today = new Date().toDateString();
+                const yesterday = new Date(Date.now() - 86400000).toDateString();
+                const dayLabel = (t: string) => {
+                  const k = dayKey(t);
+                  if (k === today) return tr("اليوم");
+                  if (k === yesterday) return tr("أمس");
+                  return new Date(t).toLocaleDateString(appLocale, { weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn' });
+                };
+                const groups: { label: string; logs: typeof filteredLogs }[] = [];
+                filteredLogs.forEach(l => {
+                  const label = dayLabel(l.timestamp);
+                  const last = groups[groups.length - 1];
+                  if (last && last.label === label) last.logs.push(l); else groups.push({ label, logs: [l] });
+                });
+
                 return (
-                  <div className="relative pe-2 ps-12 space-y-6 before:absolute before:inset-y-0 before:start-[3.25rem] before:w-[2px] before:bg-gray-100 dark:before:bg-slate-800" dir={isEnglish ? 'ltr' : 'rtl'}>
-                    {filteredLogs.map((log, idx) => {
-                      const getActionInfo = (action: string) => {
-                        if (action.includes('إضافة حظيرة') || action.includes('حظيرة')) return { icon: Warehouse, color: 'text-emerald-600', dotColor: 'bg-emerald-500' };
-                        if (action.includes('تحديث الاستهلاك')) return { icon: SYM_FEED, color: 'text-orange-600', dotColor: 'bg-orange-500' };
-                        if (action.includes('مخزون') || action.includes('أعلاف') || action.includes('حبوب') || action.includes('صنف')) return { icon: SYM_FEED, color: 'text-orange-600', dotColor: 'bg-orange-500' };
-                        if (action.includes('نقل')) return { icon: SYM_MOVE, color: 'text-indigo-600', dotColor: 'bg-indigo-500' };
-                        if (action.includes('إضافة') || action.includes('ولادة')) return { icon: SYM_ADD, color: 'text-emerald-600', dotColor: 'bg-emerald-500' };
-                        if (action.includes('حذف') || action.includes('استبعاد') || action.includes('وفاة') || action.includes('نفوق')) return { icon: SYM_DEAD, color: 'text-red-600', dotColor: 'bg-red-500' };
-                        if (action.includes('علاج') || action.includes('تحصين') || action.includes('تلقيح') || action.includes('طبي')) return { icon: SYM_VACCINE, color: 'text-purple-600', dotColor: 'bg-purple-500' };
-                        if (action.includes('مصروف') || action.includes('مبيعات') || action.includes('شراء') || action.includes('بيع') || action.includes('مالي')) return { icon: SYM_COINS, color: 'text-blue-600', dotColor: 'bg-blue-500' };
-                        if (action.includes('تعديل') || action.includes('تحديث')) return { icon: SYM_EDIT, color: 'text-amber-600', dotColor: 'bg-amber-500' };
-                        return { icon: History, color: 'text-gray-600', dotColor: 'bg-gray-500' };
-                      };
-                      const { icon: ActionIcon, color, dotColor } = getActionInfo(log.action);
-                      const d = new Date(log.timestamp);
-                      const dateStr = d.toLocaleDateString('en-GB');
-                      const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }).toLowerCase();
-
-                      const sheep = log.serialNumber
-                        ? (allSheep.find(s => s.serialNumber === log.serialNumber && s.tagColor === (log.tagColor || undefined))
-                           || allSheep.find(s => s.serialNumber === log.serialNumber)
-                           || allSheep.find(s => s.id === log.serialNumber))
-                        : null;
-                      const logTagColor = log.tagColor || sheep?.tagColor;
-
-                      return (
-                        <div key={log.id} className="relative flex items-start w-full">
-                          {/* Date and Time Column (Absolute on the right) */}
-                          <div className="absolute -start-14 top-2 flex flex-col items-center w-12 shrink-0">
-                            <span className="text-[11px] font-bold text-gray-500 leading-tight">{dateStr}</span>
-                            <span className="text-[10px] text-gray-400 font-medium leading-tight">{timeStr}</span>
-                          </div>
-
-                          {/* Timeline Dot */}
-                          <div className={`absolute -start-3 top-4 w-2 h-2 rounded-full ${dotColor} ring-4 ring-white dark:ring-slate-900 z-10`} />
-
-                          {/* Event Card */}
-                          <div className="flex-1 bg-gray-50/50 border border-gray-100 rounded-2xl p-4 shadow-sm hover:shadow-md transition dark:bg-slate-800/50 dark:border-slate-700 ms-2 w-full">
-                            <div className="flex justify-between items-start gap-2 mb-2">
-                              <h4 className="font-bold text-gray-900 text-sm dark:text-gray-100 leading-tight">{tr(log.action)}</h4>
-                              {logTagColor && (
-                                <span className="inline-flex flex-col items-center gap-0.5 bg-gray-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md border border-gray-200 dark:border-slate-700 shrink-0">
-                                  <span
-                                    className="w-2 h-2 rounded-full inline-block border border-white dark:border-slate-800 shadow-sm"
-                                    style={{ backgroundColor: logTagColor }}
-                                  />
-                                  <span className="text-[10px] text-gray-400 font-black leading-none">{colorNames[logTagColor] || tr("ملون")}</span>
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-xs text-gray-500 font-bold mb-3">{tr("العامل:")} {log.userName}</p>
-                            <p className="text-[12.5px] text-gray-600 dark:text-gray-400 leading-relaxed bg-white dark:bg-slate-900 p-3 rounded-xl border border-gray-100 dark:border-slate-800">
-                              {log.detail}
-                            </p>
-                          </div>
+                  <div className="space-y-6" dir={isEnglish ? 'ltr' : 'rtl'}>
+                    {groups.map(g => (
+                      <section key={g.label}>
+                        <div className="sticky top-0 z-10 -mx-1 px-1 py-1.5 mb-2 bg-paper/95 backdrop-blur dark:bg-slate-950/95 flex items-center gap-2">
+                          <h4 className="text-xs font-black text-gray-700 dark:text-gray-200">{g.label}</h4>
+                          <span className="text-[11px] font-bold text-gray-400 tabular-nums">{g.logs.length}</span>
+                          <span className="flex-1 h-px bg-gray-200 dark:bg-slate-800" />
                         </div>
-                      );
-                    })}
+                        <div className="space-y-2.5">
+                          {g.logs.map(log => {
+                            const { icon: ActionIcon, tile } = getActionInfo(log.action);
+                            const timeStr = new Date(log.timestamp).toLocaleTimeString(appLocale, { hour: 'numeric', minute: '2-digit', numberingSystem: 'latn' });
+                            const sheep = log.serialNumber
+                              ? (allSheep.find(s => s.serialNumber === log.serialNumber && s.tagColor === (log.tagColor || undefined))
+                                 || allSheep.find(s => s.serialNumber === log.serialNumber)
+                                 || allSheep.find(s => s.id === log.serialNumber))
+                              : null;
+                            const logTagColor = log.tagColor || sheep?.tagColor;
+                            return (
+                              <article key={log.id} className="flex gap-3 bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+                                <span className={`w-10 h-10 shrink-0 rounded-xl flex items-center justify-center ${tile}`}>
+                                  <ActionIcon size={20} />
+                                </span>
+                                <div className="flex-1 min-w-0 text-start">
+                                  <div className="flex items-start justify-between gap-2">
+                                    <h5 className="font-black text-sm text-gray-900 dark:text-gray-100 leading-snug">{tr(log.action)}</h5>
+                                    <time className="text-[11px] font-bold text-gray-400 tabular-nums shrink-0 mt-0.5">{timeStr}</time>
+                                  </div>
+                                  {log.detail && <p className="text-[12.5px] text-gray-600 dark:text-gray-400 leading-relaxed mt-1">{log.detail}</p>}
+                                  <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-600 bg-gray-100 dark:bg-slate-800 dark:text-gray-300 px-2 py-0.5 rounded-md">
+                                      <Users size={12} /> {log.userName}
+                                    </span>
+                                    {logTagColor && (
+                                      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-gray-500 bg-gray-100 dark:bg-slate-800 dark:text-gray-400 px-2 py-0.5 rounded-md">
+                                        <span className="w-2 h-2 rounded-full border border-black/10" style={{ backgroundColor: logTagColor }} />
+                                        {colorNames[logTagColor] || tr("ملون")}
+                                      </span>
+                                    )}
+                                    <button
+                                      onClick={() => setExpandedActivityId(expandedActivityId === log.id ? null : log.id)}
+                                      className="ms-auto text-xs font-bold text-brand-600 dark:text-orange-400 hover:underline py-1"
+                                      aria-expanded={expandedActivityId === log.id}
+                                    >
+                                      {expandedActivityId === log.id ? tr("إخفاء التفاصيل") : tr("عرض التفاصيل")}
+                                    </button>
+                                  </div>
+                                  {expandedActivityId === log.id && <div className="mt-3">{renderLogDetails(log)}</div>}
+                                </div>
+                              </article>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    ))}
                   </div>
                 );
               })()}

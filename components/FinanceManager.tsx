@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Save, Tag, PlusCircle, ChevronDown, X, TrendingUp, TrendingDown, Target, ShoppingBag } from 'lucide-react';
+import { Tag, PlusCircle, ChevronDown, X, TrendingUp, TrendingDown, Target, ShoppingBag, Check } from 'lucide-react';
 import { Wallet, Trash2, Receipt, Users, Calendar } from './symIcons';
 import { Expense, Sale, Sheep, SheepType } from '../types';
 import { generateId } from '../utils/animalHelpers';
@@ -276,102 +276,103 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
             </div>
 
             {/* Form Modal */}
-            {isFormOpen && (
+            {isFormOpen && (() => {
+                const isExp = activeTab === 'expenses';
+                const field = "w-full h-12 border border-gray-200 dark:border-slate-700 rounded-2xl px-4 text-sm font-bold outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 bg-white dark:bg-slate-800 dark:text-white transition";
+                const label = "text-xs font-black text-gray-600 dark:text-gray-300 block mb-2 text-start";
+                return (
                 <div className="modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-                    <div className="bg-white dark:bg-slate-900 w-full max-w-sm rounded-sheet shadow-2xl overflow-hidden flex flex-col relative">
-                        <div className={`px-6 pt-6 pb-5 text-white text-center relative ${activeTab === 'expenses' ? 'bg-red-600' : 'home-hero'}`}>
-                            <button onClick={() => setIsFormOpen(false)} className="absolute top-4 end-4 w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
+                    <div className="bg-paper dark:bg-slate-900 w-full max-w-sm rounded-sheet shadow-2xl overflow-hidden flex flex-col relative max-h-[92vh]">
+                        <div className="home-hero flex justify-between items-center px-5 py-4 text-white shrink-0">
+                            <div className="flex items-center gap-3">
+                                <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${isExp ? 'bg-red-400/20 text-red-200' : 'bg-emerald-400/20 text-emerald-200'}`}>
+                                    {isExp ? <Receipt size={22} /> : <Wallet size={22} />}
+                                </span>
+                                <div className="leading-tight text-start">
+                                    <h3 className="text-base font-bold">{isExp ? tr("إضافة مصروف") : tr("إضافة مبيعات")}</h3>
+                                    <p className="text-white/60 text-[11px] font-semibold mt-0.5">{isExp ? tr("فلوس طالعة من المزرعة") : tr("فلوس داخلة للمزرعة")}</p>
+                                </div>
+                            </div>
+                            <button type="button" onClick={() => setIsFormOpen(false)} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition" aria-label={tr("إغلاق")}>
                                 <X size={20} />
                             </button>
-                            <div className="flex flex-col items-center gap-2">
-                                <div className="bg-white/15 p-2.5 rounded-xl">
-                                    {activeTab === 'expenses' ? <Receipt size={22} /> : <ShoppingBag size={22} />}
-                                </div>
-                                <h3 className="text-xl font-bold">
-                                    {activeTab === 'expenses' ? tr("إضافة مصروف") : tr("إضافة مبيعات")}
-                                </h3>
-                                <p className="text-white/60 text-xs font-bold">{tr("أدخل بيانات العملية المالية بدقة")}</p>
-                            </div>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                        <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto custom-scrollbar">
+                            {/* amount, the main field */}
+                            <div className={`rounded-2xl p-4 text-center border ${isExp ? 'bg-red-50/60 border-red-100 dark:bg-red-400/5 dark:border-red-400/20' : 'bg-emerald-50/60 border-emerald-100 dark:bg-emerald-400/5 dark:border-emerald-400/20'}`}>
+                                <label htmlFor="fin-amount" className="text-[11px] font-black text-gray-500 dark:text-gray-400 block mb-1">{tr("المبلغ")}</label>
+                                <div className="flex items-baseline justify-center gap-2">
+                                    <input
+                                        id="fin-amount"
+                                        type="number" inputMode="decimal" required min="0" step="any" value={amount} onChange={e => setAmount(e.target.value)}
+                                        placeholder="0"
+                                        className={`[field-sizing:content] min-w-[2ch] max-w-[9ch] bg-transparent text-center text-4xl font-black outline-none tabular-nums placeholder:text-gray-300 ${isExp ? 'text-red-700 dark:text-red-300' : 'text-emerald-700 dark:text-emerald-300'}`}
+                                    />
+                                    <span className="text-sm font-black text-gray-400">{tr("ريال")}</span>
+                                </div>
+                            </div>
+
                             {activeTab === 'sales' && (
-                                <div className="space-y-3 animate-fade-in bg-gray-50 dark:bg-slate-800/50 p-4 rounded-2xl border border-gray-100 dark:border-slate-800">
-                                    <div>
-                                        <label className="text-xs font-bold text-gray-400 block mb-1">{tr("رأس محدد (اختياري)")}</label>
-                                        <select
-                                            value={relatedAnimalId}
-                                            onChange={e => handleAnimalSelect(e.target.value)}
-                                            className="w-full border border-gray-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 bg-white dark:bg-slate-800 dark:text-white appearance-none"
-                                        >
-                                            <option value="">{tr("-- اختر من الحظيرة --")}</option>
-                                            {animals.filter(a => !a.penId.includes('mortality')).map(a => (
-                                                <option key={a.id} value={a.id}>
-                                                    {tr(a.type)} | {colorNames[a.tagColor || ''] || a.tagColor || tr("بدون لون")} | {a.serialNumber}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </div>
+                                <div>
+                                    <label className={label}>{tr("رأس محدد (اختياري)")}</label>
+                                    <select
+                                        value={relatedAnimalId}
+                                        onChange={e => handleAnimalSelect(e.target.value)}
+                                        className={`${field} appearance-none`}
+                                    >
+                                        <option value="">{tr("-- اختر من الحظيرة --")}</option>
+                                        {animals.filter(a => !a.penId.includes('mortality')).map(a => (
+                                            <option key={a.id} value={a.id}>
+                                                {tr(a.type)} | {colorNames[a.tagColor || ''] || a.tagColor || tr("بدون لون")} | {a.serialNumber}
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
                             )}
 
                             <div>
-                                <label className="text-xs font-bold text-gray-400 block mb-1">{tr("العنوان / البيان")}</label>
+                                <label className={label}>{tr("العنوان / البيان")}</label>
                                 <input
                                     type="text" required value={title} onChange={e => setTitle(e.target.value)}
-                                    placeholder={activeTab === 'expenses' ? tr("شراء أعلاف، صيانة...") : tr("بيع أغنام، مبيع إنتاج...")}
-                                    className="w-full border border-gray-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 bg-gray-50 dark:bg-slate-800 dark:text-white"
+                                    placeholder={isExp ? tr("شراء أعلاف، صيانة...") : tr("بيع أغنام، مبيع إنتاج...")}
+                                    className={field}
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <label className="text-xs font-bold text-gray-400 block mb-1">{tr("المبلغ (ريال)")}</label>
-                                    <input
-                                        type="number" required value={amount} onChange={e => setAmount(e.target.value)}
-                                        className="w-full border border-gray-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 bg-gray-50 dark:bg-slate-800 dark:text-white"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="text-xs font-bold text-gray-400 block mb-1">{tr("التاريخ")}</label>
-                                    <input
-                                        type="date" required value={date} onChange={e => setDate(e.target.value)}
-                                        className="w-full border border-gray-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 bg-gray-50 dark:bg-slate-800 dark:text-white"
-                                    />
-                                </div>
+                            <div>
+                                <label className={label}>{tr("التاريخ")}</label>
+                                <input type="date" required value={date} onChange={e => setDate(e.target.value)} className={field} />
                             </div>
 
                             {activeTab === 'sales' && (
                                 <div>
-                                    <label className="text-xs font-bold text-gray-400 block mb-1">{tr("المشتري (اختياري)")}</label>
-                                    <input
-                                        type="text" value={buyer} onChange={e => setBuyer(e.target.value)}
-                                        placeholder={tr("اسم العميل")}
-                                        className="w-full border border-gray-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 bg-gray-50 dark:bg-slate-800 dark:text-white"
-                                    />
+                                    <label className={label}>{tr("المشتري (اختياري)")}</label>
+                                    <input type="text" value={buyer} onChange={e => setBuyer(e.target.value)} placeholder={tr("اسم العميل")} className={field} />
                                 </div>
                             )}
 
                             <div>
-                                <label className="text-xs font-bold text-gray-400 block mb-1">{tr("ملاحظات إضافية")}</label>
+                                <label className={label}>{tr("ملاحظات إضافية")} <span className="font-semibold text-gray-400">{tr("(اختياري)")}</span></label>
                                 <textarea
                                     value={notes} onChange={e => setNotes(e.target.value)}
-                                    className="w-full border border-gray-100 dark:border-slate-800 rounded-xl px-4 py-3 text-sm outline-none focus:border-brand-500 bg-gray-50 dark:bg-slate-800 dark:text-white h-20 resize-none"
+                                    className={`${field} h-20 py-3 resize-none`}
                                 />
                             </div>
 
                             <button
                                 type="submit"
                                 disabled={isSaving}
-                                className={`w-full py-4 rounded-2xl font-black text-sm text-white shadow-lg transition active:scale-95 flex items-center justify-center gap-2 ${isSaving ? 'opacity-50 cursor-not-allowed' : ''} ${activeTab === 'expenses' ? 'bg-red-600 hover:bg-red-700 shadow-red-200' : 'bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200'}`}
+                                className={`w-full h-14 rounded-2xl font-black text-sm text-white transition active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${isExp ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'}`}
                             >
-                                <Save size={20} />
-                                {isSaving ? tr("جاري الحفظ...") : tr("حفظ العملية")}
+                                <Check size={20} strokeWidth={3} />
+                                {isSaving ? tr("جاري الحفظ...") : isExp ? tr("حفظ المصروف") : tr("حفظ البيع")}
                             </button>
                         </form>
                     </div>
                 </div>
-            )}
+                );
+            })()}
         </div>
     );
 };

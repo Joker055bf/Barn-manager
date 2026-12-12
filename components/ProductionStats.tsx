@@ -1,6 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { X, Search, ArrowRight, ChevronDown, ChevronRight } from 'lucide-react';
 import { Activity } from './symIcons';
+import { Sym } from './Sym';
 import { Sheep, Pen } from '../types';
 import { getAnimalAgeLabel, getPossibleAgeLabels } from '../utils/animalHelpers';
 import { db } from '../firebase';
@@ -56,44 +57,6 @@ const calculateExactAge = (birthDateStr?: string) => {
     if (days > 0) parts.push(tr("{0} يوم", days));
 
     return parts.length > 0 ? parts.join(tr(' و ')) : tr('اليوم');
-};
-
-
-// Helper Component for Collapsible Section (Compact Layout)
-const StatSection = ({ title, total, theme, children }: { title: string, total: number, theme: 'blue' | 'pink', children: React.ReactNode }) => {
-    const [isOpen, setIsOpen] = useState(false); // Default collapsed
-
-    const styles = theme === 'blue' ? {
-        container: `border-blue-100 ${isOpen ? 'bg-blue-50/50' : 'bg-white'}`,
-        text: 'text-blue-800',
-        badge: 'bg-blue-100 text-blue-700'
-    } : {
-        container: `border-pink-100 ${isOpen ? 'bg-pink-50/50' : 'bg-white'}`,
-        text: 'text-pink-800',
-        badge: 'bg-pink-100 text-pink-700'
-    };
-
-    return (
-        <div className={`border rounded-xl overflow-hidden transition-all ${styles.container}`}>
-            <button
-                onClick={() => setIsOpen(!isOpen)}
-                className="w-full flex justify-between items-center p-3 hover:bg-opacity-80 transition"
-            >
-                <div className="flex items-center gap-2">
-                    <div className={`p-1 rounded-full transition-transform duration-300 ${isOpen ? 'rotate-0' : '-rotate-90'}`}>
-                        <ChevronDown size={18} className={styles.text} />
-                    </div>
-                    <h4 className={`font-bold text-sm ${styles.text}`}>{title} <span className="opacity-70 text-xs font-normal">({total})</span></h4>
-                </div>
-            </button>
-
-            <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
-                <div className="p-3 pt-0">
-                    {children}
-                </div>
-            </div>
-        </div>
-    );
 };
 
 
@@ -250,8 +213,8 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
             <div className="bg-paper rounded-sheet w-full max-w-3xl shadow-2xl overflow-hidden max-h-[85vh] supports-[height:100dvh]:max-h-[85dvh] flex flex-col dark:bg-slate-900">
 
                 {/* Header - Compact */}
-                <div className="home-hero flex justify-between items-center px-4 py-3.5 text-white flex-shrink-0" dir={isEnglish ? 'ltr' : 'rtl'}>
-                    <div className="flex items-center gap-2">
+                <div className="home-hero flex justify-between items-center gap-2 px-4 py-3.5 text-white flex-shrink-0" dir={isEnglish ? 'ltr' : 'rtl'}>
+                    <div className="flex items-center gap-2 min-w-0">
                         {(selectedType || selectedMotherForDetails || selectedAgeClassBreakdown) && (
                             <button
                                 onClick={handleBack}
@@ -262,13 +225,13 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                                 <span>{tr("رجوع")}</span>
                             </button>
                         )}
-                        <h2 className="text-base font-bold text-white flex items-center gap-1.5 min-w-0 truncate">
-                            <Activity className="text-orange-200" size={18} />
-                            <span>{tr("سجل الإنتاج والإحصائيات")}</span>
-                            {selectedType && <span className="text-xs bg-white/15 text-white px-2 py-0.5 rounded-lg font-semibold">{selectedType}</span>}
+                        <h2 className="text-[15px] font-bold text-white flex items-center gap-1.5 min-w-0">
+                            <Activity size={18} className="text-orange-200 shrink-0" />
+                            <span className="truncate">{tr("سجل الإنتاج والإحصائيات")}</span>
+                            {selectedType && <span className="shrink-0 text-xs bg-white/15 text-white px-2 py-0.5 rounded-lg font-semibold">{selectedType}</span>}
                         </h2>
                     </div>
-                    <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
+                    <button onClick={onClose} className="w-9 h-9 shrink-0 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
                         <X size={18} />
                     </button>
                 </div>
@@ -278,27 +241,45 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                     {/* VIEW 1: Overview - Type Selection */}
                     {!selectedType && (
                         <div className="animate-fade-in">
-                            <h3 className="text-sm font-bold text-gray-500 mb-3 flex items-center gap-2">
-                                {tr("اختر النوع للعرض")}
-                            </h3>
-                            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                                {Object.entries(statsByType).map(([type, count]) => (
-                                    <button
-                                        key={type}
-                                        onClick={() => setSelectedType(type)}
-                                        className="bg-white border border-gray-100 p-3 rounded-2xl shadow-sm hover:shadow-md hover:border-brand-300 transition flex flex-col items-center justify-center group h-24 dark:bg-slate-800 dark:border-slate-700"
-                                    >
-                                        <span className="text-gray-600 font-semibold text-sm mb-0.5 group-hover:text-brand-700 dark:text-gray-300">{type}</span>
-                                        <div className="text-2xl font-bold text-gray-900 dark:text-gray-100">{count}</div>
-                                        <span className="text-[11px] text-gray-400 mt-0.5">{tr("رأس")}</span>
-                                    </button>
-                                ))}
-                                {Object.keys(statsByType).length === 0 && (
-                                    <div className="col-span-full py-12 text-center text-gray-400 text-sm">
-                                        {tr("لا توجد بيانات")}
+                            <h3 className="text-xs font-black text-gray-500 dark:text-gray-400 mb-2.5 text-start">{tr("اختر النوع للعرض")}</h3>
+                            {(() => {
+                                const entries = (Object.entries(statsByType) as [string, number][]).sort((x, y) => y[1] - x[1]);
+                                const total = entries.reduce((n, [, c]) => n + c, 0) || 1;
+                                const TONES = ['text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-400/10', 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-400/10', 'text-sky-700 bg-sky-50 dark:text-sky-300 dark:bg-sky-400/10', 'text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-400/10', 'text-violet-700 bg-violet-50 dark:text-violet-300 dark:bg-violet-400/10'];
+                                if (!entries.length) return <div className="py-12 text-center text-gray-400 text-sm">{tr("لا توجد بيانات")}</div>;
+                                return (
+                                    <div className="grid grid-cols-2 gap-2.5">
+                                        {entries.map(([type, count], i) => {
+                                            const males = activeSheep.filter(x => x.type === type && x.gender === 'male').length;
+                                            const females = count - males;
+                                            return (
+                                                <button
+                                                    key={type}
+                                                    onClick={() => setSelectedType(type)}
+                                                    className="bg-white dark:bg-slate-900 border border-gray-100 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm hover:shadow-md hover:border-brand-200 active:scale-[0.98] transition text-start"
+                                                >
+                                                    <div className="flex items-center justify-between gap-2">
+                                                        <span className={`text-xs font-black px-2 py-1 rounded-lg ${TONES[i % TONES.length]}`}>{type}</span>
+                                                        <span className="text-[11px] font-bold text-gray-400 tabular-nums">{Math.round((count / total) * 100)}%</span>
+                                                    </div>
+                                                    <div className="flex items-baseline gap-1 mt-2.5">
+                                                        <span className="text-3xl font-black text-gray-900 dark:text-white tabular-nums leading-none">{count}</span>
+                                                        <span className="text-xs font-bold text-gray-400">{tr("رأس")}</span>
+                                                    </div>
+                                                    <div className="flex h-1.5 rounded-full overflow-hidden bg-gray-100 dark:bg-slate-800 mt-3">
+                                                        <span className="bg-sky-500" style={{ width: `${(males / (count || 1)) * 100}%` }} />
+                                                        <span className="bg-pink-500" style={{ width: `${(females / (count || 1)) * 100}%` }} />
+                                                    </div>
+                                                    <div className="flex justify-between mt-1.5 text-[11px] font-bold tabular-nums">
+                                                        <span className="text-sky-600 dark:text-sky-300">♂ {males}</span>
+                                                        <span className="text-pink-600 dark:text-pink-300">♀ {females}</span>
+                                                    </div>
+                                                </button>
+                                            );
+                                        })}
                                     </div>
-                                )}
-                            </div>
+                                );
+                            })()}
                         </div>
                     )}
 
@@ -307,187 +288,137 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                         <div className="animate-slide-in-right space-y-5">
 
 
-                            {/* Detailed Breakdown Grid - Compact */}
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                {/* Males Stats */}
-                                <StatSection title={tr("الذكور")} total={detailedStats.male.total} theme="blue">
-                                    <div className="grid grid-cols-4 gap-2">
-                                        {Object.entries(detailedStats.male.data.counts).map(([cls, count]: [string, number]) => (
-                                            <button
-                                                key={cls}
-                                                onClick={() => {
-                                                    if (count > 0) {
-                                                        setSelectedAgeClassBreakdown({
-                                                            gender: 'male',
-                                                            ageClass: cls,
-                                                            animals: detailedStats.male.data.animalsByClass[cls]
-                                                        });
-                                                    }
-                                                }}
-                                                disabled={count === 0}
-                                                className={`p-1.5 rounded-lg text-center shadow-sm border transition ${count > 0 ? 'bg-white border-blue-50 hover:bg-blue-50 cursor-pointer' : 'bg-gray-50 border-gray-100 cursor-default opacity-60'}`}
-                                            >
-                                                <span className="block text-[11px] text-gray-400 mb-0.5">{cls}</span>
-                                                <span className="block font-bold text-blue-900 text-sm">{count}</span>
-                                            </button>
-                                        ))}
-                                    </div>
-                                </StatSection>
-
-                                {/* Females Stats */}
-                                <StatSection title={tr("الإناث")} total={detailedStats.female.total} theme="pink">
-                                    <div className="grid grid-cols-4 gap-2">
-                                        {Object.entries(detailedStats.female.data.counts).map(([cls, count]: [string, number]) => (
-                                            <button
-                                                key={cls}
-                                                onClick={() => {
-                                                    if (count > 0) {
-                                                        setSelectedAgeClassBreakdown({
-                                                            gender: 'female',
-                                                            ageClass: cls,
-                                                            animals: detailedStats.female.data.animalsByClass[cls]
-                                                        });
-                                                    }
-                                                }}
-                                                disabled={count === 0}
-                                                className={`p-1.5 rounded-lg text-center shadow-sm border transition ${count > 0 ? 'bg-white border-pink-50 hover:bg-pink-50 cursor-pointer' : 'bg-gray-50 border-gray-100 cursor-default opacity-60'}`}
-                                            >
-                                                <span className="block text-[11px] text-gray-400 mb-0.5">{cls}</span>
-                                                <span className="block font-bold text-pink-900 text-sm">{count}</span>
-                                            </button>
-                                        ))}
-                                    </div>
-                                </StatSection>
-                            </div>
-
-                            {/* Mothers Production Record - Collapsible */}
-                            <div className={`rounded-xl border border-gray-100 shadow-sm overflow-hidden mt-2 transition-all ${isMothersOpen ? 'bg-white' : 'bg-white'}`}>
-                                <button
-                                    onClick={() => setIsMothersOpen(!isMothersOpen)}
-                                    className="w-full p-3 border-b border-gray-100 flex items-center justify-between gap-2 bg-paper/50 hover:bg-paper transition"
-                                >
-                                    <div className="flex items-center gap-3">
-                                        <div className={`p-1 rounded-full transition-transform duration-300 ${isMothersOpen ? 'rotate-0' : '-rotate-90'}`}>
-                                            <ChevronDown size={18} className="text-gray-500" />
+                            {/* ages: one small column chart, males and females stacked */}
+                            {(() => {
+                                const m = detailedStats.male, f = detailedStats.female;
+                                const classes = Object.keys(m.data.counts);
+                                const max = Math.max(1, ...classes.map(c => Math.max(m.data.counts[c] || 0, f.data.counts[c] || 0)));
+                                const open = (g: 'male' | 'female', cls: string) => {
+                                    const st = g === 'male' ? m : f;
+                                    if ((st.data.counts[cls] || 0) > 0) setSelectedAgeClassBreakdown({ gender: g, ageClass: cls, animals: st.data.animalsByClass[cls] });
+                                };
+                                return (
+                                    <section className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm px-4 pt-3 pb-2.5">
+                                        <div className="flex items-center justify-between mb-2">
+                                            <h4 className="font-black text-sm text-gray-800 dark:text-gray-100">{tr("الأعمار")}</h4>
+                                            <div className="flex items-center gap-3 text-[11px] font-bold text-gray-500 dark:text-gray-400">
+                                                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-sky-500" />♂ {tr("ذكور")} <b className="text-gray-900 dark:text-white tabular-nums">{m.total}</b></span>
+                                                <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm bg-pink-500" />♀ {tr("إناث")} <b className="text-gray-900 dark:text-white tabular-nums">{f.total}</b></span>
+                                            </div>
                                         </div>
-                                        <div className="w-1 h-6 bg-pink-500 rounded-full"></div>
-                                        <div>
-                                            <h3 className="font-bold text-sm text-gray-700 text-start">{tr("إنتاج الأمهات")}</h3>
+                                        <div className="flex items-end gap-1 h-28">
+                                            {classes.map(cls => {
+                                                const mc = m.data.counts[cls] || 0, fc = f.data.counts[cls] || 0;
+                                                const bar = (g: 'male' | 'female', c: number) => (
+                                                    <div className="w-3 sm:w-3.5 h-full flex flex-col items-center justify-end">
+                                                        <span className={`text-[10.5px] font-black tabular-nums mb-0.5 ${c ? (g === 'male' ? 'text-sky-600 dark:text-sky-300' : 'text-pink-600 dark:text-pink-300') : 'text-gray-300 dark:text-slate-600'}`}>{c}</span>
+                                                        <button
+                                                            type="button"
+                                                            disabled={!c}
+                                                            onClick={() => open(g, cls)}
+                                                            title={`${g === 'male' ? tr("ذكور") : tr("إناث")} · ${cls}: ${c}`}
+                                                            className={`w-full rounded-t-[4px] transition enabled:hover:brightness-110 ${c ? (g === 'male' ? 'bg-sky-500' : 'bg-pink-500') : 'bg-gray-100 dark:bg-slate-800'}`}
+                                                            style={{ height: `${c ? Math.max(6, (c / max) * 80) : 3}px` }}
+                                                        />
+                                                    </div>
+                                                );
+                                                return (
+                                                    <div key={cls} className="flex-1 min-w-0 h-full flex items-end justify-center gap-[3px]">
+                                                        {bar('male', mc)}
+                                                        {bar('female', fc)}
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-2">
-                                        <div className="flex flex-col items-center justify-center w-10 h-10 rounded-full border-2 border-emerald-100 bg-emerald-50 text-emerald-700 shadow-sm">
-                                            <span className="text-sm font-black leading-none">{productiveCount}</span>
-                                            <span className="text-[10px] font-bold leading-none mt-0.5">{tr("منتجة")}</span>
+                                        <div className="flex gap-1 mt-1 border-t border-gray-100 dark:border-slate-800 pt-1">
+                                            {classes.map(cls => (
+                                                <span key={cls} className="flex-1 text-center text-[10.5px] font-bold text-gray-500 dark:text-gray-400">{cls}</span>
+                                            ))}
                                         </div>
-                                    </div>
-                                </button>
+                                    </section>
+                                );
+                            })()}
 
-                                <div className={`overflow-hidden transition-all duration-300 ease-in-out ${isMothersOpen ? 'max-h-[500px] opacity-100' : 'max-h-0 opacity-0'}`}>
-                                    <div className="p-2">
-                                        <div className="relative w-full mb-2">
-                                            <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 text-gray-400" size={10} />
-                                            <input
-                                                type="text"
-                                                placeholder={tr("بحث...")}
-                                                value={searchTerm}
-                                                onChange={e => setSearchTerm(e.target.value)}
-                                                onClick={e => e.stopPropagation()}
-                                                className="w-full ps-7 pe-2 py-1 bg-white border border-gray-200 rounded-lg text-xs outline-none focus:border-emerald-400 transition"
-                                            />
-                                        </div>
+                            {/* mothers' production */}
+                            {(() => {
+                                const statusChip = (st?: string) =>
+                                    st === 'pregnant' ? { label: tr("مضرع"), cls: 'bg-rose-50 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300' }
+                                    : st === 'mother' ? { label: tr("ام مرضعه"), cls: 'bg-pink-50 text-pink-700 dark:bg-pink-400/10 dark:text-pink-300' }
+                                    : { label: tr("غير مضرع"), cls: 'bg-amber-50 text-amber-800 dark:bg-amber-400/10 dark:text-amber-300' };
+                                const pregnant = filteredMothers.filter((m: any) => m.reproductionStatus === 'pregnant').length;
+                                return (
+                                    <section className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm overflow-hidden">
+                                        <button
+                                            onClick={() => setIsMothersOpen(!isMothersOpen)}
+                                            className="w-full flex items-center justify-between gap-3 px-4 py-3 text-start"
+                                            aria-expanded={isMothersOpen}
+                                        >
+                                            <div className="flex items-center gap-3 min-w-0">
+                                                <span className="w-8 h-8 rounded-lg bg-pink-50 text-pink-600 flex items-center justify-center shrink-0 dark:bg-pink-400/10 dark:text-pink-300">
+                                                    <Sym name="weaning" size={18} />
+                                                </span>
+                                                <div className="min-w-0">
+                                                    <h3 className="font-black text-sm text-gray-800 dark:text-gray-100">{tr("إنتاج الأمهات")}</h3>
+                                                    <p className="text-[11px] font-bold text-gray-400 mt-0.5 tabular-nums">
+                                                        {tr("{0} منتجة", productiveCount)} · {tr("{0} مضرع", pregnant)} · {tr("{0} أم", filteredMothers.length)}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            <ChevronDown size={20} className={`text-gray-400 shrink-0 transition-transform duration-300 ${isMothersOpen ? 'rotate-180' : ''}`} />
+                                        </button>
 
-                                        <div className="max-h-[300px] overflow-y-auto">
-                                            <table className="w-full text-start">
-                                                <thead className="bg-paper text-gray-400 text-[11px] font-bold sticky top-0 z-10">
-                                                    <tr>
-                                                        <th className="px-1.5 py-1 font-bold">{tr("الأم")}</th>
-                                                        <th className="px-1 py-1 font-bold">{tr("العمر")}</th>
-                                                        <th className="px-1 py-1 text-center font-bold">{tr("حالة الاخصاب")}</th>
-                                                        <th className="px-1 py-1 text-center font-bold">{tr("ولادات")}</th>
-                                                        <th className="px-1.5 py-1 font-bold">{tr("سجل الولادات")}</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody className="divide-y divide-gray-50 text-xs">
-                                                    {filteredMothers.map((mother) => (
-                                                        <tr key={mother.id} className="hover:bg-paper transition-colors group">
-                                                            <td className="px-1.5 py-1 font-bold text-gray-700">
-                                                                <div className="flex items-center gap-1.5">
-                                                                    <div
-                                                                        className={`w-2 h-2 rounded-full border shrink-0 ${mother.tagColor ? 'border-gray-200' : 'border-dashed border-gray-300'}`}
-                                                                        style={{ backgroundColor: mother.tagColor || 'transparent' }}
-                                                                    />
-                                                                    <div className="flex flex-col text-start">
-                                                                        <button onClick={() => setViewingRegistryAnimal(mother)} className="hover:underline text-start font-black text-xs">
-                                                                            {mother.serialNumber}
-                                                                        </button>
-                                                                        {mother.nickname && <span className="text-[10px] text-gray-400 font-normal leading-none mt-0.5">{mother.nickname}</span>}
-                                                                    </div>
-                                                                </div>
-                                                            </td>
-                                                            <td className="px-1 py-1 text-gray-500 text-[11px]">
-                                                                {tr(getAnimalAgeLabel(mother.birthDate, mother.type, mother.gender))}
-                                                            </td>
-                                                            <td className="px-1 py-1 text-center align-middle">
-                                                                {(() => {
-                                                                    const status = mother.reproductionStatus;
-                                                                    if (!status || status === 'empty') {
-                                                                        return (
-                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300 whitespace-nowrap">
-                                                                                {tr("غير مضرع")}
-                                                                            </span>
-                                                                        );
-                                                                    } else if (status === 'pregnant') {
-                                                                        return (
-                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[11px] font-semibold bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300 whitespace-nowrap">
-                                                                                {tr("مضرع")}
-                                                                            </span>
-                                                                        );
-                                                                    } else if (status === 'mother') {
-                                                                        return (
-                                                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[11px] font-semibold bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300 whitespace-nowrap">
-                                                                                {tr("ام مرضعه")}
-                                                                            </span>
-                                                                        );
-                                                                    }
-                                                                    return '-';
-                                                                })()}
-                                                            </td>
-                                                            <td className="px-1 py-1 text-center">
-                                                                <span className={`inline-flex items-center justify-center w-4 h-4 rounded text-[11px] font-bold ${mother.totalBirths > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-400'}`}>
-                                                                    {mother.totalBirths}
-                                                                </span>
-                                                            </td>
-                                                            <td className="px-1.5 py-1">
-                                                                <div className="flex gap-1 overflow-x-auto no-scrollbar max-w-[120px]">
-                                                                    {mother.birthDates.length > 0 ? (
-                                                                        <button
-                                                                            onClick={() => setSelectedMotherForDetails(mother)}
-                                                                            className="flex-shrink-0 text-[10px] bg-blue-50 text-brand-500 px-1.5 py-0.5 rounded border border-blue-100 whitespace-nowrap hover:bg-brand-700 hover:text-white transition"
-                                                                        >
-                                                                            {tr("عرض (")}{mother.birthDates.length})
-                                                                        </button>
-                                                                    ) : (
-                                                                        <span className="text-gray-300 text-[10px]">-</span>
-                                                                    )}
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    ))}
+                                        {isMothersOpen && (
+                                            <div className="border-t border-gray-100 dark:border-slate-800 animate-fade-in">
+                                                <div className="px-3 py-2">
+                                                    <div className="relative">
+                                                        <Search className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+                                                        <input
+                                                            type="text"
+                                                            placeholder={tr("ابحث برقم الأم أو كنيتها")}
+                                                            value={searchTerm}
+                                                            onChange={e => setSearchTerm(e.target.value)}
+                                                            className="w-full ps-9 pe-3 h-9 bg-gray-50 border border-gray-100 rounded-xl text-sm outline-none focus:border-brand-400 focus:bg-white transition dark:bg-slate-800 dark:border-slate-700 dark:text-gray-100"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <ul className="max-h-[320px] overflow-y-auto no-scrollbar divide-y divide-gray-50 dark:divide-slate-800">
+                                                    {filteredMothers.map((mother: any) => {
+                                                        const chip = statusChip(mother.reproductionStatus);
+                                                        const has = mother.birthDates.length > 0;
+                                                        return (
+                                                            <li key={mother.id} className="flex items-center gap-2.5 px-4 py-1.5">
+                                                                <span
+                                                                    className={`w-2.5 h-2.5 rounded-full shrink-0 border ${mother.tagColor ? 'border-black/10' : 'border-dashed border-gray-300'}`}
+                                                                    style={{ backgroundColor: mother.tagColor || 'transparent' }}
+                                                                />
+                                                                <button onClick={() => setViewingRegistryAnimal(mother)} className="min-w-0 flex-1 text-start">
+                                                                    <span className="flex items-baseline gap-1.5 min-w-0">
+                                                                        <span className="font-black text-[13px] text-gray-900 dark:text-white tabular-nums">{mother.serialNumber}</span>
+                                                                        <span className="text-[11px] font-semibold text-gray-400 truncate">{tr(getAnimalAgeLabel(mother.birthDate, mother.type, mother.gender))}{mother.nickname ? ` · ${mother.nickname}` : ''}</span>
+                                                                    </span>
+                                                                </button>
+                                                                <span className={`w-[68px] shrink-0 text-center text-[11px] font-bold py-1 rounded-md whitespace-nowrap ${chip.cls}`}>{chip.label}</span>
+                                                                <button
+                                                                    disabled={!has}
+                                                                    onClick={() => setSelectedMotherForDetails(mother)}
+                                                                    className={`h-7 w-[64px] shrink-0 rounded-md text-[11px] font-black flex items-center justify-center gap-1 tabular-nums transition ${has ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-400/10 dark:text-emerald-300' : 'bg-gray-50 text-gray-300 dark:bg-slate-800 dark:text-slate-600'}`}
+                                                                    title={tr("سجل الولادات")}
+                                                                >
+                                                                    {tr("{0} ولادة", mother.totalBirths)}
+                                                                    {has && <ChevronRight size={12} className="rtl:rotate-180" />}
+                                                                </button>
+                                                            </li>
+                                                        );
+                                                    })}
                                                     {filteredMothers.length === 0 && (
-                                                        <tr>
-                                                            <td colSpan={5} className="px-4 py-8 text-center text-gray-300 text-xs">
-                                                                {tr("لا نتائج")}
-                                                            </td>
-                                                        </tr>
+                                                        <li className="px-4 py-8 text-center text-gray-400 text-xs font-bold">{tr("لا نتائج")}</li>
                                                     )}
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                                                </ul>
+                                            </div>
+                                        )}
+                                    </section>
+                                );
+                            })()}
                         </div>
                     )}
 
@@ -545,64 +476,69 @@ export const ProductionStats: React.FC<ProductionStatsProps> = ({ isOpen, onClos
                         <div className="animate-slide-in-right space-y-5">
 
 
-                            <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden">
-                                <div className="p-4 border-b border-gray-100 bg-paper/50">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 font-bold text-lg">
-                                                {tr("أ")}
+                            {(() => {
+                                const mom = selectedMotherForDetails;
+                                const kids: Sheep[] = mom.childrenDetails || [];
+                                const males = kids.filter(k => k.gender === 'male').length;
+                                return (
+                                    <div className="space-y-3">
+                                        <section className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm p-4">
+                                            <div className="flex items-center gap-3">
+                                                <span className="w-11 h-11 rounded-xl bg-pink-50 text-pink-600 dark:bg-pink-400/10 dark:text-pink-300 flex items-center justify-center shrink-0">
+                                                    <Sym name="weaning" size={24} />
+                                                </span>
+                                                <button onClick={() => setViewingRegistryAnimal(mom)} className="flex-1 min-w-0 text-start">
+                                                    <span className="flex items-center gap-1.5">
+                                                        {mom.tagColor && <span className="w-2.5 h-2.5 rounded-full border border-black/10" style={{ backgroundColor: mom.tagColor }} />}
+                                                        <span className="font-black text-lg text-gray-900 dark:text-white tabular-nums leading-none">#{mom.serialNumber}</span>
+                                                    </span>
+                                                    <span className="block text-xs font-semibold text-gray-400 mt-1">{tr("الأم")} · {tr(getAnimalAgeLabel(mom.birthDate, mom.type, mom.gender))}</span>
+                                                </button>
                                             </div>
-                                            <div>
-                                                <h3 className="font-bold text-gray-800 text-lg">{selectedMotherForDetails.serialNumber}</h3>
-                                                <p className="text-xs text-gray-500">{tr(getAnimalAgeLabel(selectedMotherForDetails.birthDate, selectedMotherForDetails.type, selectedMotherForDetails.gender))}</p>
+                                            <div className="grid grid-cols-3 gap-2 mt-3">
+                                                <div className="rounded-xl bg-emerald-50 dark:bg-emerald-400/10 py-2 text-center">
+                                                    <div className="text-lg font-black text-emerald-700 dark:text-emerald-300 tabular-nums leading-none">{mom.totalBirths}</div>
+                                                    <div className="text-[10.5px] font-bold text-emerald-700/70 dark:text-emerald-300/70 mt-1">{tr("المواليد")}</div>
+                                                </div>
+                                                <div className="rounded-xl bg-sky-50 dark:bg-sky-400/10 py-2 text-center">
+                                                    <div className="text-lg font-black text-sky-700 dark:text-sky-300 tabular-nums leading-none">{males}</div>
+                                                    <div className="text-[10.5px] font-bold text-sky-700/70 dark:text-sky-300/70 mt-1">♂ {tr("ذكور")}</div>
+                                                </div>
+                                                <div className="rounded-xl bg-pink-50 dark:bg-pink-400/10 py-2 text-center">
+                                                    <div className="text-lg font-black text-pink-700 dark:text-pink-300 tabular-nums leading-none">{kids.length - males}</div>
+                                                    <div className="text-[10.5px] font-bold text-pink-700/70 dark:text-pink-300/70 mt-1">♀ {tr("إناث")}</div>
+                                                </div>
                                             </div>
-                                        </div>
-                                        <div className="text-center">
-                                            <span className="block text-2xl font-black text-emerald-600">{selectedMotherForDetails.totalBirths}</span>
-                                            <span className="text-xs text-gray-400">{tr("عدد المواليد")}</span>
-                                        </div>
-                                    </div>
-                                </div>
+                                        </section>
 
-                                <div className="max-h-[400px] overflow-y-auto">
-                                    <table className="w-full text-start">
-                                        <thead className="bg-paper text-gray-400 text-xs font-medium sticky top-0">
-                                            <tr>
-                                                <th className="px-4 py-3 font-normal">{tr("رقم الطفل")}</th>
-                                                <th className="px-4 py-3 font-normal">{tr("الجنس")}</th>
-                                                <th className="px-4 py-3 font-normal">{tr("العمر")}</th>
-                                                <th className="px-4 py-3 font-normal">{tr("تاريخ الميلاد")}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className="divide-y divide-gray-50 text-xs">
-                                            {selectedMotherForDetails.childrenDetails.map((child: Sheep) => (
-                                                <tr key={child.id} onClick={() => setViewingRegistryAnimal(child)} className="hover:bg-paper transition-colors cursor-pointer">
-                                                    <td className="px-4 py-3 font-bold text-gray-700">
-                                                        <div className="flex items-center gap-2">
-                                                            <div
-                                                                className={`w-3 h-3 rounded-full border shrink-0 ${child.tagColor ? 'border-gray-200' : 'border-dashed border-gray-300'}`}
-                                                                style={{ backgroundColor: child.tagColor || 'transparent' }}
-                                                            />
-                                                            <span>{child.serialNumber}</span>
-                                                        </div>
-                                                    </td>
-                                                    <td className="px-4 py-3">
-                                                        <span className={`px-2 py-0.5 rounded text-xs ${child.gender === 'male' ? 'bg-blue-50 text-brand-500' : 'bg-pink-50 text-pink-600'}`}>
-                                                            {child.gender === 'male' ? tr("ذكر") : tr("أنثى")}
-                                                        </span>
-                                                    </td>
-                                                    <td className="px-4 py-3 text-gray-600">
-                                                        {tr(getAnimalAgeLabel(child.birthDate, child.type, child.gender))}
-                                                    </td>
-                                                    <td className="px-4 py-3 text-gray-500" dir="ltr">
-                                                        {child.birthDate ? new Date(child.birthDate).toLocaleDateString('en-GB') : '-'}
-                                                    </td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    </table>
-                                </div>
-                            </div>
+                                        <section className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 shadow-sm overflow-hidden">
+                                            <h4 className="px-4 pt-3 pb-2 text-xs font-black text-gray-500 dark:text-gray-400 text-start">{tr("مواليدها")}</h4>
+                                            <ul className="divide-y divide-gray-50 dark:divide-slate-800 max-h-[380px] overflow-y-auto no-scrollbar">
+                                                {kids.map(child => {
+                                                    const male = child.gender === 'male';
+                                                    return (
+                                                        <li key={child.id}>
+                                                            <button onClick={() => setViewingRegistryAnimal(child)} className="w-full flex items-center gap-3 px-4 py-2.5 text-start hover:bg-gray-50 dark:hover:bg-slate-800/60 transition-colors">
+                                                                <span className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-black shrink-0 ${male ? 'bg-sky-50 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300' : 'bg-pink-50 text-pink-600 dark:bg-pink-400/10 dark:text-pink-300'}`}>{male ? '♂' : '♀'}</span>
+                                                                <span className="flex-1 min-w-0">
+                                                                    <span className="flex items-center gap-1.5">
+                                                                        {child.tagColor && <span className="w-2.5 h-2.5 rounded-full border border-black/10 shrink-0" style={{ backgroundColor: child.tagColor }} />}
+                                                                        <span className="font-black text-sm text-gray-900 dark:text-white tabular-nums">#{child.serialNumber}</span>
+                                                                        <span className="text-[11px] font-bold text-gray-400">{tr(getAnimalAgeLabel(child.birthDate, child.type, child.gender))}</span>
+                                                                    </span>
+                                                                    <span className="block text-[11px] font-semibold text-gray-400 mt-0.5">{tr("وُلد")} <span className="tabular-nums" dir="ltr">{child.birthDate ? new Date(child.birthDate).toLocaleDateString('en-GB') : '-'}</span></span>
+                                                                </span>
+                                                                <ChevronRight size={16} className="text-gray-300 shrink-0 rtl:rotate-180" />
+                                                            </button>
+                                                        </li>
+                                                    );
+                                                })}
+                                                {kids.length === 0 && <li className="px-4 py-8 text-center text-xs font-bold text-gray-400">{tr("لا نتائج")}</li>}
+                                            </ul>
+                                        </section>
+                                    </div>
+                                );
+                            })()}
                         </div>
                     )}
 
