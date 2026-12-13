@@ -112,7 +112,6 @@ export const NOTIFY_ICONS = new Set([
   'chat', 'summary', 'app',
   ...['death', 'exclude', 'delete', 'move', 'sale', 'expense', 'birth', 'health', 'other'].map(k => `activity-${k}`),
 ]);
-const iconUrl = (name?: string) => (name && NOTIFY_ICONS.has(name) ? new URL(`notify/${name}.png`, SITE_URL).href : undefined);
 
 /**
  * Sends one notification to all of a user's devices. Tokens Google reports as dead are removed
@@ -122,12 +121,10 @@ export async function sendToUser(userId: string, userData: any, msg: { title: st
   const tokens = userTokens(userData);
   if (tokens.length === 0) return 0;
   const notification = { title: msg.title.slice(0, 120), body: msg.body.slice(0, 500) };
-  const icon = iconUrl(msg.icon) || process.env.APP_ICON_URL;
-  // Web devices get a data-only message and our service worker (public/firebase-messaging-sw.js)
-  // shows it: when Firebase showed it automatically the per-type picture was not reliably used.
+  // No picture: the owner wants plain text notifications (msg.icon is kept for callers but unused).
+  // Web devices get a data-only message and our service worker (public/firebase-messaging-sw.js) shows it.
   const data: Record<string, string> = {
     ...notification,
-    ...(icon ? { icon } : {}),
     ...(msg.tag ? { tag: msg.tag } : {}),
     ...(msg.link ? { link: msg.link } : {}),
   };
@@ -136,7 +133,7 @@ export async function sendToUser(userId: string, userData: any, msg: { title: st
     data,
     webpush: { headers: { Urgency: 'high', TTL: '43200' }, data },
     // a native Android install (if any) still needs a visible notification block
-    android: { priority: 'high', notification: { ...notification, ...(icon ? { imageUrl: icon } : {}) } },
+    android: { priority: 'high', notification },
   });
   const errors = res.responses.filter(r => !r.success).map(r => `${r.error?.code}: ${r.error?.message}`.slice(0, 300));
   lastSendErrors.set(userId, errors);

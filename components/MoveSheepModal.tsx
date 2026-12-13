@@ -9,6 +9,8 @@ interface MoveSheepModalProps {
   isOpen: boolean;
   onClose: () => void;
   onMove: (targetPenId: string, reason?: string) => void;
+  /** The X button: defaults to onClose. */
+  onCancel?: () => void;
   currentPenId: string;
   availablePens: Pen[]; // Pens in the same group
 }
@@ -26,7 +28,7 @@ const EXCLUSION_OPTIONS: { id: 'ذبح' | 'ميت' | 'بيع' | 'آخر'; img: s
     card: 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700', active: 'border-slate-600 dark:border-slate-400 ring-2 ring-slate-600/20' },
 ];
 
-export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose, onMove, currentPenId, availablePens }) => {
+export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose, onCancel, onMove, currentPenId, availablePens }) => {
   const [targetPenId, setTargetPenId] = useState('');
   const [exclusionType, setExclusionType] = useState<'ذبح' | 'ميت' | 'بيع' | 'آخر' | ''>('');
   const [reason, setReason] = useState('');
@@ -150,7 +152,7 @@ export const MoveSheepModal: React.FC<MoveSheepModalProps> = ({ isOpen, onClose,
             {!isExclusion && <ArrowRightLeft size={20} />}
             {isExclusion ? tr("الاجراءات (استبعاد الحيوان)") : tr("الاجراءات (نقل إلى قسم آخر)")}
           </h2>
-          <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
+          <button type="button" onClick={onCancel || onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition">
             <X size={20} />
           </button>
         </div>

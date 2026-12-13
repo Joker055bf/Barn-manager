@@ -27,11 +27,10 @@ messaging.onBackgroundMessage((payload) => {
   // showing them again here produced every notification twice.
   if (payload.notification) return;
 
-  // The server sends data-only messages with the picture for this notification type (notify/*.png).
+  // The server sends data-only messages; shown as plain text, no picture.
   const data = payload.data || {};
   return self.registration.showNotification(data.title || 'رسالة جديدة', {
     body: data.body || 'لديك رسالة جديدة في مدير الحظائر',
-    icon: data.icon || ICON_URL,
     badge: ICON_URL,
     dir: 'rtl',
     lang: 'ar',

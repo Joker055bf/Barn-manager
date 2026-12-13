@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
-import { Info, Search, FileText, BookOpen } from 'lucide-react';
-import { ShieldCheck, Syringe, Activity, Calendar } from './symIcons';
+import { Search } from 'lucide-react';
+import { Sym } from './Sym';
 import { Sheep } from '../types';
 import { getAnimalMetadata } from '../utils/animalHelpers';
 import { translations } from '../constants/translations';
 
-import { tr } from '../constants/i18n';
+import { tr, appLocale } from '../constants/i18n';
 
 interface VaccinationGuideProps {
   sheepList?: Sheep[];
@@ -41,172 +41,129 @@ export const VaccinationGuide: React.FC<VaccinationGuideProps> = ({ sheepList = 
     ).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [sheepList]);
 
+  const [kind, setKind] = useState<'all' | 'vaccine' | 'treatment' | 'checkup'>('all');
+  const KIND = {
+    vaccine: { label: tr("تحصين"), sym: 'vaccine', tile: 'bg-violet-50 text-violet-600 dark:bg-violet-400/10 dark:text-violet-300', chip: 'bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300' },
+    treatment: { label: tr("علاج"), sym: 'treatment', tile: 'bg-sky-50 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300', chip: 'bg-sky-50 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300' },
+    checkup: { label: tr("فحص"), sym: 'data', tile: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-400/10 dark:text-emerald-300', chip: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300' },
+  } as const;
+  const kOf = (t: string) => KIND[t as keyof typeof KIND] || KIND.checkup;
+  const q = searchTerm.trim();
   const filteredHistory = medicalHistory.filter(item =>
-    item.serialNumber.includes(searchTerm) ||
-    item.name.includes(searchTerm)
+    (kind === 'all' || item.type === kind) &&
+    (!q || item.serialNumber.includes(q) || item.name.includes(q) || (item.notes || '').includes(q))
   );
+  const count = (k: string) => k === 'all' ? medicalHistory.length : medicalHistory.filter(r => r.type === k).length;
+  const toDate = (d?: string) => { const x = new Date(d && !d.includes('T') ? `${d}T00:00:00` : d || 0); return isNaN(x.getTime()) ? null : x; };
+  const groups = useMemo(() => {
+    const out: { key: string; label: string; items: typeof filteredHistory }[] = [];
+    filteredHistory.forEach(r => {
+      const d = toDate(r.date);
+      const key = d ? `${d.getFullYear()}-${d.getMonth()}` : '?';
+      let g = out.find(x => x.key === key);
+      if (!g) { g = { key, label: d ? d.toLocaleDateString(`${appLocale}-u-nu-latn`, { month: 'long', year: 'numeric' }) : '-', items: [] }; out.push(g); }
+      g.items.push(r);
+    });
+    return out;
+  }, [filteredHistory]);
 
   return (
-    <div className="max-w-2xl mx-auto space-y-2 animate-fade-in pb-4 text-xs">
+    <div className="max-w-2xl mx-auto space-y-3 animate-fade-in pb-4">
       {/* Tab Switcher */}
-      <div className="flex bg-white rounded-xl shadow-sm border border-gray-100 p-1 dark:bg-slate-900 dark:border-slate-800">
-        <button
-          onClick={() => setActiveTab('log')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all duration-300 font-black text-xs ${activeTab === 'log' ? 'bg-purple-600 text-white shadow-sm premium-shadow' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800'}`}
-        >
-          <FileText size={16} />
-          {language === 'en' ? 'Operation Log' : tr("سجل العمليات")} ({medicalHistory.length})
-        </button>
-        <button
-          onClick={() => setActiveTab('guide')}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg transition-all duration-300 font-black text-xs ${activeTab === 'guide' ? 'bg-purple-600 text-white shadow-sm premium-shadow' : 'text-gray-400 hover:bg-gray-100 dark:hover:bg-slate-800'}`}
-        >
-          <BookOpen size={16} />
-          {language === 'en' ? 'Vaccination Guide' : tr("دليل التحصين")}
-        </button>
+      <div className="flex gap-1 bg-gray-100/80 dark:bg-slate-800 rounded-2xl p-1">
+        {([
+          { id: 'log', label: language === 'en' ? 'Operation Log' : tr("سجل العمليات"), n: medicalHistory.length },
+          { id: 'guide', label: language === 'en' ? 'Vaccination Guide' : tr("دليل التحصين"), n: vaccines.length },
+        ] as const).map(t => (
+          <button key={t.id} onClick={() => setActiveTab(t.id)}
+            className={`flex-1 h-10 rounded-xl text-xs font-black flex items-center justify-center gap-1.5 transition ${activeTab === t.id ? 'bg-white text-gray-900 shadow-sm dark:bg-slate-700 dark:text-white' : 'text-gray-500 dark:text-gray-400'}`}>
+            <Sym name={t.id === 'log' ? 'data' : 'vaccine'} size={16} />
+            {t.label}
+            <span className="min-w-5 h-5 px-1 rounded-full text-[10px] flex items-center justify-center tabular-nums bg-gray-200 text-gray-600 dark:bg-slate-600 dark:text-gray-200">{t.n}</span>
+          </button>
+        ))}
       </div>
 
       {activeTab === 'guide' && (
-        <div className="bg-paper rounded-sheet shadow-2xl border border-gray-100/50 overflow-hidden animate-scale-in dark:border-slate-800 dark:bg-slate-900">
-          <div className="home-hero px-5 py-4 text-white flex items-center gap-3">
-            <div className="w-10 h-10 shrink-0 rounded-xl bg-white/15 border border-white/15 flex items-center justify-center">
-              <ShieldCheck size={20} className="text-orange-200" />
+        <div className="space-y-2">
+          <p className="text-[11px] font-bold text-gray-400 px-1 text-start">{tr("الجدول الاسترشادي للتحصينات الدورية للأغنام والماعز")}</p>
+          {vaccines.map((v, idx) => (
+            <div key={idx} className="bg-white rounded-2xl border border-gray-100 p-3 flex items-start gap-3 dark:bg-slate-800 dark:border-slate-700">
+              <span className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-400/10 dark:text-violet-300 flex items-center justify-center shrink-0"><Sym name="vaccine" size={20} /></span>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-black text-gray-900 dark:text-white leading-snug text-start">{tr(v.name)}</p>
+                <div className="flex flex-wrap gap-1.5 mt-1.5">
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 dark:bg-slate-900 dark:text-gray-300">{tr("من عمر")} {tr(v.age)}</span>
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300">{tr(v.frequency) || tr("مرة واحدة")}</span>
+                </div>
+                {v.notes && <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mt-1.5 text-start leading-relaxed">{tr(v.notes)}</p>}
+              </div>
             </div>
-            <div className="min-w-0">
-              <h2 className="text-lg font-bold leading-tight">{tr("دليل التطعيمات")}</h2>
-              <p className="text-white/65 text-xs mt-0.5">{tr("الجدول الاسترشادي للتحصينات الدورية للأغنام والماعز")}</p>
-            </div>
-          </div>
-
-          <div className="p-3 sm:p-6">
-            <div className="overflow-x-auto overflow-y-auto max-h-[50vh] supports-[height:100dvh]:max-h-[50dvh] rounded-2xl border border-gray-50 dark:border-slate-800">
-              <table className="w-full text-start border-collapse">
-                <thead>
-                  <tr className="bg-purple-50/50 text-purple-900 border-b border-purple-100/30 dark:bg-purple-900/10 dark:text-purple-300 dark:border-purple-800/30">
-                    <th className="p-3 font-black text-xs whitespace-nowrap text-center">{tr("المرض / اللقاح")}</th>
-                    <th className="p-3 font-black text-xs whitespace-nowrap text-center">{tr("العمر")}</th>
-                    <th className="p-3 font-black text-xs whitespace-nowrap text-center">{tr("التكرار")}</th>
-                    <th className="p-3 font-black text-xs text-center">{tr("ملاحظات")}</th>
-                  </tr>
-                </thead>
-                <tbody className="text-gray-700 dark:text-gray-300">
-                  {vaccines.map((v, idx) => (
-                    <tr key={idx} className="border-b border-gray-50 last:border-0 hover:bg-gray-50/50 transition dark:border-slate-800/50 dark:hover:bg-slate-800/20">
-                      <td className="p-3 font-black text-xs text-gray-900 dark:text-gray-100">
-                        <div className="flex flex-col items-center gap-2 text-center">
-                           <div className="w-8 h-8 rounded-xl bg-purple-100 flex items-center justify-center text-purple-600 dark:bg-purple-900/30 dark:text-purple-400">
-                             <Syringe size={14} />
-                           </div>
-                           {tr(v.name)}
-                        </div>
-                      </td>
-                      <td className="p-3 font-bold text-xs text-center">{tr(v.age)}</td>
-                      <td className="p-3 text-xs text-center">
-                        <span className="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-xs font-black uppercase dark:bg-indigo-900/20 dark:text-indigo-300">
-                          {tr(v.frequency)}
-                        </span>
-                      </td>
-                      <td className="p-3 text-[11px] text-gray-500 leading-relaxed dark:text-gray-400 text-center">
-                        {tr(v.notes)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+          ))}
         </div>
       )}
 
       {activeTab === 'log' && (
-        <div className="bg-paper rounded-sheet shadow-2xl border border-gray-100/50 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
-          <div className="p-4 sm:p-5 border-b border-gray-50 flex flex-col md:flex-row items-center justify-between gap-4 dark:border-slate-800">
-            <div>
-              <h2 className="text-lg font-black text-gray-900 dark:text-gray-100 flex items-center gap-2">
-                <FileText className="text-purple-600 w-5 h-5" />
-                {tr("سجل العمليات")}
-              </h2>
-            </div>
-
-            <div className="relative w-full md:w-80">
-              <Search className="absolute start-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <input
-                type="text"
-                placeholder={tr("بحث برقم الرأس أو نوع الإجراء...")}
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full ps-10 pe-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-xs font-bold focus:ring-2 focus:ring-purple-500/10 focus:border-purple-500 outline-none transition-all dark:bg-slate-800 dark:border-slate-700 dark:text-white"
-              />
-            </div>
+        <div className="space-y-3">
+          <div className="relative">
+            <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4 pointer-events-none" />
+            <input
+              type="text"
+              placeholder={tr("ابحث برقم الرأس أو اسم الدواء")}
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full h-11 ps-10 pe-4 bg-white border border-gray-200 rounded-2xl text-sm font-bold focus:ring-4 focus:ring-brand-500/10 focus:border-brand-500 outline-none transition dark:bg-slate-800 dark:border-slate-700 dark:text-white placeholder:text-gray-300 placeholder:font-semibold"
+            />
+          </div>
+          <div className="flex gap-1.5">
+            {(['all', 'vaccine', 'treatment', 'checkup'] as const).map(k => (
+              <button key={k} onClick={() => setKind(k)}
+                className={`flex-1 h-9 rounded-full text-xs font-black border transition flex items-center justify-center gap-1 ${kind === k ? 'bg-brand-600 border-brand-600 text-white dark:bg-orange-500 dark:border-orange-500 dark:text-slate-950' : 'bg-white border-gray-200 text-gray-600 dark:bg-slate-800 dark:border-slate-700 dark:text-gray-300'}`}>
+                {k === 'all' ? tr("الكل") : KIND[k].label}
+                <span className={`text-[10px] tabular-nums ${kind === k ? 'opacity-70' : 'text-gray-400'}`}>{count(k)}</span>
+              </button>
+            ))}
           </div>
 
-          <div className="p-0">
-            {medicalHistory.length === 0 ? (
-              <div className="text-center py-20">
-                <div className="bg-purple-50 w-20 h-20 rounded-3xl flex items-center justify-center mx-auto mb-6 dark:bg-purple-900/20">
-                  <Activity className="text-purple-300 w-10 h-10" />
-                </div>
-                <p className="text-gray-800 font-black text-xl dark:text-gray-200">{tr("لا يوجد سجلات حتى الآن")}</p>
-                <p className="text-sm text-gray-400 mt-2 font-bold">{tr("ابدأ بإضافة تحصين أو علاج من بطاقة الحيوان")}</p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto overflow-y-auto max-h-[55vh] supports-[height:100dvh]:max-h-[55dvh]">
-                <table className="w-full text-start border-collapse">
-                  <thead>
-                    <tr className="bg-gray-50/50 dark:bg-slate-800 text-gray-400">
-                      <th className="p-2 font-black text-[11px] whitespace-nowrap">{tr("رقم الرأس")}</th>
-                      <th className="p-2 font-black text-[11px] whitespace-nowrap">{tr("الإجراء")}</th>
-                      <th className="p-2 font-black text-[11px] whitespace-nowrap">{tr("الاسم")}</th>
-                      <th className="p-2 font-black text-[11px] whitespace-nowrap">{tr("التاريخ")}</th>
-                      <th className="p-2 font-black text-[11px]">{tr("ملاحظات")}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-slate-800 text-xs">
-                    {filteredHistory.length > 0 ? (
-                      filteredHistory.map((record) => (
-                        <tr key={record.recordId} className="hover:bg-gray-50/50 transition dark:hover:bg-slate-800/20">
-                          <td className="p-1.5">
-                             <div className="flex items-center gap-1.5">
-                               <div
-                                 className="w-2.5 h-2.5 rounded-full border border-black/10 dark:border-white/10 shrink-0"
-                                 style={{ backgroundColor: record.tagColor || '#795548' }}
-                               />
-                               <span className="font-black text-gray-900 dark:text-gray-100 text-[13px]">{record.serialNumber}</span>
-                             </div>
-                          </td>
-                          <td className="p-1.5">
-                            <span className={`px-2 py-0.5 rounded-full text-[10.5px] font-black ${record.type === 'vaccine' ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30' :
-                              record.type === 'treatment' ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30'
-                              }`}>
-                              {record.type === 'vaccine' ? (language === 'en' ? 'Vaccine' : tr("تحصين")) : (record.type === 'treatment' ? (language === 'en' ? 'Treatment' : tr("علاج")) : (language === 'en' ? 'Checkup' : tr("فحص")))}
+          {medicalHistory.length === 0 ? (
+            <div className="text-center py-14 rounded-2xl border border-dashed border-gray-200 dark:border-slate-700">
+              <p className="text-sm font-black text-gray-500 dark:text-gray-300">{tr("لا يوجد سجلات حتى الآن")}</p>
+              <p className="text-xs text-gray-400 mt-1 font-bold">{tr("ابدأ بإضافة تحصين أو علاج من بطاقة الحيوان")}</p>
+            </div>
+          ) : filteredHistory.length === 0 ? (
+            <div className="text-center py-10 text-sm font-bold text-gray-400">{tr("عذراً، لم نجد نتائج تطابق بحثك...")}</div>
+          ) : (
+            groups.map(g => (
+              <section key={g.key} className="space-y-1.5">
+                <h4 className="text-xs font-black text-gray-500 dark:text-gray-400 px-1 text-start">{g.label} <span className="text-gray-300">· {g.items.length}</span></h4>
+                <div className="rounded-2xl bg-white border border-gray-100 divide-y divide-gray-50 overflow-hidden dark:bg-slate-800 dark:border-slate-700 dark:divide-slate-700/60">
+                  {g.items.map(r => {
+                    const k = kOf(r.type);
+                    const d = toDate(r.date);
+                    return (
+                      <div key={`${r.sheepId}-${r.recordId}`} className="flex items-start gap-3 px-3 py-2.5">
+                        <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${k.tile}`}><Sym name={k.sym} size={18} /></span>
+                        <div className="flex-1 min-w-0 text-start">
+                          <div className="flex items-center justify-between gap-2">
+                            <p className="text-sm font-black text-gray-900 dark:text-white leading-snug">{r.name}</p>
+                            <span className="text-[11px] font-bold text-gray-400 tabular-nums shrink-0">{d ? d.toLocaleDateString('en-GB') : ''}</span>
+                          </div>
+                          <div className="flex items-center gap-1.5 mt-1">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-black text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-slate-900 px-1.5 py-0.5 rounded-md tabular-nums">
+                              <span className="w-2 h-2 rounded-full border border-black/10" style={{ backgroundColor: r.tagColor || '#9CA3AF' }} />#{r.serialNumber}
                             </span>
-                          </td>
-                          <td className="p-1.5 font-black text-[12.5px] text-gray-800 dark:text-gray-200">
-                            {record.name}
-                          </td>
-                          <td className="p-1.5 text-gray-500 text-[11px] font-bold whitespace-nowrap">
-                            <div className="flex items-center gap-1">
-                               <Calendar size={10} />
-                               {record.date ? (record.date.includes('T') ? record.date.split('T')[0] : record.date) : ''}
-                            </div>
-                          </td>
-                          <td className="p-1.5 text-gray-400 text-[11px] font-medium max-w-[150px] truncate">
-                            {record.notes || '-'}
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={5} className="p-10 text-center text-gray-400 font-bold">
-                          {tr("عذراً، لم نجد نتائج تطابق بحثك...")}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
+                            <span className="text-[11px] font-bold text-gray-400">{tr(r.sheepType)}</span>
+                            <span className={`text-[10.5px] font-black px-1.5 py-0.5 rounded-md ${k.chip}`}>{k.label}</span>
+                          </div>
+                          {r.notes && r.notes !== 'تسجيل سريع' && <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 mt-1">{r.notes}</p>}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            ))
+          )}
         </div>
       )}
     </div>

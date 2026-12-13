@@ -255,20 +255,21 @@ export function ReportsModal({
         return (
             <div id="report-print-view" className="bg-white p-8 w-[794px] min-h-[1123px] absolute -end-[9999px] top-0 text-start dir-rtl" style={{ direction: 'rtl' }}>
                 {/* Header */}
-                <div className="border-b-2 border-gray-800 pb-6 mb-8 flex justify-between items-center">
+                <div className="rounded-2xl px-6 py-5 mb-6 flex justify-between items-center text-white" style={{ background: '#1f5a3d' }}>
                     <div>
-                        <h1 className="text-3xl font-black text-gray-800 mb-2">{barnName}</h1>
+                        <p className="text-sm opacity-70 mb-1">{tr("تطبيق راعي")}</p>
+                        <h1 className="text-3xl font-black">{barnName}</h1>
                     </div>
-                    <div className="text-end text-sm text-gray-500">
-                        <p>{tr("تاريخ التقرير")}</p>
-                        <p className="font-bold text-gray-800 text-lg">{new Date().toLocaleDateString('en-GB')}</p>
+                    <div className="text-end text-sm">
+                        <p className="opacity-70">{tr("تاريخ التقرير")}</p>
+                        <p className="font-bold text-lg">{new Date().toLocaleDateString('en-GB')}</p>
                     </div>
                 </div>
 
                 {/* Content */}
                 <div className="mb-8">
                     {/* General Summary for all reports */}
-                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 mb-6 flex justify-between">
+                    <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 mb-6 flex justify-between items-center">
                         <div>
                             <p className="text-xs text-gray-500">{tr("نوع التقرير")}</p>
                             <p className="font-bold text-xl text-gray-800">
@@ -291,6 +292,7 @@ export function ReportsModal({
                                 {activeReport === 'mortality' && deceasedSheep.length}
                                 {activeReport === 'production' && mothers.length}
                             </p>
+                            {activeReport === 'financial' && <p className="text-sm text-gray-600 mt-1">{tr("الإجمالي")}: <b>{totalExpenses.toLocaleString('en-US')} {tr("ريال")}</b></p>}
                         </div>
                     </div>
 
@@ -299,11 +301,11 @@ export function ReportsModal({
                         {/* Feed Table */}
                         {activeReport === 'feed' && (
                             <>
-                                <thead className="bg-gray-800 text-white">
+                                <thead className="text-white" style={{ background: '#1f5a3d' }}>
                                     <tr>
-                                        <th className="p-3 border border-gray-800">{tr("الصنف")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("الكمية المتبقية")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("الحالة")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("الصنف")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("الكمية المتبقية")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("الحالة")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -333,7 +335,7 @@ export function ReportsModal({
                                                     {isLow ? (
                                                         <span className="text-red-600">{tr("نافد")}</span>
                                                     ) : daysLeft !== null && daysLeft <= 15 ? (
-                                                        <span className="text-amber-600">{tr("⚠️ ينتهي خلال")} {daysLeft} {daysLeft >= 3 && daysLeft <= 10 ? tr("أيام") : tr("يوم")}</span>
+                                                        <span className="text-amber-600">{tr("ينتهي خلال")} {daysLeft} {daysLeft >= 3 && daysLeft <= 10 ? tr("أيام") : tr("يوم")}</span>
                                                     ) : (
                                                         <span className="text-green-600">{tr("متوفر")}</span>
                                                     )}
@@ -348,14 +350,14 @@ export function ReportsModal({
                         {/* Financial Table */}
                         {activeReport === 'financial' && (
                             <>
-                                <thead className="bg-gray-800 text-white">
+                                <thead className="text-white" style={{ background: '#1f5a3d' }}>
                                     <tr>
-                                        <th className="p-3 border border-gray-800">{tr("التاريخ")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("العنوان")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("النوع")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("الفئة")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("المبلغ")}</th>
-                                        <th className="p-3 border border-gray-800 w-1/3">{tr("ملاحظات")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("التاريخ")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("العنوان")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("النوع")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("الفئة")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("المبلغ")}</th>
+                                        <th className="p-3 border border-[#1f5a3d] w-1/3">{tr("ملاحظات")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -384,13 +386,13 @@ export function ReportsModal({
                         {/* Sales Table */}
                         {activeReport === 'sales' && (
                             <>
-                                <thead className="bg-gray-800 text-white">
+                                <thead className="text-white" style={{ background: '#1f5a3d' }}>
                                     <tr>
-                                        <th className="p-3 border border-gray-800">{tr("التاريخ")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("العنوان")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("تفاصيل الحيوان (إذا وجد)")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("المبلغ")}</th>
-                                        <th className="p-3 border border-gray-800 w-1/4">{tr("ملاحظات")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("التاريخ")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("العنوان")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("تفاصيل الحيوان (إذا وجد)")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("المبلغ")}</th>
+                                        <th className="p-3 border border-[#1f5a3d] w-1/4">{tr("ملاحظات")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -422,14 +424,14 @@ export function ReportsModal({
                         {/* Health Table */}
                         {activeReport === 'health' && (
                             <>
-                                <thead className="bg-gray-800 text-white">
+                                <thead className="text-white" style={{ background: '#1f5a3d' }}>
                                     <tr>
-                                        <th className="p-3 border border-gray-800">{tr("الرقم")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("النوع")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("العمر")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("الحظيرة/القسم")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("الحالة")}</th>
-                                        <th className="p-3 border border-gray-800 w-1/3">{tr("آخر إجراء طبي")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("الرقم")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("النوع")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("العمر")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("الحظيرة/القسم")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("الحالة")}</th>
+                                        <th className="p-3 border border-[#1f5a3d] w-1/3">{tr("آخر إجراء طبي")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -469,16 +471,39 @@ export function ReportsModal({
                             </>
                         )}
 
+                        {/* Production Table */}
+                        {activeReport === 'production' && (
+                            <>
+                                <thead className="text-white" style={{ background: '#1f5a3d' }}>
+                                    <tr>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("الأم")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("النوع")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("العمر")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("عدد المواليد")}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {mothersData.map((m, idx) => (
+                                        <tr key={m.id} className={idx % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+                                            <td className="p-3 border border-gray-200 font-bold">#{m.serialNumber}</td>
+                                            <td className="p-3 border border-gray-200">{tr(m.type)}</td>
+                                            <td className="p-3 border border-gray-200">{tr(getAnimalAgeLabel(m.birthDate))}</td>
+                                            <td className="p-3 border border-gray-200 text-center font-bold">{m.totalBirths}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </>
+                        )}
+
                         {/* Mortality Table */}
                         {activeReport === 'mortality' && (
                             <>
-                                <thead className="bg-gray-800 text-white">
+                                <thead className="text-white" style={{ background: '#1f5a3d' }}>
                                     <tr>
-                                        <th className="p-3 border border-gray-800">{tr("الرقم")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("النوع")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("تاريخ النفوق")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("سبب الوفاة")}</th>
-                                        <th className="p-3 border border-gray-800">{tr("ملاحظات")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("الرقم")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("النوع")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("تاريخ النفوق")}</th>
+                                        <th className="p-3 border border-[#1f5a3d]">{tr("السبب")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -488,7 +513,6 @@ export function ReportsModal({
                                             <td className="p-3 border border-gray-200">{tr(sheep.type)}</td>
                                             <td className="p-3 border border-gray-200 text-red-600 font-bold">{sheep.exclusionDate ? new Date(sheep.exclusionDate).toLocaleDateString('en-GB') : '-'}</td>
                                             <td className="p-3 border border-gray-200 font-bold">{sheep.notes || '-'}</td>
-                                            <td className="p-3 border border-gray-200 text-gray-500 text-xs"></td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -501,217 +525,137 @@ export function ReportsModal({
                 {/* Footer */}
                 <div className="mt-12 pt-8 border-t border-gray-200 flex justify-between text-xs text-gray-400">
                     <div>
-                        <p className="font-bold text-gray-800 text-sm mb-1">{tr("مالك الحظيرة:")} {ownerName} _________________</p>
+                        <p className="font-bold text-gray-800 text-sm mb-1">{tr("مالك الحظيرة:")} {ownerName}</p>
                     </div>
                     <div className="text-end">
-                        <p>{tr("صفحة 1 من 1")}</p>
+                        <p>{tr("تطبيق راعي")}</p>
                     </div>
                 </div>
             </div>
         );
     };
 
-    const renderOverviewCard = (title: string, value: string | number, subtitle: string, icon: React.ReactNode, colorClass: string, onClick: () => void, delayClass: string) => (
-        <button
-            onClick={onClick}
-            className={`bg-white/90 dark:bg-slate-800 backdrop-blur-md p-3 rounded-2xl border border-white/50 shadow-sm hover:scale-[1.01] transition-all duration-300 text-start w-full flex items-center justify-between group ${delayClass} dark:border-slate-800 min-h-[72px]`}
-        >
-            <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${colorClass} bg-opacity-10 text-opacity-100 dark:bg-opacity-20 shrink-0`}>
-                {React.cloneElement(icon as React.ReactElement, { size: 16 })}
-            </div>
-            <div className="flex-1 ps-3 min-w-0">
-                <h3 className="text-gray-400 text-[10px] font-black mb-0.5 truncate">{title}</h3>
-                <div className="text-sm font-black text-gray-900 dark:text-white truncate">{value}</div>
-                <div className="text-[10px] font-bold text-gray-400 mt-0.5 truncate">{subtitle}</div>
-            </div>
-            <div className="w-6 h-6 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-brand-500 group-hover:text-white transition-all dark:bg-slate-900 shrink-0">
-                <ChevronRight size={12} />
-            </div>
-        </button>
+    const META: Record<ReportType, { title: string; sym: string; tone: string }> = {
+        overview: { title: tr("التقارير"), sym: 'summary', tone: 'bg-brand-50 text-brand-700 dark:bg-orange-400/10 dark:text-orange-300' },
+        health: { title: tr("الحالة الصحية"), sym: 'sick', tone: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300' },
+        feed: { title: tr("المخزون"), sym: 'feed', tone: 'bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300' },
+        financial: { title: tr("المصاريف"), sym: 'expense', tone: 'bg-rose-50 text-rose-700 dark:bg-rose-400/10 dark:text-rose-300' },
+        sales: { title: tr("المبيعات"), sym: 'sell', tone: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300' },
+        mortality: { title: tr("النفوق"), sym: 'dead', tone: 'bg-red-50 text-red-700 dark:bg-red-400/10 dark:text-red-300' },
+        production: { title: tr("الإنتاج"), sym: 'birth', tone: 'bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300' },
+    };
+    const meta = META[activeReport];
+    const money = (n: number) => n.toLocaleString('en-US');
+    const feedDaysLeft = (item: FeedItem): number | null => {
+        if (item.consumptionMethod === 'varied' && item.variedDailyConsumption) {
+            const sum = Object.values(item.variedDailyConsumption).reduce((acc, val) => acc + (val || 0), 0);
+            return sum > 0 ? Math.floor(item.quantity / (sum / 7)) : null;
+        }
+        return (item.dailyConsumption || 0) > 0 ? Math.floor(item.quantity / (item.dailyConsumption || 1)) : null;
+    };
+    const emptyFeed = feedItems.filter(i => i.quantity <= 0).length;
+    const productiveMothers = mothersData.filter(m => m.isProductive).length;
+    const Tile: React.FC<{ label: string; value: React.ReactNode; tone: string }> = ({ label, value, tone }) => (
+        <div className={`rounded-2xl px-3 py-2.5 ${tone}`}>
+            <p className="text-xl font-black tabular-nums leading-tight">{value}</p>
+            <p className="text-[11px] font-bold opacity-75 mt-0.5">{label}</p>
+        </div>
     );
+    const overviewRows: { id: ReportType; value: string; sub: string; show: boolean; alert?: boolean }[] = [
+        { id: 'health', value: tr("{0} سليم", healthyCount), sub: sickCount ? tr("{0} مريض", sickCount) : tr("كل الحلال سليم"), show: true, alert: sickCount > 0 },
+        { id: 'feed', value: tr("{0} صنف", feedItems.length), sub: lowStockCount ? tr("{0} قارب يخلص", lowStockCount) : tr("المخزون كافي"), show: true, alert: lowStockCount > 0 },
+        { id: 'financial', value: `${money(totalExpenses)} ${tr("ريال")}`, sub: tr("{0} عملية", expenseRecords.length), show: canViewFinance },
+        { id: 'sales', value: `${money(totalSalesValue)} ${tr("ريال")}`, sub: tr("{0} عملية", salesRecords.length), show: canViewFinance },
+        { id: 'production', value: tr("{0} مولود", children.length), sub: tr("من {0} أم", totalMothers), show: true },
+        { id: 'mortality', value: tr("{0} رأس", deceasedSheep.length), sub: tr("نسبة {0}%", mortalityRate), show: true },
+    ];
+    const canShare = activeReport !== 'overview' && canViewFinance;
 
     return (
-        <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 bg-black/40 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
-            <div className="bg-paper rounded-[1.5rem] sm:rounded-sheet w-full max-w-5xl h-[90vh] supports-[height:100dvh]:h-[90dvh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800">
+        <div className="modal-backdrop fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-black/40 backdrop-blur-md animate-fade-in" dir={isEnglish ? 'ltr' : 'rtl'}>
+            <div className="bg-paper rounded-sheet w-full max-w-lg h-[88vh] supports-[height:100dvh]:h-[88dvh] shadow-2xl overflow-hidden flex flex-col animate-scale-in dark:bg-slate-900 dark:border dark:border-slate-800">
 
                 {/* Header */}
-                <div className="home-hero px-4 py-3.5 sm:px-6 sm:py-4 shrink-0 text-white flex items-center justify-between no-print">
-                    <button
-                        onClick={onClose}
-                        className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition"
-                    >
-                        <X size={18} />
-                    </button>
-                    <h2 className="text-base sm:text-xl font-bold text-white text-center flex-1">
-                        {activeReport === 'overview' && tr("مركز التقارير")}
-                        {activeReport === 'financial' && tr("سجل المصروفات")}
-                        {activeReport === 'sales' && tr("المبيعات")}
-                        {activeReport === 'feed' && tr("إدارة الأعلاف")}
-                        {activeReport === 'health' && tr("الحالة الصحية")}
-                        {activeReport === 'mortality' && tr("سجل النفوق")}
-                        {activeReport === 'production' && tr("سجل الإنتاج")}
-                    </h2>
-                    <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center text-white shrink-0">
-                        <FileText size={16} />
+                <div className="home-hero px-4 py-3 shrink-0 text-white flex items-center gap-2.5 no-print">
+                    {activeReport !== 'overview' ? (
+                        <button onClick={() => setActiveReport('overview')} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition shrink-0" aria-label={tr("كل التقارير")}>
+                            <ChevronRight size={20} className="ltr:rotate-180" />
+                        </button>
+                    ) : (
+                        <span className="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-orange-200 shrink-0"><Sym name="summary" size={20} /></span>
+                    )}
+                    <div className="flex-1 min-w-0 leading-tight text-start">
+                        <h2 className="text-base font-bold truncate">{meta.title}</h2>
+                        <p className="text-[11px] text-white/60 font-semibold truncate">{barnName} · {new Date().toLocaleDateString('en-GB')}</p>
                     </div>
+                    {canShare && (
+                        <button onClick={handleShare} disabled={!!generationStatus} className="h-9 px-3 flex items-center gap-1.5 rounded-xl bg-white/10 text-white/90 hover:bg-white/20 transition text-xs font-bold disabled:opacity-60 shrink-0" aria-label={tr("مشاركة PDF")}>
+                            <Share2 size={16} />
+                            <span>{generationStatus || 'PDF'}</span>
+                        </button>
+                    )}
+                    <button onClick={onClose} className="w-9 h-9 flex items-center justify-center rounded-xl bg-white/10 text-white/80 hover:bg-white/20 transition shrink-0" aria-label={tr("إغلاق")}>
+                        <X size={20} />
+                    </button>
                 </div>
 
-                <div className="flex flex-1 overflow-hidden">
-                    <main className="flex-1 overflow-y-auto p-3.5 sm:p-6 bg-paper-tint custom-scrollbar">
+                <main className="flex-1 overflow-y-auto p-3.5 custom-scrollbar">
+                    <div key={activeReport} className="space-y-3 animate-fade-in">
 
                         {activeReport === 'overview' && (
-                            <div className="space-y-8">
-                                <div className="flex items-center gap-2 px-1">
-                                    <TrendingUp size={16} className="text-brand-500" />
-                                    <p className="text-xs font-black text-gray-400 leading-none">{tr("اختر نوع التقرير للمراجعة")}</p>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                    {renderOverviewCard(
-                                        tr('الحالة الصحية'),
-                                        tr('{0} سليم', healthyCount),
-                                        tr('{0} مريض حالياً', sickCount),
-                                        <Activity size={24} className="text-brand-600" />,
-                                        'bg-brand-600',
-                                        () => {
-                                            setHealthFilter(null);
-                                            setActiveReport('health');
-                                        },
-                                        'animate-fade-in'
-                                    )}
-                                    {renderOverviewCard(
-                                        tr('المخزون والعلاف'),
-                                        tr('إدارة الأعلاف'),
-                                        lowStockCount > 0 ? tr('⚠️ {0} تنبيهات نقص', lowStockCount) : tr('المخزون مستقر'),
-                                        <Sym name="feed" size={24} className="text-orange-600" />,
-                                        'bg-brand-600',
-                                        () => setActiveReport('feed'),
-                                        'animate-fade-in delay-75'
-                                    )}
-                                    {canViewFinance && renderOverviewCard(
-                                        tr('المصاريف'),
-                                        tr('{0} ريال', totalExpenses.toLocaleString()),
-                                        tr('إجمالي التدفقات الخارجة'),
-                                        <Wallet size={24} className="text-brand-600" />,
-                                        'bg-brand-600',
-                                        () => setActiveReport('financial'),
-                                        'animate-fade-in delay-100'
-                                    )}
-                                    {canViewFinance && renderOverviewCard(
-                                        tr('المبيعات'),
-                                        tr('{0} ريال', totalSalesValue.toLocaleString()),
-                                        tr('تم بيع {0} رأس', soldSheep.length),
-                                        <Banknote size={24} className="text-green-600" />,
-                                        'bg-green-600',
-                                        () => setActiveReport('sales'),
-                                        'animate-fade-in delay-150'
-                                    )}
-                                </div>
+                            <div className="rounded-2xl bg-white border border-gray-100 divide-y divide-gray-50 overflow-hidden dark:bg-slate-800 dark:border-slate-700 dark:divide-slate-700/60">
+                                {overviewRows.filter(r => r.show).map(r => (
+                                    <button key={r.id} onClick={() => { setHealthFilter(null); setActiveReport(r.id); }} className="w-full flex items-center gap-3 px-3.5 py-3 text-start hover:bg-gray-50 active:bg-gray-100 transition dark:hover:bg-slate-700/40">
+                                        <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${META[r.id].tone}`}><Sym name={META[r.id].sym} size={22} /></span>
+                                        <span className="flex-1 min-w-0">
+                                            <span className="block text-sm font-black text-gray-900 dark:text-white">{META[r.id].title}</span>
+                                            <span className={`block text-xs font-bold mt-0.5 truncate ${r.alert ? 'text-red-600 dark:text-red-400' : 'text-gray-400'}`}>{r.sub}</span>
+                                        </span>
+                                        <span className="text-sm font-black text-gray-800 dark:text-gray-100 tabular-nums shrink-0">{r.value}</span>
+                                        <ChevronRight size={16} className="text-gray-300 shrink-0 rtl:rotate-180" />
+                                    </button>
+                                ))}
                             </div>
                         )}
 
-                        {/* Detail Views */}
-                        {activeReport !== 'overview' && (
-                            <div className="animate-slide-in-left space-y-6">
-
-
-                                <div className="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-6 shadow-sm border border-gray-100/50 dark:bg-slate-900 dark:border-slate-800">
-                                    {activeReport === 'feed' && (
-                                        <div className="space-y-4">
-                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
-
-                                                <div className="flex items-center gap-2.5">
-
-                                                    <div className="w-9 h-9 bg-orange-50 rounded-xl flex items-center justify-center text-orange-600 dark:bg-orange-900/20">
-
-                                                        <Sym name="feed" size={18} />
-
+                        {activeReport === 'feed' && (<>
+                            <div className="grid grid-cols-3 gap-2">
+                                <Tile label={tr("صنف")} value={feedItems.length} tone="bg-white border border-gray-100 text-gray-900 dark:bg-slate-800 dark:border-slate-700 dark:text-white" />
+                                <Tile label={tr("قارب يخلص")} value={lowStockCount - emptyFeed} tone="bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300" />
+                                <Tile label={tr("نافد")} value={emptyFeed} tone="bg-red-50 text-red-700 dark:bg-red-400/10 dark:text-red-300" />
+                            </div>
+                            {feedItems.length === 0 ? (
+                                <div className="rounded-2xl border border-dashed border-gray-200 dark:border-slate-700 py-10 text-center text-sm font-bold text-gray-400">{tr("لا يوجد مخزون مسجل")}</div>
+                            ) : (
+                                <div className="space-y-2">
+                                    {[...feedItems].sort((a, b) => (feedDaysLeft(a) ?? 9999) - (feedDaysLeft(b) ?? 9999)).map(item => {
+                                        const d = feedDaysLeft(item);
+                                        const empty = item.quantity <= 0;
+                                        const low = !empty && d !== null && d <= 15;
+                                        const st = empty ? { t: tr("نافد"), c: 'bg-red-50 text-red-700 dark:bg-red-400/10 dark:text-red-300', bar: 'bg-red-500' }
+                                            : low ? { t: tr("يكفي {0} يوم", d), c: 'bg-amber-50 text-amber-700 dark:bg-amber-400/10 dark:text-amber-300', bar: 'bg-amber-500' }
+                                            : { t: d !== null ? tr("يكفي {0} يوم", d) : tr("متوفر"), c: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300', bar: 'bg-emerald-500' };
+                                        const pct = empty ? 0 : d === null ? 100 : Math.min(100, Math.max(6, (d / 30) * 100));
+                                        return (
+                                            <div key={item.id} className="bg-white rounded-2xl border border-gray-100 p-3 dark:bg-slate-800 dark:border-slate-700">
+                                                <div className="flex items-center gap-3">
+                                                    <span className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-400/10 flex items-center justify-center shrink-0"><Sym name={item.category === 'grain' ? 'feed' : 'hay'} size={20} /></span>
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="text-sm font-black text-gray-900 dark:text-white truncate">{item.name}</p>
+                                                        <p className="text-xs font-bold text-gray-400 tabular-nums">{item.quantity} {tr(item.unit)}</p>
                                                     </div>
-
-                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("تقرير المخزون")}</h3>
-
+                                                    <span className={`text-[11px] font-black px-2 py-1 rounded-lg shrink-0 ${st.c}`}>{st.t}</span>
                                                 </div>
-                                                {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
-                                                        <Share2 size={16} />
-                                                    </button>
-                                                ) : <div />}
+                                                <div className="h-1.5 rounded-full bg-gray-100 dark:bg-slate-900 mt-2.5 overflow-hidden"><div className={`h-full rounded-full ${st.bar}`} style={{ width: `${pct}%` }} /></div>
                                             </div>
-                                            <div className="overflow-hidden rounded-xl border border-gray-50 dark:border-slate-700">
-                                                <table className="w-full text-start border-collapse">
-                                                    <thead>
-                                                        <tr className="bg-gray-50/50 dark:bg-slate-900">
-                                                            <th className="p-2.5 px-3 font-black text-[11px] text-gray-400">{tr("الصنف")}</th>
+                                        );
+                                    })}
+                                </div>
+                            )}
+                        </>)}
 
-                                                            <th className="p-2.5 px-3 font-black text-[11px] text-gray-400 text-center">{tr("الكمية المتبقية")}</th>
-                                                            <th className="p-2.5 px-3 font-black text-[11px] text-gray-400 text-center">{tr("الحالة")}</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
-                                                        {feedItems.map(item => {
-                                                            const isGrain = item.category === 'grain';
-                                                            const dayId = new Date().getDay();
-                                                            const todayConsumption = item.consumptionMethod === 'varied' && item.variedDailyConsumption
-                                                                ? (item.variedDailyConsumption[dayId as keyof typeof item.variedDailyConsumption] || 0)
-                                                                : (item.dailyConsumption || 0);
-
-                                                            const dailyAvg = item.dailyConsumption || 0;
-                                                            let daysLeft: number | null = null;
-                                                            if (item.consumptionMethod === 'varied' && item.variedDailyConsumption) {
-                                                                const sum = Object.values(item.variedDailyConsumption).reduce((acc, val) => acc + (val || 0), 0);
-                                                                const weeklyAvg = sum / 7;
-                                                                if (weeklyAvg > 0) daysLeft = Math.floor(item.quantity / weeklyAvg);
-                                                            } else if (dailyAvg > 0) {
-                                                                daysLeft = Math.floor(item.quantity / dailyAvg);
-                                                            }
-
-                                                            const isLow = item.quantity <= 0;
-
-                                                            return (
-                                                                <tr key={item.id} className="hover:bg-orange-50/30 transition-colors dark:hover:bg-slate-800">
-                                                                    <td className="p-2.5 px-3 font-bold text-gray-900 dark:text-white text-xs">{item.name}</td>
-
-                                                                    <td className="p-2.5 px-3 text-center font-bold text-gray-700 dark:text-gray-300 text-xs">{item.quantity} {tr(item.unit)}</td>
-                                                                    <td className="p-2.5 px-3 text-center">
-                                                                        {isLow ? (
-                                                                            <span className="bg-red-50 text-red-600 px-2 py-0.5 rounded-lg font-black text-[11px] border border-red-100 dark:bg-red-900/20 dark:border-red-900/40">{tr("نافد")}</span>
-                                                                        ) : daysLeft !== null && daysLeft <= 15 ? (
-                                                                            <span className="bg-amber-50 text-amber-600 px-2 py-0.5 rounded-lg font-black text-[11px] border border-amber-100 dark:bg-amber-900/20 dark:border-amber-900/40 animate-pulse inline-flex items-center gap-0.5">
-                                                                                ⚠️ {daysLeft} {daysLeft >= 3 && daysLeft <= 10 ? tr("أيام") : tr("يوم")}
-                                                                            </span>
-                                                                        ) : (
-                                                                            <span className="bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-lg font-black text-[11px] border border-emerald-100 dark:bg-emerald-900/20 dark:border-emerald-900/40">{tr("متوفر")}</span>
-                                                                        )}
-                                                                    </td>
-                                                                </tr>
-                                                            );
-                                                        })}
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {activeReport === 'financial' && (
+                        {activeReport === 'financial' && (
                                         <div className="space-y-4">
-                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
-
-                                                <div className="flex items-center gap-2.5">
-
-                                                    <div className="w-9 h-9 bg-brand-50 rounded-xl flex items-center justify-center text-brand-600 dark:bg-brand-900/20">
-
-                                                        <Wallet size={18} />
-
-                                                    </div>
-
-                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("سجل المصروفات")}</h3>
-
-                                                </div>
-                                                {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
-                                                        <Share2 size={16} />
-                                                    </button>
-                                                ) : <div />}
-                                            </div>
 
                                             {(() => {
                                                 const cats = (Object.entries(expenseCategories) as [string, number][]).sort((x, y) => y[1] - x[1]);
@@ -756,28 +700,8 @@ export function ReportsModal({
                                             })()}
                                         </div>
                                     )}
-
-                                    {activeReport === 'sales' && (
+                        {activeReport === 'sales' && (
                                         <div className="space-y-4">
-                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
-
-                                                <div className="flex items-center gap-2.5">
-
-                                                    <div className="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center text-emerald-600 dark:bg-emerald-900/20">
-
-                                                        <Banknote size={18} />
-
-                                                    </div>
-
-                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("تقرير المبيعات")}</h3>
-
-                                                </div>
-                                                {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
-                                                        <Share2 size={16} />
-                                                    </button>
-                                                ) : <div />}
-                                            </div>
 
                                             {(() => {
                                                 const list = [...salesRecords].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -807,67 +731,8 @@ export function ReportsModal({
                                             })()}
                                         </div>
                                     )}
-
-                                    {activeReport === 'mortality' && (
+                        {activeReport === 'health' && (
                                         <div className="space-y-4">
-                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
-
-                                                <div className="flex items-center gap-2.5">
-
-                                                    <div className="w-9 h-9 bg-red-50 rounded-xl flex items-center justify-center text-red-600 dark:bg-red-900/20">
-
-                                                        <Skull size={18} />
-
-                                                    </div>
-
-                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("سجل النفوق والنافق")}</h3>
-
-                                                </div>
-                                                {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
-                                                        <Share2 size={16} />
-                                                    </button>
-                                                ) : <div />}
-                                            </div>
-                                            <div className="bg-red-50/50 backdrop-blur-md p-3 rounded-xl border border-red-100 flex justify-between items-center dark:bg-red-900/10 dark:border-red-900/20">
-                                                <span className="text-xs font-bold text-red-900 dark:text-red-400">{tr("معدل الخسارة الكلية")}</span>
-                                                <span className="text-xl font-black text-red-600">{deceasedSheep.length} <span className="text-xs">{tr("رأس")}</span></span>
-                                            </div>
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                                {deceasedSheep.map(s => (
-                                                    <div key={s.id} className="p-2.5 bg-white rounded-xl border border-gray-100 shadow-sm flex justify-between items-center group hover:border-red-200 transition-all dark:bg-slate-900 dark:border-slate-800">
-                                                        <div>
-                                                            <span className="text-xs font-bold text-gray-900 dark:text-white group-hover:text-red-600 transition-colors">#{s.serialNumber}</span>
-                                                            <p className="text-[11px] text-gray-400 font-bold mt-0.5">{tr(s.type)}</p>
-                                                        </div>
-                                                        <span className="text-[11px] font-bold text-red-500 bg-red-50 px-2 py-0.5 rounded-lg dark:bg-red-900/20">{s.notes || tr("غير موثق")}</span>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {activeReport === 'health' && (
-                                        <div className="space-y-4">
-                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
-
-                                                <div className="flex items-center gap-2.5">
-
-                                                    <div className="w-9 h-9 bg-brand-50 rounded-xl flex items-center justify-center text-brand-600 dark:bg-brand-900/20">
-
-                                                        <Activity size={18} />
-
-                                                    </div>
-
-                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("تقرير السلامة الحيوية")}</h3>
-
-                                                </div>
-                                                {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
-                                                        <Share2 size={16} />
-                                                    </button>
-                                                ) : <div />}
-                                            </div>
 
                                             {(() => {
                                                 const total = healthyCount + sickCount;
@@ -908,21 +773,21 @@ export function ReportsModal({
 
                                             {sickCount > 0 && (
                                                 <div className="space-y-2">
-                                                    <h4 className="text-[11px] font-black text-gray-400 px-1">{tr("قائمة المتابعة الطبية الحرجة")}</h4>
+                                                    <h4 className="text-xs font-black text-gray-500 px-1">{tr("تحت المتابعة")} · {sickCount}</h4>
                                                     <div className="grid grid-cols-1 gap-2">
                                                         {activeSheepCtx.filter(s => s.status === 'sick').map(sheep => {
                                                             const sortedRecords = [...(sheep.medicalRecords || [])].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
                                                             const latest = sortedRecords[0];
                                                             return (
-                                                                <div key={sheep.id} className="bg-white/50 p-3 rounded-xl border border-red-50 shadow-sm flex flex-col gap-2.5 dark:bg-slate-900 dark:border-red-900/10">
+                                                                <div key={sheep.id} className="bg-white p-3 rounded-2xl border border-red-100 flex flex-col gap-2.5 dark:bg-slate-800 dark:border-red-900/30">
                                                                     <div className="flex justify-between items-center">
                                                                         <div className="flex items-center gap-2">
                                                                             <div className="w-8 h-8 bg-red-50 rounded-lg flex items-center justify-center text-red-600 dark:bg-red-900/20">
-                                                                                <AlertTriangle size={16} />
+                                                                                <Sym name="sick" size={18} />
                                                                             </div>
                                                                             <div>
                                                                                 <h4 className="font-black text-gray-900 dark:text-white text-xs">#{sheep.serialNumber} <span className="text-[11px] font-bold text-gray-400">({tr(sheep.type)})</span></h4>
-                                                                                <p className="text-[10px] font-black text-red-500 mt-0.5">{tr("رقابة حرجة")}</p>
+                                                                                <p className="text-[11px] font-bold text-red-500 mt-0.5">{tr("مريض")}</p>
                                                                             </div>
                                                                         </div>
                                                                         {latest && <span className="text-[11px] font-bold bg-gray-50 px-2 py-0.5 rounded-lg border border-gray-100 dark:bg-slate-900 dark:border-slate-800">{latest.date ? (latest.date.includes('T') ? latest.date.split('T')[0] : latest.date) : ''}</span>}
@@ -933,7 +798,7 @@ export function ReportsModal({
                                                                                 <span className="text-xs font-bold text-gray-900 dark:text-white">{latest.name}</span>
                                                                                 <span className="text-[10px] font-bold text-brand-600 bg-brand-50 px-1.5 py-0.5 rounded dark:bg-brand-900/20">{latest.type === 'treatment' ? tr("علاج") : tr("فحص")}</span>
                                                                             </div>
-                                                                            <p className="text-xs font-bold text-gray-500 italic">"{latest.notes || tr("لا توجد ملاحظات طبية دقيقة مسجلة.")}"</p>
+                                                                            {latest.notes && <p className="text-xs font-semibold text-gray-500">{latest.notes}</p>}
                                                                         </div>
                                                                     )}
                                                                 </div>
@@ -945,91 +810,56 @@ export function ReportsModal({
                                         </div>
                                     )}
 
-                                     {activeReport === 'production' && (
-                                        <div className="space-y-4">
-                                            <div className="flex items-center justify-between gap-2 pb-3 mb-1">
-
-                                                <div className="flex items-center gap-2.5">
-
-                                                    <div className="w-9 h-9 bg-purple-50 rounded-xl flex items-center justify-center text-purple-600 dark:bg-purple-900/20">
-
-                                                        <BarChart3 size={18} />
-
-                                                    </div>
-
-                                                    <h3 className="font-black text-gray-800 text-[15px] dark:text-white">{tr("سجل الإنتاج والمواليد")}</h3>
-
-                                                </div>
-                                                {canViewFinance ? (
-                                                    <button onClick={handleShare} disabled={!!generationStatus} className="w-9 h-9 bg-gray-50 hover:bg-gray-100 rounded-xl text-gray-500 transition-all flex items-center justify-center dark:bg-slate-800 dark:text-gray-400">
-                                                        <Share2 size={16} />
-                                                    </button>
-                                                ) : <div />}
-                                            </div>
-
-                                            <div className="grid grid-cols-2 gap-3">
-                                                <div className="bg-purple-50 rounded-xl p-3.5 border border-purple-100 text-center dark:bg-purple-900/10 dark:border-purple-900/20">
-                                                    <p className="text-[11px] font-black text-purple-800 dark:text-purple-400 mb-1">{tr("إجمالي الأمهات")}</p>
-                                                    <p className="text-xl font-black text-purple-600">{totalMothers}</p>
-                                                </div>
-                                                <div className="bg-brand-50 rounded-xl p-3.5 border border-brand-100 text-center dark:bg-brand-900/10 dark:border-brand-900/20">
-                                                    <p className="text-[11px] font-black text-brand-800 dark:text-brand-400 mb-1">{tr("إجمالي الإنتاج")}</p>
-                                                    <p className="text-xl font-black text-brand-600">{children.length}</p>
-                                                </div>
-                                            </div>
-
-                                            <div className="bg-white/50 p-3 rounded-xl border border-gray-100 dark:bg-slate-900 dark:border-slate-800">
-                                                <h4 className="text-[11px] font-black text-gray-400 mb-2 px-1">{tr("تفاصيل إنتاج الأمهات")}</h4>
-                                                <div className="overflow-hidden rounded-xl border border-gray-50 dark:border-slate-800">
-                                                    <table className="w-full text-start border-collapse">
-                                                        <thead>
-                                                            <tr className="bg-gray-50/50 dark:bg-slate-900">
-                                                                <th className="p-2.5 px-3 font-black text-[11px] text-gray-400">{tr("الأم (الرقم)")}</th>
-                                                                <th className="p-2.5 px-3 font-black text-[11px] text-gray-400">{tr("النوع")}</th>
-                                                                <th className="p-2.5 px-3 font-black text-[11px] text-gray-400 text-center">{tr("عدد المواليد")}</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody className="divide-y divide-gray-50 dark:divide-slate-700/50">
-                                                            {mothers.map(mother => {
-                                                                const motherProduction = children.filter(c => isChildOf(c, mother)).length;
-                                                                return (
-                                                                    <tr key={mother.id} className="hover:bg-purple-50/30 transition-colors">
-                                                                        <td className="p-2.5 px-3 font-bold text-gray-900 dark:text-white text-xs">#{mother.serialNumber}</td>
-                                                                        <td className="p-2.5 px-3 text-gray-500 font-bold text-[11px]">{tr(mother.type)}</td>
-                                                                        <td className="p-2.5 px-3 text-center">
-                                                                            <span className={`px-2 py-0.5 rounded-lg text-xs font-bold ${motherProduction > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-50 text-gray-400'}`}>
-                                                                                {motherProduction}
-                                                                            </span>
-                                                                        </td>
-                                                                    </tr>
-                                                                );
-                                                            })}
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {/* Footer for Report */}
-                                    <div className={`mt-12 pt-8 border-t border-gray-100 text-start opacity-40 dark:border-slate-700 ${generationStatus ? 'block' : 'hidden print-block'}`} style={{ display: generationStatus ? 'block' : undefined }}>
-                                        <p className="text-xs font-black text-gray-900 dark:text-white uppercase tracking-[0.2em] mb-2">Official Barn Management Document</p>
-                                        <p className="text-[11px] font-bold text-gray-400">Generated securely by Advanced Barn Intelligence System. All data is synchronized and verified across regional nodes.</p>
-                                    </div>
-                                    <style>{`
-                                        @media print {
-                                            .print-block { display: block !important; }
-                                        }
-                                    `}</style>
+                        {activeReport === 'mortality' && (<>
+                            <div className="rounded-2xl bg-gradient-to-br from-red-600 to-red-800 text-white p-4 shadow-md flex items-end justify-between">
+                                <div>
+                                    <p className="text-[11px] font-bold text-white/60">{tr("النافق")}</p>
+                                    <p className="text-3xl font-black tabular-nums mt-1">{deceasedSheep.length} <span className="text-sm font-bold">{tr("رأس")}</span></p>
                                 </div>
+                                <p className="text-xs font-bold text-white/70">{tr("نسبة {0}%", mortalityRate)}</p>
                             </div>
-                        )}
+                            {deceasedSheep.length === 0 ? (
+                                <div className="rounded-2xl border border-dashed border-gray-200 dark:border-slate-700 py-10 text-center text-sm font-bold text-gray-400">{tr("ما في نفوق مسجل")}</div>
+                            ) : (
+                                <div className="rounded-2xl bg-white border border-gray-100 divide-y divide-gray-50 overflow-hidden dark:bg-slate-800 dark:border-slate-700 dark:divide-slate-700/60">
+                                    {[...deceasedSheep].sort((a, b) => new Date(b.exclusionDate || 0).getTime() - new Date(a.exclusionDate || 0).getTime()).map(s => (
+                                        <div key={s.id} className="flex items-center gap-3 px-3.5 py-2.5">
+                                            <span className="w-9 h-9 rounded-xl bg-red-50 text-red-600 dark:bg-red-400/10 flex items-center justify-center shrink-0"><Sym name="dead" size={18} /></span>
+                                            <div className="flex-1 min-w-0">
+                                                <p className="text-sm font-black text-gray-900 dark:text-white tabular-nums">#{s.serialNumber} <span className="text-xs font-bold text-gray-400">{tr(s.type)} · {s.gender === 'male' ? tr("ذكر") : tr("أنثى")}</span></p>
+                                                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 truncate">{s.notes || tr("بدون سبب مسجل")}</p>
+                                            </div>
+                                            <span className="text-[11px] font-bold text-gray-400 tabular-nums shrink-0">{s.exclusionDate ? new Date(s.exclusionDate).toLocaleDateString('en-GB') : '-'}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </>)}
 
-                        {/* Hidden Print View */}
-                        {renderPrintView()}
+                        {activeReport === 'production' && (<>
+                            <div className="grid grid-cols-3 gap-2">
+                                <Tile label={tr("أم")} value={totalMothers} tone="bg-violet-50 text-violet-700 dark:bg-violet-400/10 dark:text-violet-300" />
+                                <Tile label={tr("مولود")} value={children.length} tone="bg-pink-50 text-pink-700 dark:bg-pink-400/10 dark:text-pink-300" />
+                                <Tile label={tr("أم منتجة")} value={productiveMothers} tone="bg-emerald-50 text-emerald-700 dark:bg-emerald-400/10 dark:text-emerald-300" />
+                            </div>
+                            <div className="rounded-2xl bg-white border border-gray-100 divide-y divide-gray-50 overflow-hidden dark:bg-slate-800 dark:border-slate-700 dark:divide-slate-700/60">
+                                {mothersData.map(m => (
+                                    <div key={m.id} className="flex items-center gap-3 px-3.5 py-2.5">
+                                        <span className="w-9 h-9 rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-400/10 flex items-center justify-center shrink-0"><Sym name="birth" size={18} /></span>
+                                        <div className="flex-1 min-w-0">
+                                            <p className="text-sm font-black text-gray-900 dark:text-white tabular-nums">#{m.serialNumber}</p>
+                                            <p className="text-xs font-bold text-gray-400">{tr(m.type)} · {tr(getAnimalAgeLabel(m.birthDate))}</p>
+                                        </div>
+                                        <span className={`min-w-[64px] text-center text-xs font-black px-2 py-1 rounded-lg shrink-0 ${m.totalBirths ? 'bg-pink-50 text-pink-700 dark:bg-pink-400/10 dark:text-pink-300' : 'bg-gray-50 text-gray-400 dark:bg-slate-900'}`}>{m.totalBirths ? tr("{0} مولود", m.totalBirths) : tr("ما ولدت")}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </>)}
+                    </div>
 
-                    </main>
-                </div>
+                    {/* Hidden Print View */}
+                    {renderPrintView()}
+                </main>
             </div>
         </div>
     );

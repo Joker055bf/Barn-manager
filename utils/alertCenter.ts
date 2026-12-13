@@ -282,9 +282,9 @@ export const pushPrefFor = (kind: CenterAlertKind): PushKind | null =>
   : null;
 
 const LEVEL_HEAD: Record<AlertLevel, (n: number) => string> = {
-  urgent: n => `🔴 ${n === 1 ? 'تنبيه عاجل' : `${n} تنبيهات عاجلة`}`,
-  important: n => `🟠 ${n === 1 ? 'تنبيه مهم' : `${n} تنبيهات مهمة`}`,
-  info: n => `🔵 ${n === 1 ? 'تنبيه للعلم' : `${n} تنبيهات للعلم`}`,
+  urgent: n => `${n === 1 ? 'تنبيه عاجل' : `${n} تنبيهات عاجلة`}`,
+  important: n => `${n === 1 ? 'تنبيه مهم' : `${n} تنبيهات مهمة`}`,
+  info: n => `${n === 1 ? 'تنبيه للعلم' : `${n} تنبيهات للعلم`}`,
 };
 
 const daysText = (d: number) => d < 60 ? `${d} يوم` : d < 365 ? `${Math.round(d / 30)} شهر` : `${Math.round(d / 36.5) / 10} سنة`;
@@ -306,7 +306,7 @@ const clip = (t: string, n: number) => (t.length > n ? t.slice(0, n - 1) + '…'
 
 /**
  * One notification for one level of one barn, e.g.
- *   🔴 2 تنبيهات عاجلة · حلال أبو علي
+ *   2 تنبيهات عاجلة · حلال أبو علي
  *   • انتهت مدة الحمل وما ولدت: حري أخضر 004، حري أزرق 005، نعيمي أصفر 008 و6 غيرها
  *   • نفد المخزون — شعير · باقي 0 كجم
  */

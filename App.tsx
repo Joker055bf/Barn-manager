@@ -92,7 +92,6 @@ const ACTION_ICON: [string, string, string][] = [
   ['ولادة', '🐑', 'activity-birth'], ['مولود', '🍼', 'activity-birth'], ['الحالة الصحية', '🤒', 'activity-health'],
 ];
 const actionMatch = (action: string) => ACTION_ICON.find(([k]) => action.includes(k));
-const actionIcon = (action: string) => actionMatch(action)?.[1] || '👷';
 const actionPicture = (action: string) => actionMatch(action)?.[2] || 'activity-other';
 
 function App() {
@@ -177,7 +176,7 @@ function App() {
     // Tell the owner's phone when a worker does something they would want to know about right away.
     if (currentUser.role === 'worker' && shouldPushOwner(action, detail)) {
       const barnName = selectedGroupId ? pens.find(p => p.id === selectedGroupId)?.name : '';
-      sendPush(ownerId, `${actionIcon(action)} ${action} · ${currentUser.name}`, barnName ? `${detail}\n📍 ${barnName}` : detail, 'activity', actionPicture(action)).catch(err => console.warn('Owner push failed:', err));
+      sendPush(ownerId, `${action} · ${currentUser.name}`, barnName ? `${detail}\n${barnName}` : detail, 'activity', actionPicture(action)).catch(err => console.warn('Owner push failed:', err));
     }
   };
 
@@ -321,7 +320,7 @@ function App() {
           // Trigger a test push notification
           try {
             if (currentUser) {
-              await sendPush(currentUser.id, 'تطبيق راعي 🐑', 'رائع جداً! تم تنشيط واختبار نظام إشعارات البث الهاتفي لجهازك بنجاح 100%!');
+              await sendPush(currentUser.id, 'تطبيق راعي', 'رائع جداً! تم تنشيط واختبار نظام إشعارات البث الهاتفي لجهازك بنجاح 100%!');
             }
           } catch (pushErr) {
             console.error('Failed to send test push to native device:', pushErr);
@@ -434,7 +433,7 @@ function App() {
 
         // Ask the push server to notify this same account (it reads the token we just saved).
         try {
-          await sendPush(currentUser!.id, 'تطبيق راعي 🐑', 'رائع جداً! تم تنشيط واختبار نظام إشعارات البث الهاتفي بنجاح 100%!');
+          await sendPush(currentUser!.id, 'تطبيق راعي', 'رائع جداً! تم تنشيط واختبار نظام إشعارات البث الهاتفي بنجاح 100%!');
           showAlert('success', tr("تم التفعيل بنجاح"), tr("تهانينا! تم تفعيل إشعارات الهاتف بنجاح، وستصلك رسالة تنبيه تجريبية خلال ثوانٍ!"));
         } catch (pushErr: any) {
           showAlert('error', tr("فشل الإرسال"), tr("تم تسجيل الرمز بنجاح ولكن فشل السيرفر في الإرسال: {0}", pushErr?.message || 'خطأ غير معروف'));
@@ -960,12 +959,10 @@ function App() {
                 unsubscribeOnMessage = onMessage(messaging, (payload) => {
                   console.log('Foreground Message received. ', payload);
                   if (Notification.permission === 'granted') {
-                    // Use the picture the server chose for this notification (public/notify), not the app icon.
-                    const icon = payload.data?.icon || (payload.notification as any)?.icon || new URL('icons/icon-192.png', document.baseURI).href;
                     const title = payload.data?.title || payload.notification?.title || 'رسالة جديدة';
                     const options: NotificationOptions = {
                       body: payload.data?.body || payload.notification?.body || 'لديك رسالة جديدة في مدير الحظائر',
-                      icon, dir: 'rtl', lang: 'ar',
+                      dir: 'rtl', lang: 'ar',
                       ...(payload.data?.tag ? { tag: payload.data.tag } : {}),
                     };
                     // Phones refuse `new Notification()`; the service worker can always show it.
@@ -1675,7 +1672,18 @@ function App() {
   };
 
   // --- Move Sheep Logic ---
+  // When a window was opened from an animal's card, its X brings that card back.
+  const [returnToCardId, setReturnToCardId] = useState<string | null>(null);
+  const backToCard = () => {
+    if (returnToCardId) {
+      const s = allSheep.find(x => x.id === returnToCardId);
+      if (s) setViewingSheep(s);
+    }
+    setReturnToCardId(null);
+  };
+
   const openMoveModal = (sheep: Sheep) => {
+    setReturnToCardId(null);
     setSelectedSheepForAction(sheep);
     setIsMoveModalOpen(true);
   };
@@ -1873,6 +1881,7 @@ function App() {
 
   // --- Medical Record Logic ---
   const openMedicalModal = (sheep: Sheep, options?: { defaultStatusOnSave?: 'healthy' | 'sick', allowNoName?: boolean, defaultRecordType?: 'vaccine' | 'treatment' | 'checkup' }) => {
+    setReturnToCardId(null);
     setSelectedSheepForAction(sheep);
     setMedicalModalOptions(options || {});
     setIsMedicalModalOpen(true);
@@ -2348,7 +2357,7 @@ function App() {
           {/* Actions */}
           <div className="flex gap-2 pt-1">
             {can('canAddMedical') && (
-              <button onClick={() => { setViewingSheep(undefined); openMedicalModal(sheep); }} className={actionBtn}>
+              <button onClick={() => { setViewingSheep(undefined); openMedicalModal(sheep); setReturnToCardId(sheep.id); }} className={actionBtn}>
                 <Sym name="vaccine" size={22} className="text-brand-600 dark:text-orange-400" />
                 {tr("تحصين")}
                 {hasPendingVaccines(sheep) && (
@@ -2358,7 +2367,7 @@ function App() {
             )}
 
             {can('canMoveAnimals') && (
-              <button onClick={() => { setViewingSheep(undefined); openMoveModal(sheep); }} className={actionBtn}>
+              <button onClick={() => { setViewingSheep(undefined); openMoveModal(sheep); setReturnToCardId(sheep.id); }} className={actionBtn}>
                 <Sym name="move" size={22} className="text-brand-600 dark:text-orange-400" />
                 {tr("الاجراءات")}
               </button>
@@ -4398,7 +4407,7 @@ function App() {
       />
       <MedicalModal
         isOpen={isMedicalModalOpen}
-        onClose={() => setIsMedicalModalOpen(false)}
+        onClose={() => { setIsMedicalModalOpen(false); backToCard(); }}
         sheep={allSheep.find(s => s.id === selectedSheepForAction?.id) || selectedSheepForAction}
         onAddRecord={handleAddMedicalRecord}
         onUpdateStatus={async (status) => {
@@ -4425,6 +4434,16 @@ function App() {
             setIsBulkSelectMode(false);
             setSelectedBulkIds(new Set());
           }
+          setReturnToCardId(null);
+        }}
+        onCancel={() => {
+          setIsMoveModalOpen(false);
+          if (bulkMoveFilteredIds) {
+            setBulkMoveFilteredIds(null);
+            setIsBulkSelectMode(false);
+            setSelectedBulkIds(new Set());
+          }
+          backToCard();
         }}
         onMove={(targetPenId, reason) => handleMoveSheep(targetPenId, undefined, undefined, reason)}
         currentPenId={selectedPenId || ''}
