@@ -186,8 +186,9 @@ export const SheepModal: React.FC<SheepModalProps> = ({
         return; // Keep original serial number if editing and type/color haven't changed
       }
 
+      // Excluded/sold animals count too, so a new animal never gets a number an old one had.
       const matchingAnimals = existingSheep.filter(
-        (s) => s.type === type && (s.tagColor || '') === tagColor && s.id !== initialData?.id && !s.exclusionDate && !s.penId.includes('mortality') && !s.penId.includes('sold')
+        (s) => s.type === type && (s.tagColor || '') === tagColor && s.id !== initialData?.id
       );
 
       let maxNum = 0;
