@@ -67,6 +67,7 @@ const SYM = (name: SymName) => symIcon(name);
 const PERMISSION_LABELS: { key: keyof WorkerPermissions; label: string; icon: any }[] = [
   { key: 'canAddAnimals',     label: tr("إضافة رأس"),          icon: SYM('add-sheep') },
   { key: 'canEditAnimals',    label: tr("تعديل رأس"),          icon: Edit3 },
+  { key: 'canEditReproduction', label: tr("تغيير حالة الحمل"), icon: SYM('breeding') },
   { key: 'canDeleteAnimals',  label: tr("حذف رأس"),            icon: SYM('delete') },
   { key: 'canMoveAnimals',    label: tr("نقل رأس"),            icon: SYM('move') },
   { key: 'canAddMedical',     label: tr("التلقيح والعلاج"),    icon: SYM('vaccine') },
@@ -94,7 +95,7 @@ const PERMISSION_LABELS: { key: keyof WorkerPermissions; label: string; icon: an
 
 // Sections of the list, each with its own colour.
 const PERMISSION_GROUPS: { title: string; tone: string; keys: (keyof WorkerPermissions)[] }[] = [
-  { title: tr("الحيوانات"), tone: 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-400/10', keys: ['canAddAnimals', 'canEditAnimals', 'canDeleteAnimals', 'canMoveAnimals'] },
+  { title: tr("الحيوانات"), tone: 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-400/10', keys: ['canAddAnimals', 'canEditAnimals', 'canEditReproduction', 'canDeleteAnimals', 'canMoveAnimals'] },
   { title: tr("الصحة والاستبعاد"), tone: 'text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-400/10', keys: ['canAddMedical', 'canViewDeaths', 'canAddDeath'] },
   { title: tr("المخزون"), tone: 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-400/10', keys: ['canViewFeed', 'canEditFeed'] },
   { title: tr("المالية"), tone: 'text-indigo-700 bg-indigo-50 dark:text-indigo-300 dark:bg-indigo-400/10', keys: ['canViewFinance', 'canAddExpenses', 'canDeleteExpenses'] },
@@ -119,7 +120,7 @@ const PermissionToggle: React.FC<PermissionToggleProps> = ({ permissions, onChan
   return (
     <div className="space-y-3">
       {PERMISSION_GROUPS.map(g => {
-        const onCount = g.keys.filter(k => permissions[k]).length;
+        const onCount = g.keys.filter(k => permissions[k] ?? DEFAULT_WORKER_PERMISSIONS[k]).length;
         const all = onCount === g.keys.length;
         return (
           <section key={g.title} className="rounded-2xl border border-gray-100 bg-white overflow-hidden dark:bg-slate-900 dark:border-slate-800">
@@ -142,7 +143,7 @@ const PermissionToggle: React.FC<PermissionToggleProps> = ({ permissions, onChan
               {g.keys.map(key => {
                 const p = byKey.get(key);
                 if (!p) return null;
-                const on = !!permissions[key];
+                const on = !!(permissions[key] ?? DEFAULT_WORKER_PERMISSIONS[key]);
                 const Icon = p.icon;
                 return (
                   <button

@@ -841,6 +841,8 @@ export const en: Record<string, string> = {
   "لا توجد حظائر مسجلة حالياً": "No barns registered yet",
   "إضافة رأس": "Add animal",
   "تعديل رأس": "Edit animal",
+  "تقدر تضيف، بس عرض السجل يحتاج صلاحية عرض المالية": "You can add, but seeing the records needs the view finance permission",
+  "تغيير حالة الحمل": "Change pregnancy status",
   "حذف رأس": "Delete animal",
   "نقل رأس": "Move animal",
   "التلقيح والعلاج": "Vaccination & treatment",

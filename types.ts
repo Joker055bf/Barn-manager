@@ -184,6 +184,8 @@ export interface UserMessage {
 export interface WorkerPermissions {
   canAddAnimals: boolean;
   canEditAnimals: boolean;
+  /** Change a female's status: غير مضرع → مضرع, weaning back to غير مضرع. */
+  canEditReproduction: boolean;
   canViewFinance: boolean;
   canAddExpenses: boolean;
   canViewFeed: boolean;
@@ -262,6 +264,7 @@ export interface User {
 export const DEFAULT_WORKER_PERMISSIONS: WorkerPermissions = {
   canAddAnimals: true,
   canEditAnimals: true,
+  canEditReproduction: true,
   canViewFinance: false,
   canAddExpenses: false,
   canViewFeed: true,

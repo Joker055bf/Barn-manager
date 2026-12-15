@@ -2194,7 +2194,7 @@ function App() {
     };
     // Status tiles act only for workers allowed to: otherwise they just show the status.
     const canHealthAction = can('canAddMedical', sheep.penId);
-    const canReproAction = can('canEditAnimals', sheep.penId);
+    const canReproAction = can('canEditReproduction', sheep.penId);
     const actionBtn = 'relative flex-1 flex flex-col items-center justify-center gap-1.5 h-[4.5rem] rounded-2xl bg-white border border-gray-100 text-gray-700 text-sm font-semibold shadow-sm hover:border-brand-300 hover:text-brand-700 transition dark:bg-slate-800 dark:border-slate-700 dark:text-gray-200 dark:hover:text-orange-300';
 
     return (
@@ -2366,7 +2366,7 @@ function App() {
               </button>
             )}
 
-            {can('canMoveAnimals') && (
+            {(can('canMoveAnimals', sheep.penId) || can('canAddDeath', sheep.penId)) && (
               <button onClick={() => { setViewingSheep(undefined); openMoveModal(sheep); setReturnToCardId(sheep.id); }} className={actionBtn}>
                 <Sym name="move" size={22} className="text-brand-600 dark:text-orange-400" />
                 {tr("الاجراءات")}
@@ -2486,8 +2486,12 @@ function App() {
   // Relaxed filter to catch any whitespace variations or format mismatches
   const deceasedSheep = selectedGroupId ? allSheep.filter(s => s.penId.startsWith('mortality:') && s.penId.includes(selectedGroupId)) : [];
 
+  // "نقل رأس" gives the sections, "القيام بالاستبعاد" gives the excluded list: each works without the other.
+  const canMoveHere = can('canMoveAnimals');
+  const canExcludeHere = can('canAddDeath');
+  const canActOnAnimal = canMoveHere || canExcludeHere;
   const availablePensForMove = selectedGroupId ? [
-    ...pens.filter(p => p.parentId === selectedGroupId && p.id !== selectedPenId && !p.isGroup)
+    ...pens.filter(p => canMoveHere && p.parentId === selectedGroupId && p.id !== selectedPenId && !p.isGroup)
          .map(p => ({
             ...p,
             currentCount: allSheep.filter(s => s.penId === p.id).length
@@ -2500,7 +2504,7 @@ function App() {
       isMain: false,
       parentId: selectedGroupId
     } as Pen
-  ] : [];
+  ].filter(p => canExcludeHere || p.id !== mortalityPenId) : [];
 
   // Filter global sheep list for the current barn (for vaccines view)
   // We assume sheep belong to sub-pens of the barn.
@@ -3355,7 +3359,7 @@ function App() {
                                       <span>{tr("نقل المحدد (")}{selectedFilteredSheep.length})</span>
                                     </button>
                                   </>
-                                ) : filteredSheepList.length > 0 && can('canMoveAnimals') && (
+                                ) : filteredSheepList.length > 0 && canActOnAnimal && (
                                   <button
                                     type="button"
                                     onClick={() => {
@@ -3628,13 +3632,13 @@ function App() {
                 {barnTab === 'feed' && can('canViewFeed') && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4 animate-fade-in"><FeedManager items={feedItems} onUpdate={handleUpdateFeed} penId={selectedGroupId} animalType={selectedGroup?.animalType} onAddExpense={handleSaveExpense} canEdit={can('canEditFeed')} currentUser={currentUser} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
                 {barnTab === 'alerts' && canSeeAlerts && <div className="w-full min-w-0 max-w-2xl mx-auto pt-4 pb-28 px-4 animate-fade-in"><AlertsCenter alerts={barnAlerts} archive={alertArchive} canArchive={canArchiveAlerts} onArchive={handleArchiveAlert} onRestore={handleRestoreAlert} onOpenAnimal={openAnimalFromAlert} /></div>}
                 {barnTab === 'vaccines' && <div className="max-w-2xl mx-auto pt-4 pb-24 px-4 animate-fade-in flex justify-center"><VaccinationGuide sheepList={barnSheep} animalType={selectedGroup?.animalType} language={appLanguage} /></div>}
-                {barnTab === 'expenses' && can('canViewFinance') && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4 animate-fade-in"><FinanceManager penId={selectedGroupId!} expenses={expenses} sales={sales} animals={displayedSheep} animalType={selectedGroup?.animalType} onSaveExpense={handleSaveExpense} onSaveSale={handleSaveSale} onDeleteExpense={handleDeleteExpense} onDeleteSale={handleDeleteSale} canAdd={can('canAddExpenses')} canDelete={can('canDeleteExpenses')} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
+                {barnTab === 'expenses' && (can('canViewFinance') || can('canAddExpenses')) && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4 animate-fade-in"><FinanceManager penId={selectedGroupId!} expenses={expenses} sales={sales} animals={displayedSheep} animalType={selectedGroup?.animalType} onSaveExpense={handleSaveExpense} onSaveSale={handleSaveSale} onDeleteExpense={handleDeleteExpense} onDeleteSale={handleDeleteSale} canAdd={can('canAddExpenses')} canView={can('canViewFinance')} canDelete={can('canDeleteExpenses')} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
 
                 {/* Barn Secondary Navigation */}
                 <div className="fixed bottom-safe-6 end-0 start-0 z-50 flex justify-center pointer-events-none">
                    {(() => {
                      const tabs: React.ReactNode[] = [
-                       (can('canViewFinance') && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Sym name="coins" size={26} /><span className="text-xs font-bold">{t.financials}</span></button>),
+                       ((can('canViewFinance') || can('canAddExpenses')) && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Sym name="coins" size={26} /><span className="text-xs font-bold">{t.financials}</span></button>),
                        (<button onClick={() => setBarnTab('vaccines')} className={`nav-tab ${barnTab === 'vaccines' ? 'is-active' : ''}`}><Sym name="vaccine" size={26} /><span className="text-xs font-bold">{t.vaccination}</span></button>),
                        (can('canViewFeed') && <button onClick={() => setBarnTab('feed')} className={`nav-tab relative ${barnTab === 'feed' ? 'is-active' : ''}`}>
                         <div className="relative">
@@ -4565,10 +4569,6 @@ function App() {
                           const { sheep, nextStatus, expectedDurationDays } = reproductionConfirmState;
                           if (nextStatus === 'mother') {
                             // A birth is confirmed by registering the newborn; the mother changes only after it is saved.
-                            if (!can('canAddAnimals')) {
-                              showAlert('warning', tr("لا يمكن تأكيد الولادة"), tr("تأكيد الولادة يحتاج تسجيل المولود، وحسابك ما عنده صلاحية إضافة حيوانات."));
-                              return;
-                            }
                             setPendingBirth({ mother: sheep, date: reproductionDate });
                             setNewbornPrefill({ motherId: sheep.id, birthDate: reproductionDate, type: sheep.type, penId: sheep.penId, motherSerial: sheep.serialNumber, requiredBirth: true });
                             setViewingSheep(undefined);

@@ -19,6 +19,8 @@ interface FinanceManagerProps {
     onDeleteSale: (id: string) => Promise<void>;
     onSellAnimal?: (animalId: string, saleData: Partial<Sale>) => Promise<void>;
     canAdd: boolean;
+    /** عرض المالية: totals and records. Without it the worker can still add (canAdd). */
+    canView?: boolean;
     canDelete: boolean;
     onShowAlert: (type: any, title: string, message: string) => void;
     onShowConfirm: (title: string, message: string, onConfirm: () => void) => void;
@@ -38,7 +40,7 @@ const colorNames: { [key: string]: string } = {
 };
 
 export const FinanceManager: React.FC<FinanceManagerProps> = ({
-    penId, expenses, sales, animals, animalType, onSaveExpense, onSaveSale, onDeleteExpense, onDeleteSale, canAdd, canDelete,
+    penId, expenses, sales, animals, animalType, onSaveExpense, onSaveSale, onDeleteExpense, onDeleteSale, canAdd, canView = true, canDelete,
     onShowAlert, onShowConfirm
 }) => {
     const [activeTab, setActiveTab] = useState<'expenses' | 'sales'>('expenses');
@@ -173,7 +175,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-6 text-center bg-gray-50/50 dark:bg-slate-800 p-3 rounded-2xl border border-gray-100 dark:border-slate-700">
+                    {canView && <div className="flex items-center gap-6 text-center bg-gray-50/50 dark:bg-slate-800 p-3 rounded-2xl border border-gray-100 dark:border-slate-700">
                         <div>
                             <span className="text-[11px] font-bold text-red-400 block">{tr("المصاريف")}</span>
                             <span className="text-base font-black text-red-600" dir="ltr">{totalExpenses} <small className="text-[10px]">{tr("ريال")}</small></span>
@@ -188,7 +190,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                             <span className="text-[11px] font-bold text-brand-500 block">{tr("صافي الربح")}</span>
                             <span className={`text-lg font-black ${profit >= 0 ? 'text-emerald-700' : 'text-red-700'}`} dir="ltr">{profit} <small className="text-[10px]">{tr("ريال")}</small></span>
                         </div>
-                    </div>
+                    </div>}
                 </div>
             </div>
 
@@ -215,7 +217,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                 <div className="space-y-3">
                     {(() => {
                         const isExp = activeTab === 'expenses';
-                        const list = [...(isExp ? currentExpenses : currentSales)].sort((x: any, y: any) => String(y.date || '').localeCompare(String(x.date || '')));
+                        const list = !canView ? [] : [...(isExp ? currentExpenses : currentSales)].sort((x: any, y: any) => String(y.date || '').localeCompare(String(x.date || '')));
                         const fmtAmt = (n: number) => Number(n || 0).toLocaleString('en-US');
                         const isFeed = (t: string) => /مخزون|أعلاف|علف|شعير|برسيم|تبن|حبوب|ذرة|قصب/.test(t || '');
                         const groups: { key: string; label: string; total: number; items: any[] }[] = [];
@@ -253,7 +255,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                             {list.length === 0 ? (
                                 <div className="bg-white dark:bg-slate-900 rounded-2xl border border-gray-100 dark:border-slate-800 p-12 text-center text-gray-400">
                                     <Wallet size={44} className="mx-auto mb-3 opacity-20" />
-                                    <p className="text-sm font-bold">{tr("لا توجد سجلات")} {isExp ? tr("مصاريف") : tr("مبيعات")} {tr("حالياً")}</p>
+                                    <p className="text-sm font-bold">{canView ? <>{tr("لا توجد سجلات")} {isExp ? tr("مصاريف") : tr("مبيعات")} {tr("حالياً")}</> : tr("تقدر تضيف، بس عرض السجل يحتاج صلاحية عرض المالية")}</p>
                                 </div>
                             ) : groups.map(g => (
                                 <section key={g.key} className="space-y-2">
