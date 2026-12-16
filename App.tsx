@@ -26,7 +26,7 @@ import { LandingPage } from './components/LandingPage';
 import { SwipeableBarnCard } from './components/SwipeableBarnCard';
 import { DeathsModal } from './components/DeathsModal';
 import { TypeAgeStatsModal } from './components/TypeAgeStatsModal';
-import { Pen, MedicalRecord, FeedItem, FeedLogEntry, Sheep, SheepType, ChatMessage, Expense, Sale, Death, User, WorkerPermissions, ActivityEntry, ActivitySection, DEFAULT_WORKER_PERMISSIONS } from './types';
+import { Pen, MedicalRecord, FeedItem, FeedLogEntry, Sheep, SheepType, ChatMessage, Expense, Sale, Death, User, WorkerPermissions, ActivityEntry, ActivitySection, DEFAULT_WORKER_PERMISSIONS, effectivePermission } from './types';
 import CustomAlert, { AlertType } from './components/CustomAlert';
 import { CustomSelect, Option } from './components/CustomSelect';
 import type { ReportType } from './components/ReportsModal';
@@ -132,7 +132,9 @@ function App() {
     }
     // A per-barn config saved before a permission key existed must not silently deny it.
     const perBarn = targetBarnId ? currentUser.permissionsPerBarn?.[targetBarnId] : undefined;
-    return perBarn?.[permission] ?? currentUser.permissions?.[permission] ?? DEFAULT_WORKER_PERMISSIONS[permission];
+    const saved = perBarn?.[permission] ?? currentUser.permissions?.[permission];
+    if (saved !== undefined) return saved;
+    return effectivePermission({ ...currentUser.permissions, ...perBarn }, permission);
   };
 
   const lastLogTimestampMsRef = useRef<number>(0);
@@ -2859,7 +2861,7 @@ function App() {
                   )}
                   {can('canAddPens') && !selectedPenId && <button onClick={openAddSectionModal} className="flex items-center gap-1 px-3 h-9 bg-white text-brand-700 rounded-xl text-sm font-semibold border border-gray-200 hover:border-brand-500 transition dark:bg-slate-900 dark:border-slate-700 dark:text-orange-300 whitespace-nowrap"><Plus size={15} strokeWidth={2.5} /> {tr("قسم")}</button>}
                   {can('canAddAnimals') && !selectedPenId && <button onClick={() => openNewSheepModal(undefined)} className="flex items-center gap-1 px-3 h-9 bg-brand-600 text-white rounded-xl text-sm font-semibold shadow-brand hover:bg-brand-700 transition dark:bg-orange-500 dark:text-slate-950 whitespace-nowrap"><Sym name="add-sheep" size={18} /> {t.head}</button>}
-                  {!selectedPenId && (
+                  {!selectedPenId && can('canUseChat') && (
                     <button
                       onClick={() => setIsChatOpen(true)}
                       className="relative flex items-center justify-center w-9 h-9 bg-white text-gray-600 rounded-xl border border-gray-200 hover:border-brand-500 hover:text-brand-600 transition dark:bg-slate-900 dark:border-slate-700 dark:text-gray-300"
@@ -3631,15 +3633,15 @@ function App() {
                 {/* Sub-Tabs for Feed, Vaccines, Expenses */}
                 {barnTab === 'feed' && can('canViewFeed') && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4 animate-fade-in"><FeedManager items={feedItems} onUpdate={handleUpdateFeed} penId={selectedGroupId} animalType={selectedGroup?.animalType} onAddExpense={handleSaveExpense} canEdit={can('canEditFeed')} currentUser={currentUser} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
                 {barnTab === 'alerts' && canSeeAlerts && <div className="w-full min-w-0 max-w-2xl mx-auto pt-4 pb-28 px-4 animate-fade-in"><AlertsCenter alerts={barnAlerts} archive={alertArchive} canArchive={canArchiveAlerts} onArchive={handleArchiveAlert} onRestore={handleRestoreAlert} onOpenAnimal={openAnimalFromAlert} /></div>}
-                {barnTab === 'vaccines' && <div className="max-w-2xl mx-auto pt-4 pb-24 px-4 animate-fade-in flex justify-center"><VaccinationGuide sheepList={barnSheep} animalType={selectedGroup?.animalType} language={appLanguage} /></div>}
-                {barnTab === 'expenses' && (can('canViewFinance') || can('canAddExpenses')) && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4 animate-fade-in"><FinanceManager penId={selectedGroupId!} expenses={expenses} sales={sales} animals={displayedSheep} animalType={selectedGroup?.animalType} onSaveExpense={handleSaveExpense} onSaveSale={handleSaveSale} onDeleteExpense={handleDeleteExpense} onDeleteSale={handleDeleteSale} canAdd={can('canAddExpenses')} canView={can('canViewFinance')} canDelete={can('canDeleteExpenses')} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
+                {barnTab === 'vaccines' && can('canViewVaccines') && <div className="max-w-2xl mx-auto pt-4 pb-24 px-4 animate-fade-in flex justify-center"><VaccinationGuide sheepList={barnSheep} animalType={selectedGroup?.animalType} language={appLanguage} /></div>}
+                {barnTab === 'expenses' && (can('canViewFinance') || can('canAddExpenses') || can('canAddSales')) && <div className="max-w-5xl mx-auto pt-4 pb-24 px-4 animate-fade-in"><FinanceManager penId={selectedGroupId!} expenses={expenses} sales={sales} animals={displayedSheep} animalType={selectedGroup?.animalType} onSaveExpense={handleSaveExpense} onSaveSale={handleSaveSale} onDeleteExpense={handleDeleteExpense} onDeleteSale={handleDeleteSale} canAdd={can('canAddExpenses')} canAddSale={can('canAddSales')} canView={can('canViewFinance')} canDelete={can('canDeleteExpenses')} onShowAlert={showAlert} onShowConfirm={showConfirm} /></div>}
 
                 {/* Barn Secondary Navigation */}
                 <div className="fixed bottom-safe-6 end-0 start-0 z-50 flex justify-center pointer-events-none">
                    {(() => {
                      const tabs: React.ReactNode[] = [
-                       ((can('canViewFinance') || can('canAddExpenses')) && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Sym name="coins" size={26} /><span className="text-xs font-bold">{t.financials}</span></button>),
-                       (<button onClick={() => setBarnTab('vaccines')} className={`nav-tab ${barnTab === 'vaccines' ? 'is-active' : ''}`}><Sym name="vaccine" size={26} /><span className="text-xs font-bold">{t.vaccination}</span></button>),
+                       ((can('canViewFinance') || can('canAddExpenses') || can('canAddSales')) && <button onClick={() => setBarnTab('expenses')} className={`nav-tab ${barnTab === 'expenses' ? 'is-active' : ''}`}><Sym name="coins" size={26} /><span className="text-xs font-bold">{t.financials}</span></button>),
+                       (can('canViewVaccines') && <button onClick={() => setBarnTab('vaccines')} className={`nav-tab ${barnTab === 'vaccines' ? 'is-active' : ''}`}><Sym name="vaccine" size={26} /><span className="text-xs font-bold">{t.vaccination}</span></button>),
                        (can('canViewFeed') && <button onClick={() => setBarnTab('feed')} className={`nav-tab relative ${barnTab === 'feed' ? 'is-active' : ''}`}>
                         <div className="relative">
                           <Sym name="feed" size={26} />
@@ -3830,7 +3832,7 @@ function App() {
                   { id: 'excluded', label: tr("المستبعدة"), icon: SYM_DEAD, color: 'text-red-600 bg-red-50', allowed: can('canViewDeaths'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsDeathsModalOpen(true); } },
                   { id: 'production', label: tr("سجل الإنتاج"), icon: BarChart3, color: 'text-brand-600 bg-brand-50', allowed: can('canViewProduction'), onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsStatsModalOpen(true); } },
                   { id: 'workers', label: tr("إدارة العمال"), icon: SYM_WORKER, color: 'text-brand-500 bg-brand-500/10', allowed: isOwner, onClick: () => { setIsDashboardOpen(false); setReturnToDashboard(true); setIsWorkerManageOpen(true); } },
-                  { id: 'chat', label: tr("المحادثات"), icon: SYM_CHAT, color: 'text-brand-600 bg-brand-50', allowed: true, onClick: () => { setIsDashboardOpen(false); setIsChatOpen(true); } },
+                  { id: 'chat', label: tr("المحادثات"), icon: SYM_CHAT, color: 'text-brand-600 bg-brand-50', allowed: can('canUseChat'), onClick: () => { setIsDashboardOpen(false); setIsChatOpen(true); } },
                 ].filter(item => item.allowed).map(item => (
                   <button
                     key={item.id}
@@ -4278,10 +4280,10 @@ function App() {
                   <LayoutDashboard size={18} className="text-orange-600" />
                   {tr("لوحة التحكم")}
                 </button>
-                <button onClick={() => { setIsActionMenu(false); openAddBarnModal(); }} className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl transition text-gray-700 font-bold text-sm">
+                {can('canAddBarns') && <button onClick={() => { setIsActionMenu(false); openAddBarnModal(); }} className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-xl transition text-gray-700 font-bold text-sm">
                   <Sym name="add-barn" size={20} className="text-gray-600" />
                   {tr("إضافة حظيرة")}
-                </button>
+                </button>}
               </div>
             </div>
           </div>
@@ -4328,6 +4330,8 @@ function App() {
         barnName={selectedGroupId ? pens.find(p => p.id === selectedGroupId)?.name : tr("المزرعة")}
         ownerName={selectedGroupId ? pens.find(p => p.id === selectedGroupId)?.ownerName || ownerName : ownerName}
         canViewFinance={can('canViewFinance')}
+        canViewProduction={can('canViewProduction')}
+        canViewDeaths={can('canViewDeaths')}
         onShowAlert={showAlert}
         onShowConfirm={showConfirm}
         initialReport={reportsInitialTab}
@@ -4338,6 +4342,7 @@ function App() {
       <ReorderPensModal isOpen={isReorderPensOpen} onClose={() => setIsReorderPensOpen(false)} pens={pens} selectedGroupId={selectedGroupId} onSave={handleReorderPens} />
       <SheepModal
         isOpen={isSheepModalOpen}
+        canChangePen={can('canMoveAnimals')}
         onClose={() => {
           setIsSheepModalOpen(false);
           setNewbornPrefill(undefined);
@@ -4695,7 +4700,8 @@ function App() {
         deaths={allSheep.filter(s => s.penId?.includes('mortality'))}
         allSheep={allSheep}
         pens={pens}
-        onDelete={(id) => handleDeleteSheep(id, true)}
+        onDelete={(id) => handleDeleteSheep(id)}
+        isOwner={can('canDeleteAnimals')}
         barnName={selectedGroupId ? pens.find(p => p.id === selectedGroupId)?.name : tr("المزرعة")}
       />
 

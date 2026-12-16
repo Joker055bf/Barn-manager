@@ -188,6 +188,10 @@ export interface WorkerPermissions {
   canEditReproduction: boolean;
   canViewFinance: boolean;
   canAddExpenses: boolean;
+  /** Add a sale. Never saved for older workers: then it follows canAddExpenses (see effectivePermission). */
+  canAddSales: boolean;
+  canViewVaccines: boolean;
+  canUseChat: boolean;
   canViewFeed: boolean;
   canEditFeed: boolean;
   canAddMedical: boolean;
@@ -261,12 +265,19 @@ export interface User {
   pushHour?: number;
 }
 
+/** A permission as it applies: the saved value, else (for sales) the old expenses switch, else the default. */
+export const effectivePermission = (perms: Partial<WorkerPermissions> | undefined, key: keyof WorkerPermissions): boolean =>
+  perms?.[key] ?? (key === 'canAddSales' ? perms?.canAddExpenses : undefined) ?? DEFAULT_WORKER_PERMISSIONS[key];
+
 export const DEFAULT_WORKER_PERMISSIONS: WorkerPermissions = {
   canAddAnimals: true,
   canEditAnimals: true,
   canEditReproduction: true,
   canViewFinance: false,
   canAddExpenses: false,
+  canAddSales: false,
+  canViewVaccines: true,
+  canUseChat: true,
   canViewFeed: true,
   canEditFeed: false,
   canAddMedical: true,

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { User, WorkerPermissions, DEFAULT_WORKER_PERMISSIONS, Pen } from '../types';
+import { User, WorkerPermissions, DEFAULT_WORKER_PERMISSIONS, effectivePermission, Pen } from '../types';
 import { X, UserPlus, Eye, EyeOff, ChevronDown, ChevronUp, Edit3, Check, Shield, History, Lock, Camera, Archive } from 'lucide-react';
 import { symIcon, SymName } from './Sym';
 import { Trash2, ShieldCheck, Wallet, Wheat, Skull, ArrowRightLeft, Activity, Bell, Warehouse } from './symIcons';
@@ -75,7 +75,10 @@ const PERMISSION_LABELS: { key: keyof WorkerPermissions; label: string; icon: an
   { key: 'canEditFeed',       label: tr("تعديل وإضافة المخزون"), icon: SYM('hay') },
   { key: 'canViewFinance',    label: tr("عرض المالية"),        icon: SYM('coins') },
   { key: 'canAddExpenses',    label: tr("إضافة مصروفات"),      icon: SYM('expense') },
-  { key: 'canDeleteExpenses', label: tr("حذف مصروفات"),        icon: SYM('delete') },
+  { key: 'canAddSales',       label: tr("إضافة مبيعات"),       icon: SYM('sell') },
+  { key: 'canDeleteExpenses', label: tr("حذف مصروفات ومبيعات"), icon: SYM('delete') },
+  { key: 'canViewVaccines',   label: tr("عرض صفحة التحصين"),   icon: SYM('vaccine') },
+  { key: 'canUseChat',        label: tr("المحادثات"),          icon: SYM('chat') },
   { key: 'canViewReports',    label: tr("عرض إدارة الأعلاف والتقارير"), icon: SYM('summary') },
   { key: 'canViewDeaths',     label: tr("عرض المستبعدة"),      icon: SYM('dead') },
   { key: 'canAddDeath',       label: tr("القيام بالاستبعاد"),  icon: SYM('exclude') },
@@ -96,11 +99,11 @@ const PERMISSION_LABELS: { key: keyof WorkerPermissions; label: string; icon: an
 // Sections of the list, each with its own colour.
 const PERMISSION_GROUPS: { title: string; tone: string; keys: (keyof WorkerPermissions)[] }[] = [
   { title: tr("الحيوانات"), tone: 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-400/10', keys: ['canAddAnimals', 'canEditAnimals', 'canEditReproduction', 'canDeleteAnimals', 'canMoveAnimals'] },
-  { title: tr("الصحة والاستبعاد"), tone: 'text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-400/10', keys: ['canAddMedical', 'canViewDeaths', 'canAddDeath'] },
+  { title: tr("الصحة والاستبعاد"), tone: 'text-rose-700 bg-rose-50 dark:text-rose-300 dark:bg-rose-400/10', keys: ['canAddMedical', 'canViewVaccines', 'canViewDeaths', 'canAddDeath'] },
   { title: tr("المخزون"), tone: 'text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-400/10', keys: ['canViewFeed', 'canEditFeed'] },
-  { title: tr("المالية"), tone: 'text-indigo-700 bg-indigo-50 dark:text-indigo-300 dark:bg-indigo-400/10', keys: ['canViewFinance', 'canAddExpenses', 'canDeleteExpenses'] },
+  { title: tr("المالية"), tone: 'text-indigo-700 bg-indigo-50 dark:text-indigo-300 dark:bg-indigo-400/10', keys: ['canViewFinance', 'canAddExpenses', 'canAddSales', 'canDeleteExpenses'] },
   { title: tr("التقارير والسجلات"), tone: 'text-teal-700 bg-teal-50 dark:text-teal-300 dark:bg-teal-400/10', keys: ['canViewReports', 'canViewProduction', 'canViewEvents', 'canViewActivity'] },
-  { title: tr("التنبيهات"), tone: 'text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-400/10', keys: ['canViewAlerts', 'canArchiveAlerts'] },
+  { title: tr("التنبيهات والمحادثات"), tone: 'text-red-700 bg-red-50 dark:text-red-300 dark:bg-red-400/10', keys: ['canViewAlerts', 'canArchiveAlerts', 'canUseChat'] },
   { title: tr("الأقسام والحظائر"), tone: 'text-sky-700 bg-sky-50 dark:text-sky-300 dark:bg-sky-400/10', keys: ['canReorderPens', 'canAddPens', 'canEditPens', 'canDeletePens', 'canAddBarns', 'canEditBarns', 'canDeleteBarns'] },
 ];
 
@@ -120,7 +123,7 @@ const PermissionToggle: React.FC<PermissionToggleProps> = ({ permissions, onChan
   return (
     <div className="space-y-3">
       {PERMISSION_GROUPS.map(g => {
-        const onCount = g.keys.filter(k => permissions[k] ?? DEFAULT_WORKER_PERMISSIONS[k]).length;
+        const onCount = g.keys.filter(k => effectivePermission(permissions, k)).length;
         const all = onCount === g.keys.length;
         return (
           <section key={g.title} className="rounded-2xl border border-gray-100 bg-white overflow-hidden dark:bg-slate-900 dark:border-slate-800">
@@ -143,7 +146,7 @@ const PermissionToggle: React.FC<PermissionToggleProps> = ({ permissions, onChan
               {g.keys.map(key => {
                 const p = byKey.get(key);
                 if (!p) return null;
-                const on = !!(permissions[key] ?? DEFAULT_WORKER_PERMISSIONS[key]);
+                const on = effectivePermission(permissions, key);
                 const Icon = p.icon;
                 return (
                   <button

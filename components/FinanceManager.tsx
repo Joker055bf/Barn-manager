@@ -19,6 +19,8 @@ interface FinanceManagerProps {
     onDeleteSale: (id: string) => Promise<void>;
     onSellAnimal?: (animalId: string, saleData: Partial<Sale>) => Promise<void>;
     canAdd: boolean;
+    /** إضافة مبيعات; defaults to canAdd. */
+    canAddSale?: boolean;
     /** عرض المالية: totals and records. Without it the worker can still add (canAdd). */
     canView?: boolean;
     canDelete: boolean;
@@ -40,7 +42,7 @@ const colorNames: { [key: string]: string } = {
 };
 
 export const FinanceManager: React.FC<FinanceManagerProps> = ({
-    penId, expenses, sales, animals, animalType, onSaveExpense, onSaveSale, onDeleteExpense, onDeleteSale, canAdd, canView = true, canDelete,
+    penId, expenses, sales, animals, animalType, onSaveExpense, onSaveSale, onDeleteExpense, onDeleteSale, canAdd, canAddSale = canAdd, canView = true, canDelete,
     onShowAlert, onShowConfirm
 }) => {
     const [activeTab, setActiveTab] = useState<'expenses' | 'sales'>('expenses');
@@ -240,7 +242,7 @@ export const FinanceManager: React.FC<FinanceManagerProps> = ({
                                     {tr("سجل")} {isExp ? tr("المصاريف") : tr("المبيعات")}
                                     <span className="text-xs font-bold text-gray-400 tabular-nums">({list.length})</span>
                                 </h3>
-                                {canAdd && <button
+                                {(isExp ? canAdd : canAddSale) && <button
                                     onClick={() => {
                                         setCategory(isExp ? 'feed' : 'sheep');
                                         setIsFormOpen(true);

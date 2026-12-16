@@ -12,6 +12,8 @@ import { tr, isEnglish } from '../constants/i18n';
 
 interface SheepModalProps {
   isOpen: boolean;
+  /** نقل رأس: without it, editing an animal can't change its section. */
+  canChangePen?: boolean;
   onClose: () => void;
   onSave: (sheep: Sheep | Sheep[], expense?: { amount: number, date: string }) => void;
   initialData?: Sheep;
@@ -30,7 +32,7 @@ interface SheepModalProps {
 }
 
 export const SheepModal: React.FC<SheepModalProps> = ({
-  isOpen, onClose, onSave, initialData, penId, animalType = 'sheep', existingSheep = [], pens = [], currentGroupId, onMarkAsSold, onMarkAsDead, language = 'ar',
+  isOpen, canChangePen = true, onClose, onSave, initialData, penId, animalType = 'sheep', existingSheep = [], pens = [], currentGroupId, onMarkAsSold, onMarkAsDead, language = 'ar',
   onShowAlert, onShowConfirm, prefill
 }) => {
   const t = translations[language];
@@ -478,6 +480,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                   textSize="text-xs"
                   options={pens
                     .filter(p =>
+                      (canChangePen || !initialData?.id || p.id === initialData.penId) &&
                       !p.isGroup &&
                       !p.isExclusion &&
                       !p.id.includes('mortality') &&
@@ -600,6 +603,7 @@ export const SheepModal: React.FC<SheepModalProps> = ({
                   
                   options={pens
                     .filter(p =>
+                      (canChangePen || !initialData?.id || p.id === initialData.penId) &&
                       !p.isGroup &&
                       !p.isExclusion &&
                       !p.id.includes('mortality') &&

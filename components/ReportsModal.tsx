@@ -26,13 +26,16 @@ interface ReportsModalProps {
     barnName?: string;
     ownerName?: string;
     canViewFinance?: boolean;
+    /** عرض سجل الإنتاج / عرض المستبعدة: hide those reports without them. */
+    canViewProduction?: boolean;
+    canViewDeaths?: boolean;
     onShowAlert?: (type: any, title: string, message: string) => void;
     onShowConfirm?: (title: string, message: string, onConfirm: () => void) => void;
     initialReport?: ReportType;
 }
 
 export function ReportsModal({
-    isOpen, onClose, allSheep, lineageSheep, feedItems, expenses, sales, pens, barnName = 'المزرعة', ownerName = '', canViewFinance = false,
+    isOpen, onClose, allSheep, lineageSheep, feedItems, expenses, sales, pens, barnName = 'المزرعة', ownerName = '', canViewFinance = false, canViewProduction = true, canViewDeaths = true,
     onShowAlert, onShowConfirm, initialReport = 'overview'
 }: ReportsModalProps) {
     const [activeReport, setActiveReport] = useState<ReportType>(initialReport);
@@ -566,8 +569,8 @@ export function ReportsModal({
         { id: 'feed', value: tr("{0} صنف", feedItems.length), sub: lowStockCount ? tr("{0} قارب يخلص", lowStockCount) : tr("المخزون كافي"), show: true, alert: lowStockCount > 0 },
         { id: 'financial', value: `${money(totalExpenses)} ${tr("ريال")}`, sub: tr("{0} عملية", expenseRecords.length), show: canViewFinance },
         { id: 'sales', value: `${money(totalSalesValue)} ${tr("ريال")}`, sub: tr("{0} عملية", salesRecords.length), show: canViewFinance },
-        { id: 'production', value: tr("{0} مولود", children.length), sub: tr("من {0} أم", totalMothers), show: true },
-        { id: 'mortality', value: tr("{0} رأس", deceasedSheep.length), sub: tr("نسبة {0}%", mortalityRate), show: true },
+        { id: 'production', value: tr("{0} مولود", children.length), sub: tr("من {0} أم", totalMothers), show: canViewProduction },
+        { id: 'mortality', value: tr("{0} رأس", deceasedSheep.length), sub: tr("نسبة {0}%", mortalityRate), show: canViewDeaths },
     ];
     const canShare = activeReport !== 'overview' && canViewFinance;
 
